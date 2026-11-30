@@ -16,7 +16,7 @@
 </script>
 <title>About — Ahtesham Tech</title>
 <meta name="description" content="Syed Ahtesham Ullah Quadri — software developer behind Ahtesham Tech, working across mobile, web, embedded, and desktop software.">
-<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/site-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -489,6 +489,22 @@ footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index
 
 :focus-visible{outline:2px solid var(--signal-bright);outline-offset:3px;}
 
+/* === Typography, Spacing, Performance & Animation Polish === */
+body{letter-spacing:0.006em;line-height:1.68;text-rendering:optimizeLegibility;}
+body::before{animation:ambientFloat 18s ease-in-out infinite alternate;}
+@keyframes ambientFloat{0%{transform:translate3d(0,0,0) scale(1);}100%{transform:translate3d(0,-12px,0) scale(1.03);}}
+h1,h2,h3,.display{letter-spacing:-0.014em;line-height:1.16;}
+p,.desc,.lead,.bio p{letter-spacing:0.006em;line-height:1.74;}
+.mono{letter-spacing:0.04em;}
+.eyebrow{letter-spacing:0.16em;}
+.nav-links{gap:28px;}
+.nav-links a{letter-spacing:0.09em;}
+.btn{position:relative;overflow:hidden;letter-spacing:0.04em;}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 20%,rgba(255,255,255,0.22) 50%,transparent 80%);transform:translateX(-110%);transition:transform .55s ease;}
+.btn:hover::after{transform:translateX(110%);}
+.focus-card{will-change:transform;}
+@media (max-width:920px){.nav-links{gap:4px;}}
+
 </style>
 </head>
 <body data-page="about">
@@ -506,6 +522,7 @@ footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index
       <a href="/about/" data-nav="about">About</a>
       <a href="/services/" data-nav="services">Services</a>
       <a href="/projects/" data-nav="projects">Projects</a>
+      <a href="/flasher/" data-nav="flasher">Flasher</a>
       <a href="/contact/" data-nav="contact">Contact</a>
     </div>
     <div style="display:flex;align-items:center;gap:12px;">
@@ -581,6 +598,7 @@ footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index
       <a href="/about/">About</a>
       <a href="/services/">Services</a>
       <a href="/projects/">Projects</a>
+      <a href="/flasher/">Flasher</a>
       <a href="/contact/">Contact</a>
       <div class="foot-social">
         <a href="https://www.youtube.com/@Ahtesham_Tech" target="_blank" rel="noopener" aria-label="YouTube">

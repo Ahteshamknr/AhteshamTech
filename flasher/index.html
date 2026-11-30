@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32 Web Flasher, Wi-Fi Setup &amp; Serial Monitor — Ahtesham Tech</title>
+<meta name="description" content="Flash Ahtesham Tech ESP32 firmware directly from your browser using Web Serial — configure home Wi-Fi over USB, view matching wiring diagrams, and get your live dashboard IP instantly.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/site-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff;
+  --bg-soft:#fafbfc;
+  --panel:#f6f7f9;
+  --panel-raised:#eef1f5;
+  --card-bg:#ffffff;
+  --header-bg:rgba(255,255,255,0.90);
+  --line:#e3e6ec;
+  --line-soft:#ecedf1;
+  --ink:#12141a;
+  --mute:#525b69;
+  --mute-dim:#7d8797;
+  --signal:#2f6fed;
+  --signal-bright:#1d56d1;
+  --signal-soft:#e8effd;
+  --live:#0f9d67;
+  --live-soft:rgba(15,157,103,0.10);
+  --amber:#b4740a;
+  --amber-soft:rgba(180,116,10,0.10);
+  --danger:#dc2626;
+  --danger-soft:rgba(220,38,38,0.09);
+  --radius:16px;
+  --maxw:1180px;
+  --ease:cubic-bezier(.22,.9,.25,1);
+  --shadow-sm:0 1px 2px rgba(16,24,40,.04), 0 2px 6px rgba(16,24,40,.04);
+  --shadow-md:0 12px 30px -10px rgba(16,24,40,.12), 0 4px 10px -3px rgba(16,24,40,.05);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Inter',sans-serif;
+  font-size:15.5px;
+  line-height:1.7;
+  letter-spacing:0.005em;
+  text-rendering:optimizeLegibility;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+  animation:pageFade .55s var(--ease) both;
+}
+@keyframes pageFade{from{opacity:0;}to{opacity:1;}}
+::selection{background:var(--signal);color:#fff;}
+
+body::before{
+  content:"";
+  position:fixed;inset:0;
+  background-image:
+    radial-gradient(ellipse 920px 520px at 10% -4%, rgba(47,111,237,0.075), transparent 62%),
+    radial-gradient(ellipse 760px 520px at 96% 12%, rgba(15,157,103,0.05), transparent 60%);
+  pointer-events:none;
+  z-index:0;
+  animation:ambientFloat 18s ease-in-out infinite alternate;
+}
+@keyframes ambientFloat{
+  0%{transform:translate3d(0,0,0) scale(1);}
+  100%{transform:translate3d(0,-14px,0) scale(1.03);}
+}
+
+h1,h2,h3,h4,.display{
+  font-family:'Space Grotesk',sans-serif;
+  letter-spacing:-0.015em;
+  line-height:1.18;
+  font-weight:600;
+  color:var(--ink);
+}
+.mono{font-family:'IBM Plex Mono',monospace;letter-spacing:0.04em;}
+a{color:inherit;text-decoration:none;}
+button,input,select{font-family:inherit;color:inherit;}
+button{cursor:pointer;}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 32px;}
+img{display:block;max-width:100%;}
+
+/* ---------- scroll progress ---------- */
+#peak-progress{position:fixed;top:0;left:0;width:100%;height:3px;z-index:200;background:var(--line-soft);}
+#peak-progress i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--signal),var(--signal-bright));transition:width .08s linear;}
+
+/* ---------- nav (matches AhteshamTech site) ---------- */
+header{
+  position:fixed;top:3px;left:0;right:0;z-index:150;
+  backdrop-filter:blur(14px);
+  background:var(--header-bg);
+  border-bottom:1px solid var(--line-soft);
+}
+nav.wrap{display:flex;align-items:center;justify-content:space-between;height:76px;}
+.brand{display:flex;align-items:center;gap:12px;}
+.brand img{width:32px;height:32px;object-fit:contain;transition:transform .4s var(--ease);}
+.brand:hover img{transform:rotate(8deg) scale(1.08);}
+.brand .word{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;letter-spacing:0.04em;color:var(--ink);}
+.brand .word span{color:var(--mute);font-weight:500;}
+
+.nav-links{display:flex;align-items:center;gap:30px;}
+.nav-links a{
+  font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--mute);
+  text-transform:uppercase;letter-spacing:0.09em;position:relative;padding:5px 0;
+  transition:color .25s;
+}
+.nav-links a::after{content:"";position:absolute;left:0;bottom:0;height:1.5px;width:0;background:var(--signal-bright);transition:width .28s var(--ease);}
+.nav-links a:hover,.nav-links a.active{color:var(--ink);}
+.nav-links a:hover::after,.nav-links a.active::after{width:100%;}
+
+.live-pill{
+  display:flex;align-items:center;gap:8px;padding:7px 13px;border:1px solid var(--line);
+  border-radius:999px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.04em;color:var(--mute);white-space:nowrap;
+  background:var(--bg-soft);
+}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--live);box-shadow:0 0 0 0 rgba(15,157,103,.5);animation:pulse 2s infinite;}
+.dot.warn{background:var(--amber);}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(15,157,103,.45);}70%{box-shadow:0 0 0 7px rgba(15,157,103,0);}100%{box-shadow:0 0 0 0 rgba(15,157,103,0);}}
+
+.menu-toggle{
+  display:none;background:var(--bg-soft);border:1px solid var(--line);color:var(--ink);
+  width:38px;height:38px;border-radius:10px;align-items:center;justify-content:center;flex-shrink:0;
+}
+.menu-toggle svg{width:20px;height:20px;}
+.menu-toggle .icon-close{display:none;}
+.menu-toggle.open .icon-open{display:none;}
+.menu-toggle.open .icon-close{display:block;}
+
+/* ---------- reveal animations ---------- */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s var(--ease), transform .7s var(--ease);}
+.reveal.in{opacity:1;transform:translateY(0);}
+.reveal-stagger.in > *{animation:rise .65s var(--ease) both;}
+.reveal-stagger.in > *:nth-child(1){animation-delay:.03s;}
+.reveal-stagger.in > *:nth-child(2){animation-delay:.09s;}
+.reveal-stagger.in > *:nth-child(3){animation-delay:.15s;}
+.reveal-stagger.in > *:nth-child(4){animation-delay:.21s;}
+@keyframes rise{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+@keyframes cardPop{from{opacity:0;transform:scale(.97) translateY(6px);}to{opacity:1;transform:scale(1) translateY(0);}}
+
+/* ---------- page hero ---------- */
+main{position:relative;z-index:1;}
+.page-hero{position:relative;padding:144px 0 52px;}
+.eyebrow{
+  font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--signal-bright);
+  text-transform:uppercase;letter-spacing:0.15em;display:flex;align-items:center;gap:10px;
+  margin-bottom:16px;
+}
+.eyebrow::before{content:"";width:26px;height:1.5px;background:var(--signal-bright);}
+.page-hero h1{font-size:clamp(32px,5vw,52px);max-width:860px;line-height:1.10;letter-spacing:-0.015em;}
+.page-hero p.lead{margin-top:18px;max-width:680px;color:var(--mute);font-size:16px;line-height:1.75;letter-spacing:0.008em;}
+
+.step-strip{
+  margin-top:32px;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:14px;
+}
+.step-chip{
+  background:var(--card-bg);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:15px 16px;
+  box-shadow:var(--shadow-sm);
+  display:flex;align-items:center;gap:13px;
+  transition:border-color .24s var(--ease), transform .24s var(--ease), box-shadow .24s var(--ease);
+}
+.step-chip:hover{border-color:var(--signal);transform:translateY(-3px);box-shadow:var(--shadow-md);}
+.step-num{
+  width:32px;height:32px;border-radius:9px;
+  background:var(--signal-soft);color:var(--signal-bright);
+  font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:600;
+  display:grid;place-items:center;flex-shrink:0;
+}
+.step-chip strong{display:block;font-size:14px;font-family:'Space Grotesk',sans-serif;letter-spacing:0;}
+.step-chip span{display:block;font-size:12px;color:var(--mute);margin-top:2px;}
+
+/* ---------- sections & dividers ---------- */
+.section-block{padding:48px 0;}
+.divider{height:1px;background:var(--line);position:relative;max-width:var(--maxw);margin:0 auto;}
+.divider .chev{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--bg);padding:0 18px;color:var(--line);}
+
+.sec-head{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  margin-bottom:24px;
+}
+.sec-head h2{font-size:clamp(24px,3.2vw,32px);letter-spacing:-0.012em;}
+.sec-head p{color:var(--mute);font-size:14.8px;margin-top:8px;max-width:650px;line-height:1.7;letter-spacing:0.005em;}
+
+/* ---------- buttons & tags ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 20px;border-radius:10px;border:1px solid transparent;
+  font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:500;letter-spacing:0.04em;
+  transition:transform .22s var(--ease), background .22s, border-color .22s, box-shadow .22s;
+  white-space:nowrap;position:relative;overflow:hidden;
+}
+.btn::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(120deg, transparent 20%, rgba(255,255,255,0.22) 50%, transparent 80%);
+  transform:translateX(-110%);transition:transform .55s ease;
+}
+.btn:hover:not(:disabled)::after{transform:translateX(110%);}
+.btn:disabled{opacity:0.48;cursor:not-allowed;transform:none !important;box-shadow:none !important;}
+.btn-primary{background:var(--signal);color:#fff;box-shadow:var(--shadow-sm);}
+.btn-primary:hover:not(:disabled){background:var(--signal-bright);transform:translateY(-2px);box-shadow:0 10px 26px -10px rgba(47,111,237,.5);}
+.btn-ghost{border:1px solid var(--line);color:var(--ink);background:var(--card-bg);}
+.btn-ghost:hover:not(:disabled){border-color:var(--signal-bright);color:var(--signal-bright);transform:translateY(-2px);box-shadow:var(--shadow-sm);}
+.btn-live{background:var(--live);color:#fff;box-shadow:var(--shadow-sm);}
+.btn-live:hover:not(:disabled){filter:brightness(0.95);transform:translateY(-2px);box-shadow:0 10px 24px -10px rgba(15,157,103,.45);}
+.btn-danger{background:var(--danger-soft);border:1px solid rgba(220,38,38,0.28);color:var(--danger);}
+.btn-danger:hover:not(:disabled){background:rgba(220,38,38,0.16);}
+.btn-sm{padding:8px 13px;font-size:11.5px;border-radius:8px;}
+
+.status-tag{
+  display:inline-flex;align-items:center;gap:7px;
+  font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;
+  padding:5px 11px;border-radius:999px;width:fit-content;
+}
+.status-tag.live{background:var(--live-soft);color:var(--live);}
+.status-tag.built{background:var(--signal-soft);color:var(--signal-bright);}
+.status-tag.warn{background:var(--amber-soft);color:var(--amber);}
+.status-tag.bad{background:var(--danger-soft);color:var(--danger);}
+.status-tag i{width:6px;height:6px;border-radius:50%;background:currentColor;}
+.status-tag.live i{animation:pulse 2s infinite;}
+
+/* ---------- browser notice ---------- */
+.notice-banner{
+  background:var(--amber-soft);
+  border:1px solid rgba(180,116,10,0.28);
+  color:#7c4f04;
+  border-radius:12px;
+  padding:15px 18px;
+  font-size:14px;
+  line-height:1.68;
+  margin-top:22px;
+  display:none;
+}
+.notice-banner.show{display:block;animation:cardPop .3s var(--ease);}
+
+/* ---------- Step 1: Firmware Selector ---------- */
+.fw-select{
+  min-width:290px;max-width:100%;height:42px;padding:0 14px;border-radius:10px;
+  border:1px solid var(--line);background:var(--card-bg);font-size:13.5px;font-weight:500;
+  box-shadow:var(--shadow-sm);outline:none;transition:border-color .2s;
+}
+.fw-select:focus{border-color:var(--signal);}
+
+.fw-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));
+  gap:20px;
+}
+.fw-card{
+  background:var(--card-bg);
+  border:1.5px solid var(--line);
+  border-radius:var(--radius);
+  padding:24px;
+  box-shadow:var(--shadow-sm);
+  display:flex;flex-direction:column;gap:15px;
+  cursor:pointer;
+  transition:border-color .25s var(--ease), box-shadow .25s var(--ease), transform .25s var(--ease);
+  position:relative;overflow:hidden;
+}
+.fw-card::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--signal-bright),transparent);
+  opacity:0;transition:opacity .3s;
+}
+.fw-card:hover{border-color:var(--signal);transform:translateY(-4px);box-shadow:var(--shadow-md);}
+.fw-card:hover::before,.fw-card.selected::before{opacity:1;}
+.fw-card.selected{
+  border-color:var(--signal);
+  box-shadow:0 0 0 3px rgba(47,111,237,0.12), var(--shadow-md);
+}
+.fw-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.fw-card h3{font-size:20px;letter-spacing:-0.01em;}
+.fw-desc{color:var(--mute);font-size:14px;line-height:1.7;}
+.fw-pills{display:flex;flex-wrap:wrap;gap:8px;}
+.fw-pill{
+  font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.03em;
+  padding:5px 10px;border-radius:8px;background:var(--panel);border:1px solid var(--line-soft);color:var(--ink);
+}
+.fw-meta-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding-top:13px;border-top:1px solid var(--line-soft);
+  font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--mute);
+}
+
+/* ---------- Step 2: Dynamic Wiring Section ---------- */
+.panel-card{
+  background:var(--card-bg);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:26px;
+  box-shadow:var(--shadow-sm);
+}
+
+.warn-list{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));
+  gap:12px;
+  margin-bottom:22px;
+}
+.warn-item{
+  background:var(--amber-soft);
+  border:1px solid rgba(180,116,10,0.22);
+  border-radius:12px;
+  padding:13px 15px;
+  font-size:13.2px;
+  line-height:1.62;
+  color:#6c4304;
+  display:flex;gap:10px;align-items:flex-start;
+}
+.warn-item svg{width:18px;height:18px;flex-shrink:0;margin-top:2px;color:var(--amber);}
+
+.wiring-tabs{
+  display:flex;flex-wrap:wrap;gap:6px;
+  padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:11px;
+  margin-bottom:20px;width:fit-content;max-width:100%;
+}
+.w-tab{
+  border:0;background:transparent;padding:8px 14px;border-radius:8px;
+  font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:0.04em;font-weight:500;color:var(--mute);
+  transition:background .18s, color .18s, box-shadow .18s;
+}
+.w-tab:hover{color:var(--ink);}
+.w-tab.active{background:var(--card-bg);color:var(--signal-bright);box-shadow:var(--shadow-sm);}
+
+.wiring-groups{
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0, 1fr));
+  gap:22px;
+}
+.wiring-table-wrap{
+  background:var(--bg-soft);
+  border:1px solid var(--line);
+  border-radius:14px;
+  overflow:hidden;
+  box-shadow:var(--shadow-sm);
+  transition:border-color .22s, box-shadow .22s;
+  animation:cardPop .34s var(--ease);
+}
+.wiring-table-wrap:hover{border-color:#cfd7e6;box-shadow:var(--shadow-md);}
+.wiring-table-wrap.is-wide{grid-column:1 / -1;}
+.wiring-table-head{
+  padding:16px 20px;
+  background:var(--panel);
+  border-bottom:1px solid var(--line);
+}
+.wiring-table-head h3{font-size:16px;letter-spacing:-0.01em;}
+.wiring-table-head p{font-size:12.5px;color:var(--mute);margin-top:4px;line-height:1.5;}
+
+.table-scroll{overflow-x:auto;}
+table.w-table{width:100%;border-collapse:collapse;font-size:13.5px;}
+table.w-table th{
+  text-align:left;padding:12px 18px;
+  font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--mute);background:var(--bg-soft);border-bottom:1px solid var(--line);white-space:nowrap;
+}
+table.w-table td{
+  padding:13px 18px;border-bottom:1px solid var(--line-soft);color:var(--ink);vertical-align:top;line-height:1.68;letter-spacing:0.006em;
+}
+table.w-table tbody tr{transition:background .16s ease;}
+table.w-table tbody tr:hover td{background:rgba(47,111,237,0.035);}
+table.w-table tr:last-child td{border-bottom:0;}
+table.w-table td.mono-cell{font-family:'IBM Plex Mono',monospace;font-weight:500;color:var(--signal-bright);white-space:nowrap;letter-spacing:0.02em;}
+table.w-table td.notes-cell{color:var(--mute);min-width:250px;max-width:480px;}
+
+.ascii-box{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:20px;
+  overflow-x:auto;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12.2px;
+  line-height:1.55;
+  letter-spacing:0.01em;
+  color:var(--ink);
+  white-space:pre;
+  animation:cardPop .28s var(--ease);
+}
+
+.notes-list{margin-top:18px;display:flex;flex-direction:column;gap:9px;}
+.note-line{
+  font-size:13.4px;color:var(--mute);line-height:1.68;
+  padding:11px 15px;background:var(--bg-soft);border:1px solid var(--line-soft);border-radius:10px;
+}
+
+/* ---------- Step 3: Flasher Workspace ---------- */
+.flash-grid{
+  display:grid;
+  grid-template-columns:0.95fr 1.05fr;
+  gap:22px;
+  align-items:stretch;
+}
+.control-stack{display:flex;flex-direction:column;gap:16px;}
+.port-box{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:15px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.port-info strong{display:block;font-size:14.5px;font-family:'Space Grotesk',sans-serif;}
+.port-info span{display:block;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--mute);margin-top:3px;}
+
+.opt-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.field-box label{
+  display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--mute);
+  text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px;
+}
+.select-in,.text-in{
+  width:100%;height:42px;padding:0 13px;border-radius:10px;
+  border:1px solid var(--line);background:var(--bg-soft);font-size:13.5px;outline:none;
+  transition:border-color .2s, background .2s, box-shadow .2s;
+}
+.select-in:focus,.text-in:focus{border-color:var(--signal);background:#fff;box-shadow:0 0 0 3px rgba(47,111,237,0.10);}
+
+.check-list{display:flex;flex-direction:column;gap:10px;}
+.check-item{
+  display:flex;align-items:flex-start;gap:11px;
+  font-size:13.5px;color:var(--ink);cursor:pointer;line-height:1.55;
+  padding:11px 13px;background:var(--bg-soft);border:1px solid var(--line-soft);border-radius:11px;
+  transition:border-color .2s;
+}
+.check-item:hover{border-color:var(--line);}
+.check-item input{margin-top:4px;accent-color:var(--signal);width:15px;height:15px;flex-shrink:0;}
+.check-item small{display:block;color:var(--mute);font-size:12px;margin-top:2px;line-height:1.5;}
+
+.action-row{display:flex;flex-wrap:wrap;gap:10px;}
+
+.boot-tip{
+  font-size:13px;line-height:1.65;
+  padding:12px 15px;background:var(--signal-soft);border:1px solid rgba(47,111,237,0.20);
+  border-radius:11px;color:#1b459c;
+}
+
+.diag-pills{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;}
+.diag-cell{
+  background:var(--bg-soft);border:1px solid var(--line-soft);border-radius:11px;padding:11px 13px;
+}
+.diag-cell span{display:block;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.06em;text-transform:uppercase;color:var(--mute-dim);}
+.diag-cell strong{display:block;font-family:'IBM Plex Mono',monospace;font-size:12.5px;margin-top:4px;word-break:break-all;}
+
+.prog-wrap{margin-bottom:16px;}
+.prog-head{
+  display:flex;justify-content:space-between;align-items:center;
+  font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--mute);margin-bottom:8px;
+}
+.prog-track{
+  width:100%;height:12px;border-radius:999px;background:var(--panel-raised);overflow:hidden;border:1px solid var(--line-soft);
+}
+.prog-fill{
+  height:100%;width:0%;border-radius:999px;position:relative;
+  background:linear-gradient(90deg,var(--signal),var(--live));
+  transition:width .2s ease;
+}
+.prog-fill.active::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
+  animation:progShimmer 1.2s infinite;
+}
+@keyframes progShimmer{0%{transform:translateX(-100%);}100%{transform:translateX(100%);}}
+
+.console-box{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:15px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12.2px;
+  line-height:1.65;
+  letter-spacing:0.015em;
+  color:var(--ink);
+  height:255px;
+  overflow-y:auto;
+  white-space:pre-wrap;
+  word-break:break-word;
+}
+
+/* ---------- Step 4: USB Wi-Fi Setup + Serial Monitor ---------- */
+.usb-wifi-card{
+  background:linear-gradient(135deg, #ffffff 0%, #f7faff 100%);
+  border:1.5px solid rgba(47,111,237,0.24);
+  border-radius:14px;
+  padding:20px;
+  margin-bottom:18px;
+  box-shadow:var(--shadow-sm);
+}
+.usb-wifi-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  margin-bottom:14px;
+}
+.usb-wifi-head h3{font-size:17.5px;}
+.usb-wifi-head p{font-size:13px;color:var(--mute);margin-top:3px;line-height:1.6;}
+
+.wifi-form-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr auto;
+  gap:12px;
+  align-items:end;
+}
+.pass-wrap{position:relative;}
+.pass-wrap input{padding-right:62px;}
+.eye-btn{
+  position:absolute;right:8px;top:50%;transform:translateY(-50%);
+  border:1px solid var(--line);background:var(--card-bg);border-radius:7px;
+  padding:4px 9px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--mute);
+}
+.eye-btn:hover{border-color:var(--signal);color:var(--signal);}
+
+.scan-list{
+  margin-top:12px;
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));
+  gap:8px;
+}
+.scan-chip{
+  background:var(--card-bg);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:9px 12px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:12.5px;text-align:left;
+  transition:border-color .18s, transform .18s;
+  animation:cardPop .22s var(--ease);
+}
+.scan-chip:hover{border-color:var(--signal);transform:translateY(-1px);}
+.scan-chip strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:155px;}
+.scan-rssi{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--signal-bright);flex-shrink:0;}
+
+.wifi-usb-status{
+  margin-top:12px;
+  font-family:'IBM Plex Mono',monospace;font-size:12px;
+  padding:10px 13px;border-radius:9px;display:none;
+}
+.wifi-usb-status.show{display:block;animation:cardPop .22s var(--ease);}
+.wifi-usb-status.info{background:var(--signal-soft);color:var(--signal-bright);}
+.wifi-usb-status.ok{background:var(--live-soft);color:var(--live);}
+.wifi-usb-status.err{background:var(--danger-soft);color:var(--danger);}
+
+.ip-banner{
+  background:var(--bg-soft);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:15px 16px;
+  margin-bottom:16px;
+}
+.ip-banner-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  margin-bottom:12px;
+}
+.ip-banner-head strong{font-size:14px;font-family:'Space Grotesk',sans-serif;}
+.ip-cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));
+  gap:12px;
+}
+.ip-card{
+  background:var(--card-bg);
+  border:1px solid var(--line);
+  border-radius:11px;
+  padding:12px 14px;
+  display:flex;flex-direction:column;gap:7px;
+  transition:border-color .25s, box-shadow .25s;
+}
+.ip-card.detected{
+  border-color:rgba(15,157,103,0.52);
+  background:linear-gradient(180deg, #ffffff 0%, #f4fbf8 100%);
+  box-shadow:0 4px 14px rgba(15,157,103,0.08);
+  animation:cardPop .3s var(--ease);
+}
+.ip-card-lbl{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.06em;color:var(--mute);text-transform:uppercase;}
+.ip-card-val{font-family:'IBM Plex Mono',monospace;font-size:13.2px;font-weight:600;color:var(--ink);word-break:break-all;}
+.ip-card-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:2px;}
+
+.mon-toolbar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  margin-bottom:12px;
+}
+.mon-left,.mon-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.mon-console{height:290px;background:#ffffff;border:1px solid var(--line);}
+.mon-send-row{display:flex;gap:8px;margin-top:10px;}
+.mon-send-row input{flex:1;}
+
+/* ---------- footer (matches AhteshamTech site) ---------- */
+footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index:1;background:var(--bg-soft);margin-top:44px;}
+.foot-wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;}
+.foot-left{display:flex;align-items:center;gap:12px;}
+.foot-left img{width:22px;height:22px;object-fit:contain;}
+.foot-left span{font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:0.03em;color:var(--mute-dim);}
+.foot-links{display:flex;gap:24px;align-items:center;flex-wrap:wrap;}
+.foot-links a{font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:0.04em;color:var(--mute);transition:color .25s;}
+.foot-links a:hover{color:var(--signal-bright);}
+.foot-social{display:flex;gap:14px;align-items:center;}
+.foot-social a{width:30px;height:30px;border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--mute);transition:all .3s var(--ease);background:var(--card-bg);}
+.foot-social a:hover{border-color:var(--signal-bright);color:var(--signal-bright);transform:translateY(-3px);}
+.foot-social svg{width:14px;height:14px;}
+
+/* Toast */
+#toast{
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(18px);z-index:300;
+  background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:12.5px;
+  font-family:'IBM Plex Mono',monospace;letter-spacing:0.03em;box-shadow:var(--shadow-md);opacity:0;pointer-events:none;
+  transition:opacity .22s, transform .22s;max-width:92vw;text-align:center;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+@media (max-width:960px){
+  nav.wrap{flex-wrap:wrap;height:auto;min-height:76px;padding-top:14px;padding-bottom:14px;}
+  .nav-links{
+    display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;max-height:0;overflow:hidden;opacity:0;
+    transition:max-height .35s var(--ease), opacity .3s var(--ease);order:5;
+  }
+  .nav-links.open{max-height:420px;opacity:1;margin-top:16px;padding-top:10px;border-top:1px solid var(--line-soft);}
+  .nav-links a{width:100%;padding:11px 4px;font-size:13px;}
+  .nav-links a::after{display:none;}
+  .menu-toggle{display:inline-flex;}
+  .step-strip{grid-template-columns:1fr 1fr;}
+  .wiring-groups{grid-template-columns:1fr;}
+  .flash-grid{grid-template-columns:1fr;}
+  .wifi-form-grid{grid-template-columns:1fr;}
+}
+@media (max-width:640px){
+  .wrap{padding:0 16px;}
+  .page-hero{padding:118px 0 36px;}
+  .step-strip{grid-template-columns:1fr;}
+  .live-pill{display:none;}
+  .opt-row{grid-template-columns:1fr;}
+  .diag-pills{grid-template-columns:1fr;}
+  .wiring-groups{grid-template-columns:1fr;}
+  .panel-card{padding:18px;}
+  .foot-wrap{flex-direction:column;align-items:flex-start;gap:18px;}
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}
+}
+</style>
+</head>
+<body data-page="flasher">
+
+<div id="peak-progress"><i id="peak-fill"></i></div>
+
+<header>
+  <nav class="wrap">
+    <a href="/" class="brand">
+      <img src="/LOGO.png" alt="Ahtesham Tech mark">
+      <span class="word">AHTESHAM <span>TECH</span></span>
+    </a>
+    <div class="nav-links">
+      <a href="/" data-nav="home">Home</a>
+      <a href="/about/" data-nav="about">About</a>
+      <a href="/services/" data-nav="services">Services</a>
+      <a href="/projects/" data-nav="projects">Projects</a>
+      <a href="/flasher/" data-nav="flasher" class="active">Flasher</a>
+      <a href="/contact/" data-nav="contact">Contact</a>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div id="serialSupportPill" class="live-pill">
+        <span id="serialSupportDot" class="dot"></span>
+        <span id="serialSupportText">Web Serial Ready</span>
+      </div>
+      <button id="menu-toggle" class="menu-toggle" aria-label="Toggle menu" aria-expanded="false">
+        <svg class="icon-open" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <svg class="icon-close" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="page-hero">
+    <div class="wrap">
+      <div class="eyebrow mono">ESP32 Web Flasher &amp; Diagnostics</div>
+      <h1>Flash, wire &amp; connect your ESP32 directly from the browser.</h1>
+      <p class="lead">Plug your ESP32 into USB, select a firmware, check its matching wiring diagram, write directly to flash, and configure your home Wi-Fi over USB &mdash; zero extra software or hotspot switching needed.</p>
+
+      <div id="browserNotice" class="notice-banner">
+        <strong>Web Serial API not detected in this browser.</strong> To connect and flash your ESP32 over USB, open this page in <strong>Google Chrome</strong>, <strong>Microsoft Edge</strong>, or <strong>Opera</strong> on Windows / macOS / Linux (or Chrome on Android with a USB-OTG adapter). You can still browse all firmware details and wiring diagrams below.
+      </div>
+
+      <div class="step-strip reveal-stagger in">
+        <a href="#step-firmware" class="step-chip">
+          <span class="step-num">01</span>
+          <div><strong>Choose Firmware</strong><span>Select target build</span></div>
+        </a>
+        <a href="#step-wiring" class="step-chip">
+          <span class="step-num">02</span>
+          <div><strong>Verify Wiring</strong><span>Matched to selection</span></div>
+        </a>
+        <a href="#step-flash" class="step-chip">
+          <span class="step-num">03</span>
+          <div><strong>Connect &amp; Flash</strong><span>One-click USB write</span></div>
+        </a>
+        <a href="#step-monitor" class="step-chip">
+          <span class="step-num">04</span>
+          <div><strong>Wi-Fi &amp; Serial</strong><span>Set Wi-Fi &amp; open IP</span></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"><span class="chev mono">&#9651;</span></div>
+
+  <!-- STEP 1: FIRMWARE SELECTOR -->
+  <section id="step-firmware" class="section-block">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <div class="eyebrow mono" style="margin-bottom:10px;">Step 01 &mdash; Firmware Catalog</div>
+          <h2>Select Firmware</h2>
+          <p>Choose the firmware for your hardware build. Selecting a firmware automatically loads its binaries and displays only its wiring guide below.</p>
+        </div>
+        <select id="fwDropdown" class="fw-select" aria-label="Select firmware"></select>
+      </div>
+
+      <div id="fwGrid" class="fw-grid reveal-stagger">
+        <div class="panel-card" style="color:var(--mute);">Loading firmware catalog...</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"><span class="chev mono">&#9651;</span></div>
+
+  <!-- STEP 2: DYNAMIC PER-FIRMWARE WIRING -->
+  <section id="step-wiring" class="section-block">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <div class="eyebrow mono" style="margin-bottom:10px;">Step 02 &mdash; Hardware Connections</div>
+          <h2 id="wiringHeading">Wiring &amp; Pinout Guide</h2>
+          <p id="wiringSub">Showing connections exclusively for the selected firmware.</p>
+        </div>
+        <a id="fwYoutubeBtn" href="https://www.youtube.com/@Ahtesham_Tech" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9l6 3-6 3z" fill="currentColor" stroke="none"/></svg>
+          Watch Tutorial on YouTube
+        </a>
+      </div>
+
+      <div class="panel-card reveal">
+        <div id="wiringWarnings" class="warn-list"></div>
+        <div id="wiringTabs" class="wiring-tabs"></div>
+        <div id="wiringBody"></div>
+        <div id="wiringNotes" class="notes-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"><span class="chev mono">&#9651;</span></div>
+
+  <!-- STEP 3: CONNECT & FLASH -->
+  <section id="step-flash" class="section-block">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <div class="eyebrow mono" style="margin-bottom:10px;">Step 03 &mdash; USB Flashing</div>
+          <h2>Connect ESP32 &amp; Write Firmware</h2>
+          <p>Select your ESP32 USB serial port, verify flash options, and write directly to the chip.</p>
+        </div>
+        <span id="flashChipBadge" class="status-tag built"><i></i>Ready</span>
+      </div>
+
+      <div class="flash-grid reveal">
+        <div class="panel-card control-stack">
+          <div class="port-box">
+            <div class="port-info">
+              <strong id="portStatusTitle">No ESP32 Port Selected</strong>
+              <span id="portStatusSub">Click "Select ESP32 Port" to pick your USB board</span>
+            </div>
+            <button id="selectPortBtn" class="btn btn-ghost btn-sm" type="button">Select ESP32 Port</button>
+          </div>
+
+          <div class="opt-row">
+            <div class="field-box">
+              <label for="flashBaud">Flash Baud Rate</label>
+              <select id="flashBaud" class="select-in">
+                <option value="921600" selected>921600 (Fast - Recommended)</option>
+                <option value="460800">460800 (Balanced)</option>
+                <option value="115200">115200 (Safe Fallback)</option>
+              </select>
+            </div>
+            <div class="field-box">
+              <label>Selected Target</label>
+              <input id="selectedTargetBox" class="text-in mono" readonly value="—">
+            </div>
+          </div>
+
+          <div class="check-list">
+            <label class="check-item">
+              <input id="eraseFlashChk" type="checkbox" checked>
+              <div>
+                <strong>Erase entire flash before writing</strong>
+                <small>Recommended for first-time setup. Uncheck when updating to preserve saved Wi-Fi, relay names &amp; IR codes.</small>
+              </div>
+            </label>
+            <label class="check-item">
+              <input id="autoMonitorChk" type="checkbox" checked>
+              <div>
+                <strong>Auto-open Serial Monitor after flashing</strong>
+                <small>Resets the ESP32 automatically so you can configure Wi-Fi &amp; open the dashboard IP right below.</small>
+              </div>
+            </label>
+          </div>
+
+          <div class="action-row">
+            <button id="flashBtn" class="btn btn-primary" type="button" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              Flash Firmware
+            </button>
+            <button id="monitorQuickBtn" class="btn btn-ghost" type="button" disabled>Open Serial Monitor Only</button>
+          </div>
+
+          <div class="boot-tip">
+            <strong>Tip:</strong> Most ESP32 DevKits enter bootloader mode automatically. If connecting hangs at <code>Connecting....</code>, hold the <strong>BOOT</strong> button while clicking <strong>Flash Firmware</strong> until writing starts.
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="diag-pills">
+            <div class="diag-cell">
+              <span>Detected Chip</span>
+              <strong id="diagChip">&mdash;</strong>
+            </div>
+            <div class="diag-cell">
+              <span>MAC Address</span>
+              <strong id="diagMac">&mdash;</strong>
+            </div>
+            <div class="diag-cell">
+              <span>Flash Size</span>
+              <strong id="diagFlash">&mdash;</strong>
+            </div>
+          </div>
+
+          <div class="prog-wrap">
+            <div class="prog-head">
+              <span id="progLabel">Waiting to flash...</span>
+              <span id="progPct">0%</span>
+            </div>
+            <div class="prog-track">
+              <div id="progFill" class="prog-fill"></div>
+            </div>
+          </div>
+
+          <div id="flashLog" class="console-box" aria-live="polite">Ready. Select a firmware and connect your ESP32 via USB.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"><span class="chev mono">&#9651;</span></div>
+
+  <!-- STEP 4: USB WI-FI SETUP + SERIAL MONITOR -->
+  <section id="step-monitor" class="section-block">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <div class="eyebrow mono" style="margin-bottom:10px;">Step 04 &mdash; Wi-Fi Setup &amp; Serial Monitor</div>
+          <h2>Connect ESP32 to Wi-Fi &amp; Get Device IP</h2>
+          <p>Configure your home Wi-Fi directly over USB right here (no need to switch to the ESP32 hotspot) and click the live IP address below to open your dashboard.</p>
+        </div>
+        <span id="monStateBadge" class="status-tag warn"><i></i>Monitor Disconnected</span>
+      </div>
+
+      <div class="panel-card reveal">
+        <!-- USB Wi-Fi Provisioning Card (shown for firmwares with serialWifi capability) -->
+        <div id="usbWifiCard" class="usb-wifi-card">
+          <div class="usb-wifi-head">
+            <div>
+              <h3>Quick Wi-Fi Setup Over USB</h3>
+              <p>Scan 2.4 GHz networks or enter your router credentials &mdash; the ESP32 will connect and show its IP address immediately below.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="usbScanBtn" class="btn btn-ghost btn-sm" type="button">Scan Wi-Fi</button>
+              <button id="usbInfoBtn" class="btn btn-ghost btn-sm" type="button">Check IP</button>
+              <button id="usbForgetBtn" class="btn btn-danger btn-sm" type="button">Forget Wi-Fi</button>
+            </div>
+          </div>
+
+          <form id="usbWifiForm" class="wifi-form-grid">
+            <div class="field-box">
+              <label for="usbSsid">Wi-Fi Network Name (2.4 GHz SSID)</label>
+              <input id="usbSsid" class="text-in" placeholder="e.g. HomeWiFi" autocomplete="off">
+            </div>
+            <div class="field-box">
+              <label for="usbPass">Wi-Fi Password</label>
+              <div class="pass-wrap">
+                <input id="usbPass" class="text-in" type="password" placeholder="Enter password (leave blank if open)" autocomplete="off">
+                <button id="togglePassBtn" class="eye-btn" type="button">Show</button>
+              </div>
+            </div>
+            <button id="usbWifiConnectBtn" class="btn btn-primary" type="submit">Connect ESP32 to Wi-Fi</button>
+          </form>
+
+          <div id="usbScanList" class="scan-list" style="display:none;"></div>
+          <div id="usbWifiStatus" class="wifi-usb-status"></div>
+        </div>
+
+        <!-- Auto-detected IPs & Default AP -->
+        <div class="ip-banner">
+          <div class="ip-banner-head">
+            <strong>Detected Connection Endpoints</strong>
+            <span class="mono" style="font-size:11px;color:var(--mute);">Auto-extracted from Serial Output &amp; Firmware Defaults</span>
+          </div>
+          <div id="ipCards" class="ip-cards"></div>
+        </div>
+
+        <!-- Monitor Controls -->
+        <div class="mon-toolbar">
+          <div class="mon-left">
+            <button id="monConnectBtn" class="btn btn-live btn-sm" type="button">Connect Monitor</button>
+            <button id="monStopBtn" class="btn btn-danger btn-sm" type="button" disabled>Disconnect</button>
+            <button id="monResetBtn" class="btn btn-ghost btn-sm" type="button" disabled title="Hard reset ESP32 to see startup IP & logs">Reset ESP32</button>
+          </div>
+          <div class="mon-right">
+            <select id="monBaud" class="select-in" style="width:auto;height:36px;font-size:12px;">
+              <option value="115200" selected>115200 baud</option>
+              <option value="74880">74880 baud</option>
+              <option value="9600">9600 baud</option>
+              <option value="230400">230400 baud</option>
+            </select>
+            <label class="mono" style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--mute);cursor:pointer;">
+              <input id="autoScrollChk" type="checkbox" checked style="accent-color:var(--signal);"> Auto-scroll
+            </label>
+            <button id="monCopyBtn" class="btn btn-ghost btn-sm" type="button">Copy</button>
+            <button id="monClearBtn" class="btn btn-ghost btn-sm" type="button">Clear</button>
+          </div>
+        </div>
+
+        <div id="monConsole" class="console-box mon-console" aria-live="polite">Serial Monitor idle. Click "Connect Monitor" or "Scan Wi-Fi" to start.</div>
+
+        <form id="monSendForm" class="mon-send-row">
+          <input id="monInput" class="text-in mono" placeholder="Send serial command (e.g. AT+INFO, AT+SCAN)..." disabled>
+          <button id="monSendBtn" class="btn btn-primary btn-sm" type="submit" disabled>Send</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-wrap">
+    <div class="foot-left">
+      <img src="/LOGO.png" alt="Ahtesham Tech mark">
+      <span>&copy; 2026 Ahtesham Tech &mdash; built by Syed Ahtesham Ullah Quadri</span>
+    </div>
+    <div class="foot-links">
+      <a href="/">Home</a>
+      <a href="/about/">About</a>
+      <a href="/services/">Services</a>
+      <a href="/projects/">Projects</a>
+      <a href="/flasher/">Flasher</a>
+      <a href="/contact/">Contact</a>
+      <div class="foot-social">
+        <a href="https://www.youtube.com/@Ahtesham_Tech" target="_blank" rel="noopener" aria-label="YouTube">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9l6 3-6 3z" fill="currentColor" stroke="none"/></svg>
+        </a>
+        <a href="https://www.instagram.com/ahtesham.tech/" target="_blank" rel="noopener" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>
+        </a>
+        <a href="https://play.google.com/store/apps/dev?id=9101728256948503518" target="_blank" rel="noopener" aria-label="Google Play">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 3l16 9-16 9V3z"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div id="toast"></div>
+
+<script type="module">
+import { ESPLoader, Transport } from './vendor/esptool-bundle.js';
+
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+let catalog = [];
+let selectedFw = null;
+let activeWiringTab = 'all';
+
+let selectedPort = null;
+let activeTransport = null;
+let isFlashing = false;
+let monitorRunning = false;
+let monLineBuf = '';
+
+const detected = {
+  staIp: '',
+  apIp: '',
+  apSsid: '',
+  mdns: '',
+  extraIps: []
+};
+
+/* ================= UI UTILITIES & REVEAL ANIMATIONS ================= */
+const fillEl = $('peak-fill');
+function onScroll() {
+  const h = document.documentElement;
+  const d = h.scrollHeight - h.clientHeight;
+  fillEl.style.width = (d > 0 ? (h.scrollTop / d) * 100 : 0) + '%';
+}
+document.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('in');
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal, .reveal-stagger').forEach(el => io.observe(el));
+
+const menuToggle = $('menu-toggle');
+const navLinks = document.querySelector('.nav-links');
+if (menuToggle && navLinks) {
+  menuToggle.addEventListener('click', () => {
+    const open = navLinks.classList.toggle('open');
+    menuToggle.classList.toggle('open', open);
+    menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+}
+
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._tm);
+  toast._tm = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+
+function appendFlashLog(line) {
+  const box = $('flashLog');
+  box.textContent += (box.textContent ? '\n' : '') + line;
+  box.scrollTop = box.scrollHeight;
+}
+
+function setFlashStatus(text, type = 'built') {
+  const b = $('flashChipBadge');
+  b.className = `status-tag ${type}`;
+  b.innerHTML = `<i></i>${esc(text)}`;
+}
+
+function setProgress(pct, label, active = false) {
+  const v = Math.max(0, Math.min(100, Math.round(pct)));
+  const el = $('progFill');
+  el.style.width = v + '%';
+  el.classList.toggle('active', !!active);
+  $('progPct').textContent = v + '%';
+  if (label !== undefined) $('progLabel').textContent = label;
+}
+
+function setUsbWifiStatus(msg, type = 'info') {
+  const el = $('usbWifiStatus');
+  if (!msg) { el.className = 'wifi-usb-status'; el.textContent = ''; return; }
+  el.className = `wifi-usb-status show ${type}`;
+  el.textContent = msg;
+}
+
+/* ================= WEB SERIAL SUPPORT CHECK ================= */
+const hasWebSerial = ('serial' in navigator);
+if (!hasWebSerial) {
+  $('browserNotice').classList.add('show');
+  $('serialSupportDot').classList.add('warn');
+  $('serialSupportText').textContent = 'Browser Unsupported';
+  $('selectPortBtn').disabled = true;
+  $('monConnectBtn').disabled = true;
+  $('usbScanBtn').disabled = true;
+  $('usbInfoBtn').disabled = true;
+  $('usbForgetBtn').disabled = true;
+  $('usbWifiConnectBtn').disabled = true;
+}
+
+/* ================= LOAD FUTURE-PROOF FIRMWARE CATALOG ================= */
+async function loadCatalog() {
+  try {
+    const res = await fetch('./firmwares.json', { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    catalog = Array.isArray(data.firmwares) ? data.firmwares : [];
+    if (!catalog.length) throw new Error('No firmwares listed in firmwares.json');
+
+    renderCatalog();
+    const urlFw = new URLSearchParams(location.search).get('fw');
+    const initial = catalog.find(f => f.id === urlFw) || catalog[0];
+    selectFirmware(initial.id);
+  } catch (err) {
+    $('fwGrid').innerHTML = `<div class="panel-card" style="color:var(--danger);">Failed to load firmware catalog: ${esc(err.message)}</div>`;
+  }
+}
+
+function renderCatalog() {
+  $('fwDropdown').innerHTML = catalog.map(fw =>
+    `<option value="${esc(fw.id)}">${esc(fw.name)} (${esc(fw.version)})</option>`
+  ).join('');
+
+  $('fwGrid').innerHTML = catalog.map(fw => `
+    <article class="fw-card" data-fw-id="${esc(fw.id)}" onclick="window._selectFw('${esc(fw.id)}')">
+      <div class="fw-card-top">
+        <span class="status-tag ${esc(fw.badgeType || 'built')}"><i></i>${esc(fw.badge || fw.version)}</span>
+        <span class="mono" style="font-size:11.5px;color:var(--mute);">${esc(fw.chip)}</span>
+      </div>
+      <h3>${esc(fw.name)}</h3>
+      <p class="fw-desc">${esc(fw.summary)}</p>
+      <div class="fw-pills">
+        ${(fw.highlights || []).map(h => `<span class="fw-pill">${esc(h)}</span>`).join('')}
+      </div>
+      <div class="fw-meta-row">
+        <span>Version: <strong>${esc(fw.version)}</strong></span>
+        <span>${(fw.parts || []).length} Flash Image(s)</span>
+      </div>
+    </article>
+  `).join('');
+  $('fwGrid').classList.add('in');
+}
+
+window._selectFw = id => selectFirmware(id);
+$('fwDropdown').onchange = e => selectFirmware(e.target.value);
+
+function selectFirmware(id) {
+  const fw = catalog.find(f => f.id === id);
+  if (!fw) return;
+  selectedFw = fw;
+  activeWiringTab = 'all';
+
+  $('fwDropdown').value = fw.id;
+  document.querySelectorAll('.fw-card').forEach(c => {
+    c.classList.toggle('selected', c.dataset.fwId === fw.id);
+  });
+
+  $('selectedTargetBox').value = `${fw.shortName || fw.name} (${fw.version})`;
+  if (fw.defaultBaud) $('flashBaud').value = String(fw.defaultBaud);
+  if (fw.monitorBaud) $('monBaud').value = String(fw.monitorBaud);
+  if (fw.youtubeUrl) $('fwYoutubeBtn').href = fw.youtubeUrl;
+
+  $('usbWifiCard').style.display = fw.serialWifi ? 'block' : 'none';
+
+  renderWiring(fw);
+  renderIpCards();
+  updateButtonStates();
+}
+
+/* ================= DYNAMIC WIRING RENDERER ================= */
+function renderWiring(fw) {
+  const w = fw.wiring || {};
+  $('wiringHeading').textContent = `Wiring Guide — ${fw.shortName || fw.name}`;
+  $('wiringSub').textContent = `Connections and safety notes exclusively for ${fw.name} (${fw.chip}).`;
+
+  const warnings = w.warnings || [];
+  $('wiringWarnings').innerHTML = warnings.map(msg => `
+    <div class="warn-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span>${esc(msg)}</span>
+    </div>
+  `).join('');
+
+  const groups = w.groups || [];
+  const tabs = [{ key: 'all', label: 'All Tables' }];
+  groups.forEach((g, idx) => tabs.push({ key: 'g' + idx, label: g.title }));
+  if (w.pinoutAscii) tabs.push({ key: 'pinout', label: 'ESP32 Pinout Diagram' });
+
+  $('wiringTabs').innerHTML = tabs.map(t =>
+    `<button class="w-tab ${activeWiringTab === t.key ? 'active' : ''}" type="button" onclick="window._setWiringTab('${t.key}')">${esc(t.label)}</button>`
+  ).join('');
+
+  renderWiringBody(w);
+
+  const notes = w.notes || [];
+  $('wiringNotes').innerHTML = notes.map(n => `<div class="note-line">&bull; ${esc(n)}</div>`).join('');
+}
+
+window._setWiringTab = key => {
+  activeWiringTab = key;
+  if (selectedFw) renderWiring(selectedFw);
+};
+
+function renderWiringBody(w) {
+  const groups = w.groups || [];
+  if (activeWiringTab === 'pinout' && w.pinoutAscii) {
+    $('wiringBody').innerHTML = `<div class="ascii-box">${esc(w.pinoutAscii)}</div>`;
+    return;
+  }
+
+  const visibleGroups = activeWiringTab === 'all'
+    ? groups
+    : groups.filter((_, i) => ('g' + i) === activeWiringTab);
+
+  let html = `<div class="wiring-groups">`;
+  html += visibleGroups.map(g => {
+    const cols = g.columns || [];
+    const isWide = !!g.wide || visibleGroups.length === 1 || cols.length >= 5;
+    const monoCols = Array.isArray(g.monoCols) ? g.monoCols : [];
+    return `
+    <div class="wiring-table-wrap ${isWide ? 'is-wide' : ''}">
+      <div class="wiring-table-head">
+        <h3>${esc(g.title)}</h3>
+        ${g.subtitle ? `<p>${esc(g.subtitle)}</p>` : ''}
+      </div>
+      <div class="table-scroll">
+        <table class="w-table">
+          <thead>
+            <tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr>
+          </thead>
+          <tbody>
+            ${(g.rows || []).map(row => `
+              <tr>${row.map((cell, ci) => {
+                const colName = String(cols[ci] || '').toLowerCase();
+                const isNotes = colName.includes('note');
+                const isMono = !isNotes && (monoCols.includes(ci) || String(cell).startsWith('GPIO'));
+                const cls = isNotes ? 'notes-cell' : (isMono ? 'mono-cell' : '');
+                return `<td class="${cls}">${esc(cell)}</td>`;
+              }).join('')}</tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+  }).join('');
+  html += `</div>`;
+
+  if (activeWiringTab === 'all' && w.pinoutAscii) {
+    html += `<div style="margin-top:20px;"><div class="ascii-box">${esc(w.pinoutAscii)}</div></div>`;
+  }
+  $('wiringBody').innerHTML = html;
+}
+
+/* ================= PORT SELECTION ================= */
+function describePort(port) {
+  const info = port && port.getInfo ? port.getInfo() : {};
+  const vid = info.usbVendorId;
+  const pid = info.usbProductId;
+  if (!vid) return 'USB Serial Port Selected';
+  const hex = n => '0x' + n.toString(16).toUpperCase().padStart(4, '0');
+  let chip = 'USB-UART Bridge';
+  if (vid === 0x10C4) chip = 'Silicon Labs CP210x';
+  else if (vid === 0x1A86) chip = 'WCH CH340 / CH9102';
+  else if (vid === 0x0403) chip = 'FTDI USB-UART';
+  else if (vid === 0x303A) chip = 'Espressif USB-Serial/JTAG';
+  return `${chip} (VID ${hex(vid)} · PID ${hex(pid || 0)})`;
+}
+
+function updateButtonStates() {
+  const canAct = hasWebSerial && !!selectedPort && !isFlashing;
+  $('flashBtn').disabled = !canAct || !selectedFw;
+  $('monitorQuickBtn').disabled = !canAct;
+}
+
+async function ensurePortSelected() {
+  if (selectedPort) return selectedPort;
+  const port = await navigator.serial.requestPort();
+  selectedPort = port;
+  $('portStatusTitle').textContent = 'ESP32 Port Ready';
+  $('portStatusSub').textContent = describePort(port);
+  updateButtonStates();
+  return port;
+}
+
+$('selectPortBtn').onclick = async () => {
+  try {
+    const port = await navigator.serial.requestPort();
+    if (monitorRunning) await stopMonitor();
+    selectedPort = port;
+    $('portStatusTitle').textContent = 'ESP32 Port Ready';
+    $('portStatusSub').textContent = describePort(port);
+    updateButtonStates();
+    toast('ESP32 serial port selected');
+  } catch (e) {
+    if (e.name !== 'NotFoundError') toast('Port selection failed: ' + e.message);
+  }
+};
+
+/* ================= FIRMWARE FLASHING (esptool-js) ================= */
+async function fetchBinaryUint8(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Failed to download ${url} (HTTP ${res.status})`);
+  return new Uint8Array(await res.arrayBuffer());
+}
+
+$('flashBtn').onclick = () => flashSelectedFirmware();
+
+async function flashSelectedFirmware() {
+  if (!selectedPort || !selectedFw || isFlashing) return;
+  isFlashing = true;
+  updateButtonStates();
+  setFlashStatus('Connecting...', 'warn');
+  setProgress(2, 'Preparing serial transport...', true);
+  $('flashLog').textContent = '';
+
+  const terminal = {
+    clean() { $('flashLog').textContent = ''; },
+    writeLine(data) { appendFlashLog(String(data)); },
+    write(data) {
+      const box = $('flashLog');
+      box.textContent += String(data);
+      box.scrollTop = box.scrollHeight;
+    }
+  };
+
+  try {
+    if (monitorRunning) {
+      appendFlashLog('[Info] Pausing active Serial Monitor...');
+      await stopMonitor();
+      await sleep(220);
+    }
+
+    const baud = parseInt($('flashBaud').value, 10) || 921600;
+    const eraseAll = $('eraseFlashChk').checked;
+
+    activeTransport = new Transport(selectedPort, false);
+    const loader = new ESPLoader({
+      transport: activeTransport,
+      baudrate: baud,
+      romBaudrate: 115200,
+      terminal
+    });
+
+    appendFlashLog(`[1/4] Connecting to ESP32 at ${baud} baud...`);
+    const chipName = await loader.main();
+    $('diagChip').textContent = chipName || loader.chip?.CHIP_NAME || 'ESP32';
+    try {
+      const mac = await loader.chip.readMac(loader);
+      if (mac) $('diagMac').textContent = mac;
+    } catch (_) {}
+    try {
+      const flsz = await loader.detectFlashSize();
+      if (flsz) $('diagFlash').textContent = flsz;
+    } catch (_) {}
+
+    setFlashStatus('Downloading...', 'warn');
+    appendFlashLog(`[2/4] Downloading ${selectedFw.parts.length} firmware binary part(s)...`);
+
+    const parts = selectedFw.parts || [];
+    const fileArray = [];
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i];
+      setProgress(5 + (i / parts.length) * 10, `Downloading ${p.label}...`, true);
+      const data = await fetchBinaryUint8(p.path);
+      const addr = parseInt(p.address, 16);
+      appendFlashLog(`  • ${p.label}: ${data.length.toLocaleString()} bytes @ ${p.address}`);
+      fileArray.push({ data, address: addr });
+    }
+
+    const totalBytes = fileArray.reduce((acc, f) => acc + f.data.length, 0);
+    const doneBytesPerFile = new Array(fileArray.length).fill(0);
+
+    setFlashStatus(eraseAll ? 'Erasing & Writing' : 'Flashing...', 'warn');
+    appendFlashLog(`[3/4] Writing ${totalBytes.toLocaleString()} bytes to flash${eraseAll ? ' (with full erase)' : ''}...`);
+
+    await loader.writeFlash({
+      fileArray,
+      flashSize: 'keep',
+      flashMode: selectedFw.flashMode || 'keep',
+      flashFreq: selectedFw.flashFreq || 'keep',
+      eraseAll,
+      compress: true,
+      reportProgress: (fileIndex, written, total) => {
+        doneBytesPerFile[fileIndex] = written;
+        const sumWritten = doneBytesPerFile.reduce((a, b) => a + b, 0);
+        const pct = 15 + (sumWritten / Math.max(1, totalBytes)) * 83;
+        const partLabel = parts[fileIndex]?.label || `Part ${fileIndex + 1}`;
+        const partPct = Math.round((written / Math.max(1, total)) * 100);
+        setProgress(pct, `Writing ${partLabel} (${partPct}%)...`, true);
+      }
+    });
+
+    setProgress(99, 'Resetting ESP32...', true);
+    appendFlashLog('[4/4] Flash verified! Hard resetting ESP32...');
+    await loader.after('hard_reset');
+
+    await activeTransport.disconnect();
+    activeTransport = null;
+    await sleep(250);
+
+    setProgress(100, 'Firmware Flashed Successfully!', false);
+    setFlashStatus('Flashed OK', 'live');
+    toast('ESP32 firmware flashed successfully!');
+
+    if ($('autoMonitorChk').checked) {
+      appendFlashLog('[Info] Opening Serial Monitor for Wi-Fi setup & IP detection...');
+      await startMonitor(true);
+      $('step-monitor').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  } catch (err) {
+    setFlashStatus('Flash Failed', 'bad');
+    setProgress(0, 'Error: ' + err.message, false);
+    appendFlashLog(`\n[ERROR] ${err.message}`);
+    toast('Flash failed: ' + err.message);
+    try {
+      if (activeTransport) await activeTransport.disconnect();
+    } catch (_) {}
+    activeTransport = null;
+  } finally {
+    isFlashing = false;
+    updateButtonStates();
+  }
+}
+
+/* ================= LIVE SERIAL MONITOR, IP PARSER & USB WI-FI SETUP ================= */
+function setMonitorUi(connected) {
+  monitorRunning = connected;
+  const b = $('monStateBadge');
+  b.className = `status-tag ${connected ? 'live' : 'warn'}`;
+  b.innerHTML = `<i></i>${connected ? 'Monitor Connected' : 'Monitor Disconnected'}`;
+
+  $('monConnectBtn').disabled = connected || !hasWebSerial;
+  $('monStopBtn').disabled = !connected;
+  $('monResetBtn').disabled = !connected;
+  $('monInput').disabled = !connected;
+  $('monSendBtn').disabled = !connected;
+}
+
+function appendMonitorText(text) {
+  const box = $('monConsole');
+  if (box.textContent.startsWith('Serial Monitor idle.')) box.textContent = '';
+  box.textContent += text;
+  if (box.textContent.length > 60000) {
+    box.textContent = box.textContent.slice(-45000);
+  }
+  if ($('autoScrollChk').checked) box.scrollTop = box.scrollHeight;
+}
+
+function parseSerialForEndpoints(chunkText) {
+  monLineBuf += chunkText;
+  const lines = monLineBuf.split(/\r?\n/);
+  monLineBuf = lines.pop() || '';
+
+  let changed = false;
+  for (const line of lines) {
+    const apMatch = line.match(/\[AP\].*?'([^']+)'.*?IP:\s*(\d{1,3}(?:\.\d{1,3}){3})/i);
+    if (apMatch) {
+      detected.apSsid = apMatch[1];
+      detected.apIp = apMatch[2];
+      changed = true;
+    }
+    const wifiMatch = line.match(/\[WiFi\].*?IP:\s*(\d{1,3}(?:\.\d{1,3}){3})/i);
+    if (wifiMatch) {
+      detected.staIp = wifiMatch[1];
+      changed = true;
+      setUsbWifiStatus(`Connected! Open your ESP32 dashboard at http://${wifiMatch[1]}`, 'ok');
+      toast(`ESP32 Wi-Fi IP: ${wifiMatch[1]}`);
+    }
+    if (/\[WiFi\]\s*(Not connected|STA disconnected|Saved Wi-Fi credentials cleared)/i.test(line)) {
+      detected.staIp = '';
+      changed = true;
+      if (/cleared/i.test(line)) setUsbWifiStatus('Saved Wi-Fi credentials cleared.', 'info');
+    }
+    const errMatch = line.match(/\[WIFI_ERR\]\s*(.+)/i);
+    if (errMatch) {
+      setUsbWifiStatus(errMatch[1], 'err');
+      toast('Wi-Fi connection failed — check password');
+    }
+    const scanMatch = line.match(/\[WIFI_SCAN\]\s*(\{.*\})/);
+    if (scanMatch) {
+      try {
+        const parsed = JSON.parse(scanMatch[1]);
+        renderScannedNetworks(parsed.networks || []);
+      } catch (_) {}
+    }
+    const mdnsMatch = line.match(/https?:\/\/[a-z0-9-]+\.local\b/i);
+    if (mdnsMatch) {
+      detected.mdns = mdnsMatch[0];
+      changed = true;
+    }
+    const anyIps = line.match(/\b(?:10|172\.(?:1[6-9]|2\d|3[01])|192\.168)\.\d{1,3}\.\d{1,3}\b/g);
+    if (anyIps) {
+      for (const ip of anyIps) {
+        if (ip !== detected.apIp && ip !== detected.staIp && !detected.extraIps.includes(ip)) {
+          detected.extraIps.push(ip);
+          changed = true;
+        }
+      }
+    }
+  }
+  if (changed) renderIpCards();
+}
+
+function renderScannedNetworks(networks) {
+  const list = $('usbScanList');
+  if (!networks.length) {
+    list.style.display = 'none';
+    setUsbWifiStatus('No 2.4 GHz Wi-Fi networks found nearby.', 'err');
+    return;
+  }
+  const bySsid = new Map();
+  networks.forEach(n => {
+    if (!n.ssid) return;
+    if (!bySsid.has(n.ssid) || n.rssi > bySsid.get(n.ssid).rssi) bySsid.set(n.ssid, n);
+  });
+  const sorted = [...bySsid.values()].sort((a, b) => b.rssi - a.rssi);
+  list.style.display = 'grid';
+  list.innerHTML = sorted.map(n => `
+    <button class="scan-chip" type="button" onclick="window._pickSsid('${esc(n.ssid).replace(/'/g, "\\'")}')">
+      <strong>${n.enc ? '🔒' : '🔓'} ${esc(n.ssid)}</strong>
+      <span class="scan-rssi">${n.rssi} dBm</span>
+    </button>
+  `).join('');
+  setUsbWifiStatus(`Found ${sorted.length} network(s). Click one to select it, enter password, and click Connect.`, 'info');
+}
+
+window._pickSsid = ssid => {
+  $('usbSsid').value = ssid;
+  $('usbPass').focus();
+};
+
+function renderIpCards() {
+  const defs = selectedFw?.defaults || {};
+  const cards = [];
+
+  if (detected.staIp) {
+    cards.push({
+      label: 'Wi-Fi Router IP (Ready)',
+      val: `http://${detected.staIp}`,
+      url: `http://${detected.staIp}`,
+      detected: true
+    });
+  } else {
+    cards.push({
+      label: 'Wi-Fi Router IP',
+      val: 'Not connected yet — set Wi-Fi above',
+      url: '',
+      detected: false
+    });
+  }
+
+  const apIp = detected.apIp || defs.apIp || '192.168.4.1';
+  const apSsid = detected.apSsid || defs.apSsid || 'ESP32 Hotspot';
+  cards.push({
+    label: `Hotspot AP (${apSsid})`,
+    val: `http://${apIp}` + (defs.apPass ? ` · Pass: ${defs.apPass}` : ''),
+    url: `http://${apIp}`,
+    copyVal: `http://${apIp}`,
+    detected: !!detected.apIp
+  });
+
+  const mdns = detected.mdns || defs.mdns || '';
+  if (mdns) {
+    cards.push({
+      label: 'Local mDNS Address',
+      val: mdns,
+      url: mdns,
+      detected: !!detected.mdns
+    });
+  }
+
+  detected.extraIps.forEach(ip => {
+    cards.push({
+      label: 'Additional Detected IP',
+      val: `http://${ip}`,
+      url: `http://${ip}`,
+      detected: true
+    });
+  });
+
+  $('ipCards').innerHTML = cards.map(c => `
+    <div class="ip-card ${c.detected ? 'detected' : ''}">
+      <span class="ip-card-lbl">${esc(c.label)}</span>
+      <span class="ip-card-val">${esc(c.val)}</span>
+      ${c.url ? `
+      <div class="ip-card-actions">
+        <a class="btn btn-primary btn-sm" href="${esc(c.url)}" target="_blank" rel="noopener">Open Dashboard &nearr;</a>
+        <button class="btn btn-ghost btn-sm" type="button" onclick="window._copyText('${esc(c.copyVal || c.url)}')">Copy</button>
+      </div>` : ''}
+    </div>
+  `).join('');
+}
+
+window._copyText = txt => {
+  navigator.clipboard?.writeText(txt).then(() => toast(`Copied: ${txt}`)).catch(() => {});
+};
+
+async function pulseResetOnTransport(transport) {
+  await transport.setSignals(false, true);
+  await sleep(120);
+  await transport.setSignals(false, false);
+}
+
+async function startMonitor(resetAfterOpen = false) {
+  if (monitorRunning) return true;
+  try {
+    await ensurePortSelected();
+    const baud = parseInt($('monBaud').value, 10) || 115200;
+    activeTransport = new Transport(selectedPort, false);
+    await activeTransport.connect(baud);
+    setMonitorUi(true);
+    appendMonitorText(`\n[Monitor] Connected at ${baud} baud\n`);
+
+    const decoder = new TextDecoder();
+    activeTransport.rawRead(
+      chunk => {
+        const txt = decoder.decode(chunk, { stream: true });
+        appendMonitorText(txt);
+        parseSerialForEndpoints(txt);
+      },
+      () => !monitorRunning
+    ).catch(() => {});
+
+    if (resetAfterOpen) {
+      await sleep(80);
+      await pulseResetOnTransport(activeTransport);
+    }
+    return true;
+  } catch (err) {
+    setMonitorUi(false);
+    toast('Monitor connect error: ' + err.message);
+    try { if (activeTransport) await activeTransport.disconnect(); } catch (_) {}
+    activeTransport = null;
+    return false;
+  }
+}
+
+async function stopMonitor() {
+  monitorRunning = false;
+  setMonitorUi(false);
+  try {
+    if (activeTransport) await activeTransport.disconnect();
+  } catch (_) {}
+  activeTransport = null;
+}
+
+async function sendSerialLine(line) {
+  if (!monitorRunning || !activeTransport) {
+    const ok = await startMonitor(false);
+    if (!ok) return false;
+    await sleep(150);
+  }
+  await activeTransport.write(new TextEncoder().encode(line + '\n'));
+  return true;
+}
+
+/* USB Wi-Fi Controls */
+$('togglePassBtn').onclick = () => {
+  const inp = $('usbPass');
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  $('togglePassBtn').textContent = show ? 'Hide' : 'Show';
+};
+
+$('usbScanBtn').onclick = async () => {
+  setUsbWifiStatus('Scanning nearby 2.4 GHz Wi-Fi networks via ESP32...', 'info');
+  await sendSerialLine('AT+SCAN');
+};
+
+$('usbInfoBtn').onclick = async () => {
+  setUsbWifiStatus('Requesting current IP & Hotspot status from ESP32...', 'info');
+  await sendSerialLine('AT+INFO');
+};
+
+$('usbForgetBtn').onclick = async () => {
+  setUsbWifiStatus('Clearing saved Wi-Fi credentials on ESP32...', 'info');
+  await sendSerialLine('AT+FORGET');
+};
+
+$('usbWifiForm').onsubmit = async e => {
+  e.preventDefault();
+  const ssid = $('usbSsid').value.trim();
+  const pass = $('usbPass').value;
+  if (!ssid) return toast('Enter your Wi-Fi SSID first');
+
+  setUsbWifiStatus(`Sending Wi-Fi credentials for '${ssid}' to ESP32 over USB...`, 'info');
+  const ok = await sendSerialLine(`AT+SSID ${ssid}`);
+  if (!ok) return;
+  await sleep(40);
+  await sendSerialLine(`AT+PASS ${pass}`);
+  await sleep(40);
+  await sendSerialLine('AT+CONNECT');
+};
+
+/* Monitor Toolbar Events */
+$('monConnectBtn').onclick = () => startMonitor(false);
+$('monitorQuickBtn').onclick = () => {
+  startMonitor(true);
+  $('step-monitor').scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+$('monStopBtn').onclick = async () => {
+  await stopMonitor();
+  appendMonitorText('\n[Monitor] Disconnected.\n');
+};
+$('monResetBtn').onclick = async () => {
+  if (!activeTransport || !monitorRunning) return;
+  appendMonitorText('\n[Monitor] Resetting ESP32...\n');
+  await pulseResetOnTransport(activeTransport);
+};
+$('monBaud').onchange = async () => {
+  if (monitorRunning) {
+    await stopMonitor();
+    await sleep(150);
+    await startMonitor(false);
+  }
+};
+$('monClearBtn').onclick = () => {
+  $('monConsole').textContent = '';
+  detected.staIp = '';
+  detected.apIp = '';
+  detected.apSsid = '';
+  detected.mdns = '';
+  detected.extraIps = [];
+  renderIpCards();
+};
+$('monCopyBtn').onclick = () => window._copyText($('monConsole').textContent);
+$('monSendForm').onsubmit = async e => {
+  e.preventDefault();
+  if (!activeTransport || !monitorRunning) return;
+  const val = $('monInput').value;
+  if (!val) return;
+  await sendSerialLine(val);
+  appendMonitorText(`> ${val}\n`);
+  $('monInput').value = '';
+};
+
+/* ================= INIT ================= */
+loadCatalog();
+</script>
+</body>
+</html>

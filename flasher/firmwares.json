@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 2,
+  "firmwares": [
+    {
+      "id": "home-automation-v3",
+      "name": "Ahtesham Tech Home Automation v3.0",
+      "shortName": "Home Automation v3.0 (16-Ch)",
+      "version": "v3.0.0",
+      "badge": "Latest Release",
+      "badgeType": "live",
+      "chip": "ESP32 DevKit V1 (30-Pin)",
+      "flashMode": "dio",
+      "flashFreq": "40m",
+      "flashSize": "4MB",
+      "defaultBaud": 921600,
+      "monitorBaud": 115200,
+      "serialWifi": true,
+      "summary": "16-channel smart home automation controller supporting two 8-channel 5V relay modules, dual HC-SR501 PIR motion sensors, DHT11 temperature & humidity gauges, HX1838 IR remote learning, per-relay reverse logic, custom timers/schedules, simple switch mode, always-on hotspot, and local mDNS.",
+      "highlights": [
+        "16 Relays (2 × 8-Ch 5V)",
+        "2 × HC-SR501 PIR Motion",
+        "DHT11 Temp & Humidity Gauges",
+        "HX1838 NEC IR Learning",
+        "Per-Relay Reverse Logic",
+        "Simple Wall-Switch Mode",
+        "Custom Timers & Schedules",
+        "Always-On Hotspot + mDNS"
+      ],
+      "defaults": {
+        "apSsid": "AhteshamTech-Home-v3",
+        "apPass": "ahtesham1234",
+        "apIp": "192.168.4.1",
+        "mdns": "http://ahteshamtech.local"
+      },
+      "youtubeUrl": "https://www.youtube.com/@Ahtesham_Tech",
+      "parts": [
+        { "label": "Bootloader", "address": "0x1000",  "path": "./binaries/home-automation-v3/bootloader.bin" },
+        { "label": "Partitions", "address": "0x8000",  "path": "./binaries/home-automation-v3/partitions.bin" },
+        { "label": "Boot App0",  "address": "0xe000",  "path": "./binaries/home-automation-v3/boot_app0.bin" },
+        { "label": "Firmware",   "address": "0x10000", "path": "./binaries/home-automation-v3/firmware.bin" }
+      ],
+      "wiring": {
+        "warnings": [
+          "Power both 8-channel 5V relay modules from an external 5V 2A–3A DC PSU (never from ESP32 USB/VIN alone) and tie PSU GND to ESP32 GND.",
+          "Power DHT11 and HX1838 IR receiver from ESP32 3V3 so their signal lines remain 3.3V safe.",
+          "Power both HC-SR501 PIR sensors from 5V (VIN); their onboard 3.3V regulator outputs 3.3V logic safely on SIGNAL.",
+          "Leave GPIO 12 (MTDI), TX0 (GPIO 1), and RX0 (GPIO 3) disconnected for clean booting and USB flashing."
+        ],
+        "pinoutAscii": "                       +-----------------------+\n                 EN   -|                       |-  GPIO 23  --> Relay 8  (Mod 1 CH8)\n       [IR] GPIO 36 VP-|                       |-  GPIO 22  --> Relay 9  (Mod 2 CH1)\n     (FREE) GPIO 39 VN-|                       |-  GPIO 1   (TX0 - USB Serial)\n     [PIR1] GPIO 34   -|                       |-  GPIO 3   (RX0 - USB Serial)\n     [PIR2] GPIO 35   -|                       |-  GPIO 21  --> Relay 10 (Mod 2 CH2)\n   Relay 1  GPIO 32   -|     ESP32 DevKit      |-  GPIO 19  --> Relay 11 (Mod 2 CH3)\n   Relay 2  GPIO 33   -|       (30-Pin)        |-  GPIO 18  --> Relay 12 (Mod 2 CH4)\n   Relay 3  GPIO 25   -|                       |-  GPIO 5   --> Relay 13 (Mod 2 CH5)\n   Relay 4  GPIO 26   -|                       |-  GPIO 17  --> Relay 14 (Mod 2 CH6 / TX2)\n   Relay 5  GPIO 27   -|                       |-  GPIO 16  --> Relay 15 (Mod 2 CH7 / RX2)\n   Relay 6  GPIO 14   -|                       |-  GPIO 4   <-> DHT11 DATA\n   (AVOID)  GPIO 12   -| (MTDI Strapping-Skip) |-  GPIO 2   (Onboard Status LED)\n   Relay 7  GPIO 13   -|                       |-  GPIO 15  --> Relay 16 (Mod 2 CH8)\n            GND       -|                       |-  GND\n            VIN (5V)  -|                       |-  3V3 (DHT11 & IR VCC)\n                       +-----------------------+",
+        "groups": [
+          {
+            "title": "Relay Module #1 (Channels 1–8)",
+            "subtitle": "External 5V PSU VCC + Common GND",
+            "wide": false,
+            "monoCols": [1, 2, 3],
+            "columns": ["Channel", "Module Pin", "ESP32 Label", "GPIO"],
+            "rows": [
+              ["Relay 1",  "IN1", "D32", "GPIO 32"],
+              ["Relay 2",  "IN2", "D33", "GPIO 33"],
+              ["Relay 3",  "IN3", "D25", "GPIO 25"],
+              ["Relay 4",  "IN4", "D26", "GPIO 26"],
+              ["Relay 5",  "IN5", "D27", "GPIO 27"],
+              ["Relay 6",  "IN6", "D14", "GPIO 14"],
+              ["Relay 7",  "IN7", "D13", "GPIO 13"],
+              ["Relay 8",  "IN8", "D23", "GPIO 23"],
+              ["Power",    "VCC", "External 5V PSU (+5V)", "—"],
+              ["Ground",   "GND", "External 5V GND + ESP32 GND", "—"]
+            ]
+          },
+          {
+            "title": "Relay Module #2 (Channels 9–16)",
+            "subtitle": "External 5V PSU VCC + Common GND",
+            "wide": false,
+            "monoCols": [1, 2, 3],
+            "columns": ["Channel", "Module Pin", "ESP32 Label", "GPIO"],
+            "rows": [
+              ["Relay 9",  "IN1", "D22", "GPIO 22"],
+              ["Relay 10", "IN2", "D21", "GPIO 21"],
+              ["Relay 11", "IN3", "D19", "GPIO 19"],
+              ["Relay 12", "IN4", "D18", "GPIO 18"],
+              ["Relay 13", "IN5", "D5",  "GPIO 5"],
+              ["Relay 14", "IN6", "TX2", "GPIO 17"],
+              ["Relay 15", "IN7", "RX2", "GPIO 16"],
+              ["Relay 16", "IN8", "D15", "GPIO 15"],
+              ["Power",    "VCC", "External 5V PSU (+5V)", "—"],
+              ["Ground",   "GND", "External 5V GND + ESP32 GND", "—"]
+            ]
+          },
+          {
+            "title": "Sensors (DHT11, Dual HC-SR501 PIR & HX1838 IR)",
+            "subtitle": "Full-width sensor pin map — check 3.3V vs 5V power pins carefully",
+            "wide": true,
+            "monoCols": [1, 2, 3],
+            "columns": ["Sensor Module", "Power (VCC)", "Ground (GND)", "Signal / Data Pin", "Wiring & Tuning Notes"],
+            "rows": [
+              ["DHT11 Temp & Humidity", "3V3 (ESP32)", "GND", "D4 (GPIO 4)", "Powering from 3.3V keeps DATA safe. Bare 4-pin sensors need a 4.7k–10k pull-up resistor to 3V3."],
+              ["PIR 1 (HC-SR501)", "5V (VIN)", "GND", "D34 (GPIO 34)", "Needs 5V VCC for onboard regulator; outputs 3.3V safely. Turn delay pot (Tx) to min (~3s) and set jumper to H."],
+              ["PIR 2 (HC-SR501)", "5V (VIN)", "GND", "D35 (GPIO 35)", "Input-only GPIO 35. Keep jumper on H (repeatable trigger) so dashboard motion hold timer manages duration."],
+              ["HX1838 / VS1838 IR", "3V3 (ESP32)", "GND", "VP (GPIO 36)", "Power from 3.3V. Bare 3-leg VS1838B sensors without a PCB require a 10k pull-up resistor from SIGNAL to 3V3."]
+            ]
+          }
+        ],
+        "notes": [
+          "Standard 8-channel 5V optocoupler relay boards are Active-LOW (default in firmware). Use Reverse Logic per channel in the dashboard if any relay is Active-HIGH or wired NC.",
+          "After flashing, set your home Wi-Fi right in Step 4 over USB (or connect to Hotspot 'AhteshamTech-Home-v3' at 192.168.4.1 / http://ahteshamtech.local)."
+        ]
+      }
+    },
+    {
+      "id": "falling-light-v2",
+      "name": "Falling Light v2 — Interactive LED Stick",
+      "shortName": "Falling Light v2 (Stick)",
+      "version": "v2.0.0",
+      "badge": "Interactive Build",
+      "badgeType": "built",
+      "chip": "ESP32 DevKit V1 (30-Pin)",
+      "flashMode": "dio",
+      "flashFreq": "40m",
+      "flashSize": "4MB",
+      "defaultBaud": 921600,
+      "monitorBaud": 115200,
+      "serialWifi": true,
+      "summary": "Interactive 30-LED WS2812B stick with HC-SR04 ultrasonic hand-proximity charging, 60 FPS comet drop physics, rainbow bursts, WebSocket live browser canvas (hosted directly on the ESP32!), always-on hotspot, and local mDNS.",
+      "highlights": [
+        "WS2812B 30-LED Strip",
+        "HC-SR04 Hand Trigger",
+        "60 FPS Comet Physics",
+        "Built-In Canvas Screen (Port 80)",
+        "WebSockets Port 81",
+        "Always-On Hotspot + mDNS"
+      ],
+      "defaults": {
+        "apSsid": "AhteshamTech-FallingLight",
+        "apPass": "ahtesham1234",
+        "apIp": "192.168.4.1",
+        "mdns": "http://fallinglight.local"
+      },
+      "youtubeUrl": "https://www.youtube.com/@Ahtesham_Tech",
+      "parts": [
+        { "label": "Bootloader", "address": "0x1000",  "path": "./binaries/falling-light-v2/bootloader.bin" },
+        { "label": "Partitions", "address": "0x8000",  "path": "./binaries/falling-light-v2/partitions.bin" },
+        { "label": "Boot App0",  "address": "0xe000",  "path": "./binaries/falling-light-v2/boot_app0.bin" },
+        { "label": "Firmware",   "address": "0x10000", "path": "./binaries/falling-light-v2/firmware.bin" }
+      ],
+      "wiring": {
+        "warnings": [
+          "HC-SR04 ECHO outputs 5V! You MUST use a 1kΩ + 2kΩ resistor voltage divider on ECHO before connecting to ESP32 GPIO 18.",
+          "Power the WS2812B 30-LED strip from an external 5V DC supply (or 5V 2A adapter) and tie supply GND directly to ESP32 GND.",
+          "Place a ~330Ω resistor in series on the WS2812B DIN data wire (GPIO 4) to protect the first LED pixel."
+        ],
+        "pinoutAscii": "   WS2812B LED Strip (30 LEDs)               ESP32 DevKit (30-Pin)\n   ---------------------------               ---------------------\n     +5V  -----------------------------> External 5V PSU (+5V)\n     GND  -----------------------------> Common GND (PSU GND + ESP32 GND)\n     DIN  ----[ 330 ohm resistor ]-----> GPIO 4 (D4)\n\n   HC-SR04 Ultrasonic Sensor\n   -------------------------\n     VCC  -----------------------------> 5V (VIN / External 5V)\n     GND  -----------------------------> Common GND\n     TRIG -----------------------------> GPIO 5 (D5)\n     ECHO ----[ 1k ohm ]----+----------> GPIO 18 (D18)\n                            |\n                        [ 2k ohm ]\n                            |\n                           GND",
+        "groups": [
+          {
+            "title": "WS2812B Addressable LED Strip (30 LEDs)",
+            "subtitle": "External 5V power recommended for full brightness",
+            "wide": false,
+            "monoCols": [1, 2],
+            "columns": ["LED Strip Pin", "ESP32 / Power", "Notes"],
+            "rows": [
+              ["DIN (Data In)", "D4 (GPIO 4)", "Connect via ~330Ω series resistor"],
+              ["5V (+VCC)", "External 5V PSU", "Do not draw 30 LEDs full white from ESP32 3V3"],
+              ["GND", "Common GND", "Tie 5V PSU GND and ESP32 GND together"]
+            ]
+          },
+          {
+            "title": "HC-SR04 Ultrasonic Sensor",
+            "subtitle": "5V sensor with resistor divider on ECHO",
+            "wide": false,
+            "monoCols": [1, 2],
+            "columns": ["Sensor Pin", "ESP32 Pin", "Notes"],
+            "rows": [
+              ["VCC", "VIN (5V)", "Requires 5V supply"],
+              ["GND", "GND", "Common ground"],
+              ["TRIG", "D5 (GPIO 5)", "3.3V trigger works cleanly"],
+              ["ECHO", "D18 (GPIO 18)", "MUST step down 5V->3.3V: ECHO--[1kΩ]--GPIO18--[2kΩ]--GND"]
+            ]
+          }
+        ],
+        "notes": [
+          "Move your hand within ~45 cm of the HC-SR04 sensor to charge up the top of the LED strip, and within ~20 cm to drop a comet down the stick onto your browser screen.",
+          "After flashing, configure your Wi-Fi in Step 4 and click Open Dashboard to launch the Falling Light interactive visual & sound screen directly from your ESP32."
+        ]
+      }
+    }
+  ]
+}

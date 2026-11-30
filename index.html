@@ -530,6 +530,25 @@ footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index
 
 :focus-visible{outline:2px solid var(--signal-bright);outline-offset:3px;}
 
+/* === Typography, Spacing, Performance & Animation Polish === */
+body{letter-spacing:0.006em;line-height:1.68;text-rendering:optimizeLegibility;}
+body::before{animation:ambientFloat 18s ease-in-out infinite alternate;}
+@keyframes ambientFloat{0%{transform:translate3d(0,0,0) scale(1);}100%{transform:translate3d(0,-12px,0) scale(1.03);}}
+h1,h2,h3,.display{letter-spacing:-0.014em;line-height:1.16;}
+h1.hero-title{line-height:1.08;letter-spacing:-0.016em;}
+p,.desc,.lead,.bio p,.service-card p,.yt-banner p{letter-spacing:0.006em;line-height:1.74;}
+.mono{letter-spacing:0.04em;}
+.eyebrow{letter-spacing:0.16em;}
+.nav-links{gap:28px;}
+.nav-links a{letter-spacing:0.09em;}
+.btn{position:relative;overflow:hidden;letter-spacing:0.04em;}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 20%,rgba(255,255,255,0.22) 50%,transparent 80%);transform:translateX(-110%);transition:transform .55s ease;}
+.btn:hover::after{transform:translateX(110%);}
+.card-project-image img{transition:transform .5s var(--ease);}
+.card:hover .card-project-image img{transform:scale(1.04);}
+.service-card,.focus-card,.channel{will-change:transform;}
+@media (max-width:920px){.nav-links{gap:4px;}}
+
 </style>
 </head>
 <body data-page="home">
@@ -547,6 +566,7 @@ footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index
       <a href="/about/" data-nav="about">About</a>
       <a href="/services/" data-nav="services">Services</a>
       <a href="/projects/" data-nav="projects">Projects</a>
+      <a href="/flasher/" data-nav="flasher">Flasher</a>
       <a href="/contact/" data-nav="contact">Contact</a>
     </div>
     <div style="display:flex;align-items:center;gap:12px;">
@@ -576,6 +596,7 @@ footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index
         <p class="hero-sub">I’m Syed Ahtesham Ullah Quadri, the founder and developer behind Ahtesham Tech. I specialize in designing, developing, deploying, and maintaining mobile applications, web platforms, desktop software, and embedded systems from end to end.</p>
         <div class="hero-cta">
           <a href="/projects/" class="btn btn-primary">View Projects</a>
+          <a href="/flasher/" class="btn btn-ghost">ESP32 Web Flasher</a>
           <a href="/services/" class="btn btn-ghost">Explore Services</a>
           <a href="https://www.youtube.com/@Ahtesham_Tech" target="_blank" rel="noopener" class="btn btn-youtube">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9l6 3-6 3z" fill="currentColor" stroke="none"/></svg>
@@ -632,7 +653,7 @@ footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index
       <div class="proj-grid reveal-stagger">
         <div class="card">
           <div class="card-project-image">
-            <img src="zikrmate.jpg" alt="ZikrMate logo">
+            <img src="zikrmate.jpg" alt="ZikrMate logo" loading="lazy" decoding="async">
           </div>
           <span class="status-tag live"><i></i>Published</span>
           <h3>ZikrMate</h3>
@@ -645,7 +666,7 @@ footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index
 
         <div class="card">
           <div class="card-project-image">
-            <img src="madarsamate.jpg" alt="MadarsaMate logo">
+            <img src="madarsamate.jpg" alt="MadarsaMate logo" loading="lazy" decoding="async">
           </div>
           <span class="status-tag live"><i></i>Published</span>
           <h3>MadarsaMate</h3>
@@ -658,7 +679,7 @@ footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index
 
         <div class="card">
           <div class="card-project-image">
-            <img src="kaamchahiye.jpg" alt="Kaam Chahiye logo">
+            <img src="kaamchahiye.jpg" alt="Kaam Chahiye logo" loading="lazy" decoding="async">
           </div>
           <span class="status-tag dev"><i></i>In Development</span>
           <h3>Kaam Chahiye</h3>
@@ -711,6 +732,7 @@ footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index
       <a href="/about/">About</a>
       <a href="/services/">Services</a>
       <a href="/projects/">Projects</a>
+      <a href="/flasher/">Flasher</a>
       <a href="/contact/">Contact</a>
       <div class="foot-social">
         <a href="https://www.youtube.com/@Ahtesham_Tech" target="_blank" rel="noopener" aria-label="YouTube">

@@ -1067,6 +1067,24 @@ footer{
   outline-offset:3px;
 }
 
+/* === Typography, Spacing, Performance & Animation Polish === */
+body{letter-spacing:0.006em;line-height:1.68;text-rendering:optimizeLegibility;}
+body::before{animation:ambientFloat 18s ease-in-out infinite alternate;}
+@keyframes ambientFloat{0%{transform:translate3d(0,0,0) scale(1);}100%{transform:translate3d(0,-12px,0) scale(1.03);}}
+h1,h2,h3,.display{letter-spacing:-0.014em;line-height:1.16;}
+p,.desc,.lead{letter-spacing:0.006em;line-height:1.74;}
+.mono{letter-spacing:0.04em;}
+.eyebrow{letter-spacing:0.16em;}
+.nav-links{gap:28px;}
+.nav-links a{letter-spacing:0.09em;}
+.btn{position:relative;overflow:hidden;letter-spacing:0.04em;}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 20%,rgba(255,255,255,0.22) 50%,transparent 80%);transform:translateX(-110%);transition:transform .55s ease;}
+.btn:hover::after{transform:translateX(110%);}
+.card-project-image img{transition:transform .5s var(--ease);}
+.card:hover .card-project-image img{transform:scale(1.04);}
+.card{will-change:transform;}
+@media (max-width:920px){.nav-links{gap:4px;}}
+
 </style>
 </head>
 
@@ -1117,6 +1135,10 @@ footer{
 
       <a href="/projects/" data-nav="projects">
         Projects
+      </a>
+
+      <a href="/flasher/" data-nav="flasher">
+        Flasher
       </a>
 
       <a href="/contact/" data-nav="contact">
@@ -1262,7 +1284,7 @@ footer{
             <img
               src="/zikrmate.jpg"
               alt="ZikrMate logo"
-            >
+             loading="lazy" decoding="async">
 
           </div>
 
@@ -1314,7 +1336,7 @@ footer{
             <img
               src="/schoolmate.png"
               alt="SchoolMate logo"
-            >
+             loading="lazy" decoding="async">
 
           </div>
 
@@ -1366,7 +1388,7 @@ footer{
             <img
               src="/madarsamate.jpg"
               alt="MadarsaMate logo"
-            >
+             loading="lazy" decoding="async">
 
           </div>
 
@@ -1418,7 +1440,7 @@ footer{
             <img
               src="/kaamchahiye.jpg"
               alt="Kaam Chahiye logo"
-            >
+             loading="lazy" decoding="async">
 
           </div>
 
@@ -1470,7 +1492,7 @@ footer{
             <img
               src="/smarthome.jpg"
               alt="Smart Home Controller project"
-            >
+             loading="lazy" decoding="async">
 
           </div>
 
@@ -1512,6 +1534,133 @@ footer{
 
 
         <!-- =========================
+             HOME AUTOMATION v3.0 (16-CH)
+        ========================== -->
+
+        <div class="card">
+
+          <div class="card-icon">
+            <svg viewBox="0 0 64 64" fill="none" stroke="var(--signal-bright)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="12" y="10" width="40" height="44" rx="7"/>
+              <path d="M22 24h20M22 32h20M22 40h12"/>
+              <circle cx="40" cy="40" r="3" fill="var(--live)" stroke="none"/>
+              <path d="M26 10V6M38 10V6M26 58v-4M38 58v-4M8 24h4M8 40h4M52 24h4M52 40h4"/>
+            </svg>
+          </div>
+
+          <span class="status-tag live">
+            <i></i>
+            v3.0 Release
+          </span>
+
+          <h3>
+            Home Automation v3.0 (16-Ch)
+          </h3>
+
+          <p class="desc">
+            ESP32 smart home firmware driving 16 relays (2&times;8-ch),
+            dual HC-SR501 PIR sensors, DHT11 temp &amp; humidity gauges,
+            HX1838 IR remote learning, reverse logic, custom timers,
+            always-on hotspot, and local mDNS.
+          </p>
+
+          <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:auto;">
+            <a
+              href="/flasher/?fw=home-automation-v3"
+              class="card-link"
+              style="margin-top:0;"
+            >
+              Flash Firmware
+
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+              >
+                <path d="M7 17 17 7M8 7h9v9"/>
+              </svg>
+
+            </a>
+
+            <a
+              href="https://www.youtube.com/@Ahtesham_Tech"
+              target="_blank"
+              rel="noopener"
+              class="card-link"
+              style="margin-top:0;color:var(--mute);"
+            >
+              YouTube
+
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+              >
+                <path d="M7 17 17 7M8 7h9v9"/>
+              </svg>
+
+            </a>
+          </div>
+
+        </div>
+
+
+        <!-- =========================
+             FALLING LIGHT v2 (LED STICK)
+        ========================== -->
+
+        <div class="card">
+
+          <div class="card-icon">
+            <svg viewBox="0 0 64 64" fill="none" stroke="var(--signal-bright)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="27" y="8" width="10" height="48" rx="5"/>
+              <circle cx="32" cy="16" r="2.2" fill="#f59e0b" stroke="none"/>
+              <circle cx="32" cy="24" r="2.2" fill="#10b981" stroke="none"/>
+              <circle cx="32" cy="32" r="2.2" fill="#3b82f6" stroke="none"/>
+              <circle cx="32" cy="40" r="2.5" fill="#ec4899" stroke="none"/>
+              <path d="M16 14c-4 3-4 9 0 12M12 11c-6 5-6 13 0 18"/>
+              <path d="M48 14c4 3 4 9 0 12M52 11c6 5 6 13 0 18"/>
+            </svg>
+          </div>
+
+          <span class="status-tag built">
+            <i></i>
+            Completed
+          </span>
+
+          <h3>
+            Falling Light v2 (LED Stick)
+          </h3>
+
+          <p class="desc">
+            Interactive 30-LED WS2812B stick with HC-SR04 ultrasonic
+            hand-proximity charging, 60 FPS comet drop physics, and
+            a real-time WebSocket canvas screen hosted on the ESP32.
+          </p>
+
+          <a
+            href="/flasher/?fw=falling-light-v2"
+            class="card-link"
+          >
+            Flash Firmware
+
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+            >
+              <path d="M7 17 17 7M8 7h9v9"/>
+            </svg>
+
+          </a>
+
+        </div>
+
+
+        <!-- =========================
              PC BOOSTER X
         ========================== -->
 
@@ -1522,7 +1671,7 @@ footer{
             <img
               src="/pcbooster.jpg"
               alt="PC Booster X project"
-            >
+             loading="lazy" decoding="async">
 
           </div>
 
@@ -1574,7 +1723,7 @@ footer{
             <img
               src="/zyvolt.jpg"
               alt="Zyvolt project"
-            >
+             loading="lazy" decoding="async">
 
           </div>
 
@@ -1672,6 +1821,10 @@ footer{
 
       <a href="/projects/">
         Projects
+      </a>
+
+      <a href="/flasher/">
+        Flasher
       </a>
 
       <a href="/contact/">
