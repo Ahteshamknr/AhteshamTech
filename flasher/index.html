@@ -1,10 +1,21 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+  (function() {
+    const saved = localStorage.getItem('theme');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (saved === 'dark' || (!saved && prefersDark)) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    } else {
+      document.documentElement.setAttribute('data-theme', 'light');
+    }
+  })();
+</script>
 <title>ESP32 Web Flasher, Wi-Fi Setup &amp; Serial Monitor — Ahtesham Tech</title>
-<meta name="description" content="Flash Ahtesham Tech ESP32 firmware directly from your browser using Web Serial — configure home Wi-Fi over USB, view matching wiring diagrams, and get your live dashboard IP instantly.">
+<meta name="description" content="Flash Ahtesham Tech ESP32 firmware directly from your browser using Web Serial — configure home Wi-Fi over USB, get your live dashboard IP, and view matching wiring diagrams.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/site-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,6 +41,8 @@
   --live-soft:rgba(15,157,103,0.10);
   --amber:#b4740a;
   --amber-soft:rgba(180,116,10,0.10);
+  --warn-ink:#6c4304;
+  --tip-ink:#1b459c;
   --danger:#dc2626;
   --danger-soft:rgba(220,38,38,0.09);
   --radius:16px;
@@ -37,6 +50,33 @@
   --ease:cubic-bezier(.22,.9,.25,1);
   --shadow-sm:0 1px 2px rgba(16,24,40,.04), 0 2px 6px rgba(16,24,40,.04);
   --shadow-md:0 12px 30px -10px rgba(16,24,40,.12), 0 4px 10px -3px rgba(16,24,40,.05);
+}
+
+[data-theme="dark"]{
+  --bg:#090d16;
+  --bg-soft:#0f1522;
+  --panel:#151c2c;
+  --panel-raised:#1c2538;
+  --card-bg:#151c2c;
+  --header-bg:rgba(9,13,22,0.88);
+  --line:#253046;
+  --line-soft:#1d273a;
+  --ink:#f1f5f9;
+  --mute:#94a3b8;
+  --mute-dim:#64748b;
+  --signal:#3b82f6;
+  --signal-bright:#60a5fa;
+  --signal-soft:rgba(59,130,246,0.16);
+  --live:#10b981;
+  --live-soft:rgba(16,185,129,0.15);
+  --amber:#f59e0b;
+  --amber-soft:rgba(245,158,11,0.15);
+  --warn-ink:#fcd34d;
+  --tip-ink:#93c5fd;
+  --danger:#f87171;
+  --danger-soft:rgba(239,68,68,0.16);
+  --shadow-sm:0 1px 3px rgba(0,0,0,0.45);
+  --shadow-md:0 12px 30px -10px rgba(0,0,0,0.68);
 }
 
 *{margin:0;padding:0;box-sizing:border-box;}
@@ -65,6 +105,11 @@ body::before{
   pointer-events:none;
   z-index:0;
   animation:ambientFloat 18s ease-in-out infinite alternate;
+}
+[data-theme="dark"] body::before{
+  background-image:
+    radial-gradient(ellipse 920px 520px at 10% -4%, rgba(59,130,246,0.14), transparent 62%),
+    radial-gradient(ellipse 760px 520px at 96% 12%, rgba(16,185,129,0.09), transparent 60%);
 }
 @keyframes ambientFloat{
   0%{transform:translate3d(0,0,0) scale(1);}
@@ -99,11 +144,15 @@ header{
 nav.wrap{display:flex;align-items:center;justify-content:space-between;height:76px;}
 .brand{display:flex;align-items:center;gap:12px;}
 .brand img{width:32px;height:32px;object-fit:contain;transition:transform .4s var(--ease);}
+.brand-logo-light,.foot-logo-light{display:block;}
+.brand-logo-dark,.foot-logo-dark{display:none;}
+[data-theme="dark"] .brand-logo-light,[data-theme="dark"] .foot-logo-light{display:none;}
+[data-theme="dark"] .brand-logo-dark,[data-theme="dark"] .foot-logo-dark{display:block;}
 .brand:hover img{transform:rotate(8deg) scale(1.08);}
 .brand .word{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;letter-spacing:0.04em;color:var(--ink);}
 .brand .word span{color:var(--mute);font-weight:500;}
 
-.nav-links{display:flex;align-items:center;gap:30px;}
+.nav-links{display:flex;align-items:center;gap:28px;}
 .nav-links a{
   font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--mute);
   text-transform:uppercase;letter-spacing:0.09em;position:relative;padding:5px 0;
@@ -112,6 +161,21 @@ nav.wrap{display:flex;align-items:center;justify-content:space-between;height:76
 .nav-links a::after{content:"";position:absolute;left:0;bottom:0;height:1.5px;width:0;background:var(--signal-bright);transition:width .28s var(--ease);}
 .nav-links a:hover,.nav-links a.active{color:var(--ink);}
 .nav-links a:hover::after,.nav-links a.active::after{width:100%;}
+
+.theme-toggle-btn{
+  background:var(--bg-soft);border:1px solid var(--line);color:var(--ink);
+  width:38px;height:38px;border-radius:10px;
+  display:inline-flex;align-items:center;justify-content:center;
+  transition:transform .25s var(--ease), border-color .25s, color .25s;
+  flex-shrink:0;
+}
+.theme-toggle-btn:hover{border-color:var(--signal-bright);color:var(--signal-bright);transform:translateY(-2px);}
+.theme-toggle-btn svg{width:18px;height:18px;transition:transform .4s var(--ease);}
+.theme-toggle-btn:hover svg{transform:rotate(15deg);}
+.theme-toggle-btn .icon-sun{display:none;}
+.theme-toggle-btn .icon-moon{display:block;}
+[data-theme="dark"] .theme-toggle-btn .icon-sun{display:block;}
+[data-theme="dark"] .theme-toggle-btn .icon-moon{display:none;}
 
 .live-pill{
   display:flex;align-items:center;gap:8px;padding:7px 13px;border:1px solid var(--line);
@@ -144,57 +208,62 @@ nav.wrap{display:flex;align-items:center;justify-content:space-between;height:76
 
 /* ---------- page hero ---------- */
 main{position:relative;z-index:1;}
-.page-hero{position:relative;padding:144px 0 52px;}
+.page-hero{position:relative;padding:138px 0 46px;}
 .eyebrow{
   font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--signal-bright);
   text-transform:uppercase;letter-spacing:0.15em;display:flex;align-items:center;gap:10px;
-  margin-bottom:16px;
+  margin-bottom:14px;
 }
 .eyebrow::before{content:"";width:26px;height:1.5px;background:var(--signal-bright);}
-.page-hero h1{font-size:clamp(32px,5vw,52px);max-width:860px;line-height:1.10;letter-spacing:-0.015em;}
-.page-hero p.lead{margin-top:18px;max-width:680px;color:var(--mute);font-size:16px;line-height:1.75;letter-spacing:0.008em;}
+.page-hero h1{font-size:clamp(30px,5vw,50px);max-width:860px;line-height:1.10;letter-spacing:-0.015em;}
+.page-hero p.lead{margin-top:16px;max-width:680px;color:var(--mute);font-size:15.8px;line-height:1.72;letter-spacing:0.005em;}
+
+.hero-quick-bar{
+  margin-top:24px;
+  display:flex;flex-wrap:wrap;gap:12px;align-items:center;
+}
 
 .step-strip{
-  margin-top:32px;
+  margin-top:24px;
   display:grid;
   grid-template-columns:repeat(4,1fr);
-  gap:14px;
+  gap:12px;
 }
 .step-chip{
   background:var(--card-bg);
   border:1px solid var(--line);
-  border-radius:14px;
-  padding:15px 16px;
+  border-radius:13px;
+  padding:13px 14px;
   box-shadow:var(--shadow-sm);
-  display:flex;align-items:center;gap:13px;
+  display:flex;align-items:center;gap:11px;
   transition:border-color .24s var(--ease), transform .24s var(--ease), box-shadow .24s var(--ease);
 }
 .step-chip:hover{border-color:var(--signal);transform:translateY(-3px);box-shadow:var(--shadow-md);}
 .step-num{
-  width:32px;height:32px;border-radius:9px;
+  width:30px;height:30px;border-radius:8px;
   background:var(--signal-soft);color:var(--signal-bright);
-  font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:600;
+  font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;
   display:grid;place-items:center;flex-shrink:0;
 }
-.step-chip strong{display:block;font-size:14px;font-family:'Space Grotesk',sans-serif;letter-spacing:0;}
-.step-chip span{display:block;font-size:12px;color:var(--mute);margin-top:2px;}
+.step-chip strong{display:block;font-size:13.5px;font-family:'Space Grotesk',sans-serif;}
+.step-chip span{display:block;font-size:11.5px;color:var(--mute);margin-top:1px;}
 
 /* ---------- sections & dividers ---------- */
-.section-block{padding:48px 0;}
+.section-block{padding:44px 0;}
 .divider{height:1px;background:var(--line);position:relative;max-width:var(--maxw);margin:0 auto;}
 .divider .chev{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--bg);padding:0 18px;color:var(--line);}
 
 .sec-head{
-  display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;
-  margin-bottom:24px;
+  display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  margin-bottom:22px;
 }
-.sec-head h2{font-size:clamp(24px,3.2vw,32px);letter-spacing:-0.012em;}
-.sec-head p{color:var(--mute);font-size:14.8px;margin-top:8px;max-width:650px;line-height:1.7;letter-spacing:0.005em;}
+.sec-head h2{font-size:clamp(22px,3.2vw,31px);letter-spacing:-0.012em;}
+.sec-head p{color:var(--mute);font-size:14.6px;margin-top:7px;max-width:650px;line-height:1.7;letter-spacing:0.005em;}
 
 /* ---------- buttons & tags ---------- */
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  padding:12px 20px;border-radius:10px;border:1px solid transparent;
+  padding:11px 18px;border-radius:10px;border:1px solid transparent;
   font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:500;letter-spacing:0.04em;
   transition:transform .22s var(--ease), background .22s, border-color .22s, box-shadow .22s;
   white-space:nowrap;position:relative;overflow:hidden;
@@ -232,20 +301,23 @@ main{position:relative;z-index:1;}
 .notice-banner{
   background:var(--amber-soft);
   border:1px solid rgba(180,116,10,0.28);
-  color:#7c4f04;
+  color:var(--warn-ink);
   border-radius:12px;
-  padding:15px 18px;
-  font-size:14px;
-  line-height:1.68;
-  margin-top:22px;
+  padding:14px 18px;
+  font-size:13.8px;
+  line-height:1.65;
+  margin-top:20px;
   display:none;
 }
 .notice-banner.show{display:block;animation:cardPop .3s var(--ease);}
 
-/* ---------- Step 1: Firmware Selector ---------- */
+/* ---------- Step 1: Compact & Responsive Firmware Selector ---------- */
+.fw-controls{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
 .fw-select{
-  min-width:290px;max-width:100%;height:42px;padding:0 14px;border-radius:10px;
-  border:1px solid var(--line);background:var(--card-bg);font-size:13.5px;font-weight:500;
+  min-width:270px;max-width:100%;height:42px;padding:0 14px;border-radius:10px;
+  border:1px solid var(--line);background:var(--card-bg);color:var(--ink);font-size:13.5px;font-weight:500;
   box-shadow:var(--shadow-sm);outline:none;transition:border-color .2s;
 }
 .fw-select:focus{border-color:var(--signal);}
@@ -253,15 +325,15 @@ main{position:relative;z-index:1;}
 .fw-grid{
   display:grid;
   grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));
-  gap:20px;
+  gap:18px;
 }
 .fw-card{
   background:var(--card-bg);
   border:1.5px solid var(--line);
   border-radius:var(--radius);
-  padding:24px;
+  padding:22px;
   box-shadow:var(--shadow-sm);
-  display:flex;flex-direction:column;gap:15px;
+  display:flex;flex-direction:column;gap:13px;
   cursor:pointer;
   transition:border-color .25s var(--ease), box-shadow .25s var(--ease), transform .25s var(--ease);
   position:relative;overflow:hidden;
@@ -275,136 +347,44 @@ main{position:relative;z-index:1;}
 .fw-card:hover::before,.fw-card.selected::before{opacity:1;}
 .fw-card.selected{
   border-color:var(--signal);
-  box-shadow:0 0 0 3px rgba(47,111,237,0.12), var(--shadow-md);
+  box-shadow:0 0 0 3px rgba(47,111,237,0.14), var(--shadow-md);
 }
 .fw-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
-.fw-card h3{font-size:20px;letter-spacing:-0.01em;}
-.fw-desc{color:var(--mute);font-size:14px;line-height:1.7;}
-.fw-pills{display:flex;flex-wrap:wrap;gap:8px;}
+.fw-card h3{font-size:19.5px;letter-spacing:-0.01em;}
+.fw-desc{color:var(--mute);font-size:13.8px;line-height:1.68;}
+.fw-pills{display:flex;flex-wrap:wrap;gap:7px;}
 .fw-pill{
   font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.03em;
-  padding:5px 10px;border-radius:8px;background:var(--panel);border:1px solid var(--line-soft);color:var(--ink);
+  padding:4px 9px;border-radius:8px;background:var(--panel);border:1px solid var(--line-soft);color:var(--ink);
 }
 .fw-meta-row{
   display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
-  padding-top:13px;border-top:1px solid var(--line-soft);
+  padding-top:12px;border-top:1px solid var(--line-soft);
   font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--mute);
+  margin-top:auto;
 }
+.mobile-swipe-hint{display:none;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--mute-dim);margin-bottom:8px;}
 
-/* ---------- Step 2: Dynamic Wiring Section ---------- */
+/* ---------- Step 2: Flasher Workspace ---------- */
 .panel-card{
   background:var(--card-bg);
   border:1px solid var(--line);
   border-radius:var(--radius);
-  padding:26px;
+  padding:24px;
   box-shadow:var(--shadow-sm);
 }
-
-.warn-list{
-  display:grid;
-  grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));
-  gap:12px;
-  margin-bottom:22px;
-}
-.warn-item{
-  background:var(--amber-soft);
-  border:1px solid rgba(180,116,10,0.22);
-  border-radius:12px;
-  padding:13px 15px;
-  font-size:13.2px;
-  line-height:1.62;
-  color:#6c4304;
-  display:flex;gap:10px;align-items:flex-start;
-}
-.warn-item svg{width:18px;height:18px;flex-shrink:0;margin-top:2px;color:var(--amber);}
-
-.wiring-tabs{
-  display:flex;flex-wrap:wrap;gap:6px;
-  padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:11px;
-  margin-bottom:20px;width:fit-content;max-width:100%;
-}
-.w-tab{
-  border:0;background:transparent;padding:8px 14px;border-radius:8px;
-  font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:0.04em;font-weight:500;color:var(--mute);
-  transition:background .18s, color .18s, box-shadow .18s;
-}
-.w-tab:hover{color:var(--ink);}
-.w-tab.active{background:var(--card-bg);color:var(--signal-bright);box-shadow:var(--shadow-sm);}
-
-.wiring-groups{
-  display:grid;
-  grid-template-columns:repeat(2, minmax(0, 1fr));
-  gap:22px;
-}
-.wiring-table-wrap{
-  background:var(--bg-soft);
-  border:1px solid var(--line);
-  border-radius:14px;
-  overflow:hidden;
-  box-shadow:var(--shadow-sm);
-  transition:border-color .22s, box-shadow .22s;
-  animation:cardPop .34s var(--ease);
-}
-.wiring-table-wrap:hover{border-color:#cfd7e6;box-shadow:var(--shadow-md);}
-.wiring-table-wrap.is-wide{grid-column:1 / -1;}
-.wiring-table-head{
-  padding:16px 20px;
-  background:var(--panel);
-  border-bottom:1px solid var(--line);
-}
-.wiring-table-head h3{font-size:16px;letter-spacing:-0.01em;}
-.wiring-table-head p{font-size:12.5px;color:var(--mute);margin-top:4px;line-height:1.5;}
-
-.table-scroll{overflow-x:auto;}
-table.w-table{width:100%;border-collapse:collapse;font-size:13.5px;}
-table.w-table th{
-  text-align:left;padding:12px 18px;
-  font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;
-  color:var(--mute);background:var(--bg-soft);border-bottom:1px solid var(--line);white-space:nowrap;
-}
-table.w-table td{
-  padding:13px 18px;border-bottom:1px solid var(--line-soft);color:var(--ink);vertical-align:top;line-height:1.68;letter-spacing:0.006em;
-}
-table.w-table tbody tr{transition:background .16s ease;}
-table.w-table tbody tr:hover td{background:rgba(47,111,237,0.035);}
-table.w-table tr:last-child td{border-bottom:0;}
-table.w-table td.mono-cell{font-family:'IBM Plex Mono',monospace;font-weight:500;color:var(--signal-bright);white-space:nowrap;letter-spacing:0.02em;}
-table.w-table td.notes-cell{color:var(--mute);min-width:250px;max-width:480px;}
-
-.ascii-box{
-  background:var(--panel);
-  border:1px solid var(--line);
-  border-radius:12px;
-  padding:20px;
-  overflow-x:auto;
-  font-family:'IBM Plex Mono',monospace;
-  font-size:12.2px;
-  line-height:1.55;
-  letter-spacing:0.01em;
-  color:var(--ink);
-  white-space:pre;
-  animation:cardPop .28s var(--ease);
-}
-
-.notes-list{margin-top:18px;display:flex;flex-direction:column;gap:9px;}
-.note-line{
-  font-size:13.4px;color:var(--mute);line-height:1.68;
-  padding:11px 15px;background:var(--bg-soft);border:1px solid var(--line-soft);border-radius:10px;
-}
-
-/* ---------- Step 3: Flasher Workspace ---------- */
 .flash-grid{
   display:grid;
   grid-template-columns:0.95fr 1.05fr;
-  gap:22px;
+  gap:20px;
   align-items:stretch;
 }
-.control-stack{display:flex;flex-direction:column;gap:16px;}
+.control-stack{display:flex;flex-direction:column;gap:15px;}
 .port-box{
   background:var(--panel);
   border:1px solid var(--line);
   border-radius:12px;
-  padding:15px 16px;
+  padding:14px 16px;
   display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
 }
 .port-info strong{display:block;font-size:14.5px;font-family:'Space Grotesk',sans-serif;}
@@ -417,10 +397,10 @@ table.w-table td.notes-cell{color:var(--mute);min-width:250px;max-width:480px;}
 }
 .select-in,.text-in{
   width:100%;height:42px;padding:0 13px;border-radius:10px;
-  border:1px solid var(--line);background:var(--bg-soft);font-size:13.5px;outline:none;
+  border:1px solid var(--line);background:var(--bg-soft);color:var(--ink);font-size:13.5px;outline:none;
   transition:border-color .2s, background .2s, box-shadow .2s;
 }
-.select-in:focus,.text-in:focus{border-color:var(--signal);background:#fff;box-shadow:0 0 0 3px rgba(47,111,237,0.10);}
+.select-in:focus,.text-in:focus{border-color:var(--signal);background:var(--card-bg);box-shadow:0 0 0 3px rgba(47,111,237,0.12);}
 
 .check-list{display:flex;flex-direction:column;gap:10px;}
 .check-item{
@@ -437,8 +417,8 @@ table.w-table td.notes-cell{color:var(--mute);min-width:250px;max-width:480px;}
 
 .boot-tip{
   font-size:13px;line-height:1.65;
-  padding:12px 15px;background:var(--signal-soft);border:1px solid rgba(47,111,237,0.20);
-  border-radius:11px;color:#1b459c;
+  padding:12px 15px;background:var(--signal-soft);border:1px solid rgba(47,111,237,0.22);
+  border-radius:11px;color:var(--tip-ink);
 }
 
 .diag-pills{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;}
@@ -478,16 +458,16 @@ table.w-table td.notes-cell{color:var(--mute);min-width:250px;max-width:480px;}
   line-height:1.65;
   letter-spacing:0.015em;
   color:var(--ink);
-  height:255px;
+  height:250px;
   overflow-y:auto;
   white-space:pre-wrap;
   word-break:break-word;
 }
 
-/* ---------- Step 4: USB Wi-Fi Setup + Serial Monitor ---------- */
+/* ---------- Step 3: USB Wi-Fi Setup + Serial Monitor ---------- */
 .usb-wifi-card{
-  background:linear-gradient(135deg, #ffffff 0%, #f7faff 100%);
-  border:1.5px solid rgba(47,111,237,0.24);
+  background:var(--bg-soft);
+  border:1.5px solid rgba(47,111,237,0.28);
   border-radius:14px;
   padding:20px;
   margin-bottom:18px;
@@ -571,9 +551,8 @@ table.w-table td.notes-cell{color:var(--mute);min-width:250px;max-width:480px;}
   transition:border-color .25s, box-shadow .25s;
 }
 .ip-card.detected{
-  border-color:rgba(15,157,103,0.52);
-  background:linear-gradient(180deg, #ffffff 0%, #f4fbf8 100%);
-  box-shadow:0 4px 14px rgba(15,157,103,0.08);
+  border-color:rgba(15,157,103,0.55);
+  box-shadow:0 4px 16px rgba(15,157,103,0.10);
   animation:cardPop .3s var(--ease);
 }
 .ip-card-lbl{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.06em;color:var(--mute);text-transform:uppercase;}
@@ -585,9 +564,102 @@ table.w-table td.notes-cell{color:var(--mute);min-width:250px;max-width:480px;}
   margin-bottom:12px;
 }
 .mon-left,.mon-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
-.mon-console{height:290px;background:#ffffff;border:1px solid var(--line);}
+.mon-console{height:280px;background:var(--panel);border:1px solid var(--line);}
 .mon-send-row{display:flex;gap:8px;margin-top:10px;}
 .mon-send-row input{flex:1;}
+
+/* ---------- Step 4: Dynamic Per-Firmware Wiring (Moved Below Flasher & Wi-Fi) ---------- */
+.warn-list{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));
+  gap:12px;
+  margin-bottom:22px;
+}
+.warn-item{
+  background:var(--amber-soft);
+  border:1px solid rgba(180,116,10,0.24);
+  border-radius:12px;
+  padding:13px 15px;
+  font-size:13.2px;
+  line-height:1.62;
+  color:var(--warn-ink);
+  display:flex;gap:10px;align-items:flex-start;
+}
+.warn-item svg{width:18px;height:18px;flex-shrink:0;margin-top:2px;color:var(--amber);}
+
+.wiring-tabs{
+  display:flex;flex-wrap:wrap;gap:6px;
+  padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:11px;
+  margin-bottom:20px;width:fit-content;max-width:100%;
+}
+.w-tab{
+  border:0;background:transparent;padding:8px 14px;border-radius:8px;
+  font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:0.04em;font-weight:500;color:var(--mute);
+  transition:background .18s, color .18s, box-shadow .18s;
+}
+.w-tab:hover{color:var(--ink);}
+.w-tab.active{background:var(--card-bg);color:var(--signal-bright);box-shadow:var(--shadow-sm);}
+
+.wiring-groups{
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0, 1fr));
+  gap:22px;
+}
+.wiring-table-wrap{
+  background:var(--bg-soft);
+  border:1px solid var(--line);
+  border-radius:14px;
+  overflow:hidden;
+  box-shadow:var(--shadow-sm);
+  transition:border-color .22s, box-shadow .22s;
+  animation:cardPop .34s var(--ease);
+}
+.wiring-table-wrap:hover{border-color:var(--signal);box-shadow:var(--shadow-md);}
+.wiring-table-wrap.is-wide{grid-column:1 / -1;}
+.wiring-table-head{
+  padding:16px 20px;
+  background:var(--panel);
+  border-bottom:1px solid var(--line);
+}
+.wiring-table-head h3{font-size:16px;letter-spacing:-0.01em;}
+.wiring-table-head p{font-size:12.5px;color:var(--mute);margin-top:4px;line-height:1.5;}
+
+.table-scroll{overflow-x:auto;}
+table.w-table{width:100%;border-collapse:collapse;font-size:13.5px;}
+table.w-table th{
+  text-align:left;padding:12px 18px;
+  font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--mute);background:var(--bg-soft);border-bottom:1px solid var(--line);white-space:nowrap;
+}
+table.w-table td{
+  padding:13px 18px;border-bottom:1px solid var(--line-soft);color:var(--ink);vertical-align:top;line-height:1.68;letter-spacing:0.006em;
+}
+table.w-table tbody tr{transition:background .16s ease;}
+table.w-table tbody tr:hover td{background:rgba(47,111,237,0.05);}
+table.w-table tr:last-child td{border-bottom:0;}
+table.w-table td.mono-cell{font-family:'IBM Plex Mono',monospace;font-weight:500;color:var(--signal-bright);white-space:nowrap;letter-spacing:0.02em;}
+table.w-table td.notes-cell{color:var(--mute);min-width:240px;max-width:480px;}
+
+.ascii-box{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:20px;
+  overflow-x:auto;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12.2px;
+  line-height:1.55;
+  letter-spacing:0.01em;
+  color:var(--ink);
+  white-space:pre;
+  animation:cardPop .28s var(--ease);
+}
+
+.notes-list{margin-top:18px;display:flex;flex-direction:column;gap:9px;}
+.note-line{
+  font-size:13.4px;color:var(--mute);line-height:1.68;
+  padding:11px 15px;background:var(--bg-soft);border:1px solid var(--line-soft);border-radius:10px;
+}
 
 /* ---------- footer (matches AhteshamTech site) ---------- */
 footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index:1;background:var(--bg-soft);margin-top:44px;}
@@ -606,7 +678,7 @@ footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index
 /* Toast */
 #toast{
   position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(18px);z-index:300;
-  background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:12.5px;
+  background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:12.5px;
   font-family:'IBM Plex Mono',monospace;letter-spacing:0.03em;box-shadow:var(--shadow-md);opacity:0;pointer-events:none;
   transition:opacity .22s, transform .22s;max-width:92vw;text-align:center;
 }
@@ -615,7 +687,7 @@ footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index
 @media (max-width:960px){
   nav.wrap{flex-wrap:wrap;height:auto;min-height:76px;padding-top:14px;padding-bottom:14px;}
   .nav-links{
-    display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;max-height:0;overflow:hidden;opacity:0;
+    display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;max-height:0;overflow:hidden;opacity:0;
     transition:max-height .35s var(--ease), opacity .3s var(--ease);order:5;
   }
   .nav-links.open{max-height:420px;opacity:1;margin-top:16px;padding-top:10px;border-top:1px solid var(--line-soft);}
@@ -627,15 +699,48 @@ footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index
   .flash-grid{grid-template-columns:1fr;}
   .wifi-form-grid{grid-template-columns:1fr;}
 }
+@media (max-width:740px){
+  .mobile-swipe-hint{display:block;}
+  .fw-grid{
+    display:flex;
+    overflow-x:auto;
+    scroll-snap-type:x mandatory;
+    gap:12px;
+    padding-bottom:6px;
+    -webkit-overflow-scrolling:touch;
+  }
+  .fw-card{
+    flex:0 0 85%;
+    scroll-snap-align:start;
+    padding:16px;
+    gap:9px;
+  }
+  .fw-card h3{font-size:17px;}
+  .fw-desc{
+    font-size:13px;
+    line-height:1.55;
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+  }
+  .fw-pill:nth-child(n+4){display:none;}
+  .fw-select{width:100%;min-width:0;}
+}
 @media (max-width:640px){
   .wrap{padding:0 16px;}
-  .page-hero{padding:118px 0 36px;}
-  .step-strip{grid-template-columns:1fr;}
+  .page-hero{padding:116px 0 28px;}
+  .section-block{padding:30px 0;}
+  .step-strip{grid-template-columns:1fr 1fr;gap:8px;margin-top:18px;}
+  .step-chip{padding:10px;gap:9px;}
+  .step-num{width:26px;height:26px;font-size:11px;}
+  .step-chip strong{font-size:12.5px;}
+  .step-chip span{font-size:10.8px;}
+  .hero-quick-bar .btn{flex:1 1 auto;}
   .live-pill{display:none;}
   .opt-row{grid-template-columns:1fr;}
   .diag-pills{grid-template-columns:1fr;}
-  .wiring-groups{grid-template-columns:1fr;}
-  .panel-card{padding:18px;}
+  .panel-card{padding:16px;}
   .foot-wrap{flex-direction:column;align-items:flex-start;gap:18px;}
 }
 @media (prefers-reduced-motion: reduce){
@@ -650,7 +755,7 @@ footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index
 <header>
   <nav class="wrap">
     <a href="/" class="brand">
-      <img src="/LOGO.png" alt="Ahtesham Tech mark">
+      <img class="brand-logo-light" src="/LOGO.png" alt="Ahtesham Tech mark"><img class="brand-logo-dark" src="/LOGO%20copy.png" alt="" aria-hidden="true">
       <span class="word">AHTESHAM <span>TECH</span></span>
     </a>
     <div class="nav-links">
@@ -662,6 +767,10 @@ footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index
       <a href="/contact/" data-nav="contact">Contact</a>
     </div>
     <div style="display:flex;align-items:center;gap:12px;">
+      <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle dark mode" title="Toggle dark mode">
+        <svg class="icon-moon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        <svg class="icon-sun" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+      </button>
       <div id="serialSupportPill" class="live-pill">
         <span id="serialSupportDot" class="dot"></span>
         <span id="serialSupportText">Web Serial Ready</span>
@@ -679,8 +788,14 @@ footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index
   <section class="page-hero">
     <div class="wrap">
       <div class="eyebrow mono">ESP32 Web Flasher &amp; Diagnostics</div>
-      <h1>Flash, wire &amp; connect your ESP32 directly from the browser.</h1>
-      <p class="lead">Plug your ESP32 into USB, select a firmware, check its matching wiring diagram, write directly to flash, and configure your home Wi-Fi over USB &mdash; zero extra software or hotspot switching needed.</p>
+      <h1>Flash, connect Wi-Fi &amp; run your ESP32 from the browser.</h1>
+      <p class="lead">Plug your ESP32 into USB, select a firmware, write directly to flash, set your home Wi-Fi over USB to get the live dashboard IP, and check wiring connections anytime below.</p>
+
+      <div class="hero-quick-bar">
+        <a href="#step-flash" class="btn btn-primary">Connect &amp; Flash ESP32 &darr;</a>
+        <a href="#step-monitor" class="btn btn-ghost">Wi-Fi Setup &amp; Serial Monitor &darr;</a>
+        <a href="#step-wiring" class="btn btn-ghost">Go to Wiring Guide &darr;</a>
+      </div>
 
       <div id="browserNotice" class="notice-banner">
         <strong>Web Serial API not detected in this browser.</strong> To connect and flash your ESP32 over USB, open this page in <strong>Google Chrome</strong>, <strong>Microsoft Edge</strong>, or <strong>Opera</strong> on Windows / macOS / Linux (or Chrome on Android with a USB-OTG adapter). You can still browse all firmware details and wiring diagrams below.
@@ -689,19 +804,19 @@ footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index
       <div class="step-strip reveal-stagger in">
         <a href="#step-firmware" class="step-chip">
           <span class="step-num">01</span>
-          <div><strong>Choose Firmware</strong><span>Select target build</span></div>
-        </a>
-        <a href="#step-wiring" class="step-chip">
-          <span class="step-num">02</span>
-          <div><strong>Verify Wiring</strong><span>Matched to selection</span></div>
+          <div><strong>Select Firmware</strong><span>Pick target build</span></div>
         </a>
         <a href="#step-flash" class="step-chip">
-          <span class="step-num">03</span>
+          <span class="step-num">02</span>
           <div><strong>Connect &amp; Flash</strong><span>One-click USB write</span></div>
         </a>
         <a href="#step-monitor" class="step-chip">
+          <span class="step-num">03</span>
+          <div><strong>Wi-Fi &amp; Monitor</strong><span>Set Wi-Fi &amp; open IP</span></div>
+        </a>
+        <a href="#step-wiring" class="step-chip">
           <span class="step-num">04</span>
-          <div><strong>Wi-Fi &amp; Serial</strong><span>Set Wi-Fi &amp; open IP</span></div>
+          <div><strong>Wiring Guide</strong><span>Pins for selection</span></div>
         </a>
       </div>
     </div>
@@ -709,18 +824,22 @@ footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index
 
   <div class="divider"><span class="chev mono">&#9651;</span></div>
 
-  <!-- STEP 1: FIRMWARE SELECTOR -->
+  <!-- STEP 1: COMPACT FIRMWARE SELECTOR -->
   <section id="step-firmware" class="section-block">
     <div class="wrap">
       <div class="sec-head reveal">
         <div>
           <div class="eyebrow mono" style="margin-bottom:10px;">Step 01 &mdash; Firmware Catalog</div>
           <h2>Select Firmware</h2>
-          <p>Choose the firmware for your hardware build. Selecting a firmware automatically loads its binaries and displays only its wiring guide below.</p>
+          <p>Selecting a firmware sets the flash images below and automatically switches the Wiring Guide at the bottom to match that firmware.</p>
         </div>
-        <select id="fwDropdown" class="fw-select" aria-label="Select firmware"></select>
+        <div class="fw-controls">
+          <select id="fwDropdown" class="fw-select" aria-label="Select firmware"></select>
+          <a href="#step-wiring" class="btn btn-ghost btn-sm">Wiring Diagram &darr;</a>
+        </div>
       </div>
 
+      <div class="mobile-swipe-hint">Swipe cards sideways or use dropdown above &rarr;</div>
       <div id="fwGrid" class="fw-grid reveal-stagger">
         <div class="panel-card" style="color:var(--mute);">Loading firmware catalog...</div>
       </div>
@@ -729,38 +848,12 @@ footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index
 
   <div class="divider"><span class="chev mono">&#9651;</span></div>
 
-  <!-- STEP 2: DYNAMIC PER-FIRMWARE WIRING -->
-  <section id="step-wiring" class="section-block">
-    <div class="wrap">
-      <div class="sec-head reveal">
-        <div>
-          <div class="eyebrow mono" style="margin-bottom:10px;">Step 02 &mdash; Hardware Connections</div>
-          <h2 id="wiringHeading">Wiring &amp; Pinout Guide</h2>
-          <p id="wiringSub">Showing connections exclusively for the selected firmware.</p>
-        </div>
-        <a id="fwYoutubeBtn" href="https://www.youtube.com/@Ahtesham_Tech" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9l6 3-6 3z" fill="currentColor" stroke="none"/></svg>
-          Watch Tutorial on YouTube
-        </a>
-      </div>
-
-      <div class="panel-card reveal">
-        <div id="wiringWarnings" class="warn-list"></div>
-        <div id="wiringTabs" class="wiring-tabs"></div>
-        <div id="wiringBody"></div>
-        <div id="wiringNotes" class="notes-list"></div>
-      </div>
-    </div>
-  </section>
-
-  <div class="divider"><span class="chev mono">&#9651;</span></div>
-
-  <!-- STEP 3: CONNECT & FLASH -->
+  <!-- STEP 2: CONNECT & FLASH -->
   <section id="step-flash" class="section-block">
     <div class="wrap">
       <div class="sec-head reveal">
         <div>
-          <div class="eyebrow mono" style="margin-bottom:10px;">Step 03 &mdash; USB Flashing</div>
+          <div class="eyebrow mono" style="margin-bottom:10px;">Step 02 &mdash; USB Flashing</div>
           <h2>Connect ESP32 &amp; Write Firmware</h2>
           <p>Select your ESP32 USB serial port, verify flash options, and write directly to the chip.</p>
         </div>
@@ -856,12 +949,12 @@ footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index
 
   <div class="divider"><span class="chev mono">&#9651;</span></div>
 
-  <!-- STEP 4: USB WI-FI SETUP + SERIAL MONITOR -->
+  <!-- STEP 3: USB WI-FI SETUP + SERIAL MONITOR -->
   <section id="step-monitor" class="section-block">
     <div class="wrap">
       <div class="sec-head reveal">
         <div>
-          <div class="eyebrow mono" style="margin-bottom:10px;">Step 04 &mdash; Wi-Fi Setup &amp; Serial Monitor</div>
+          <div class="eyebrow mono" style="margin-bottom:10px;">Step 03 &mdash; Wi-Fi Setup &amp; Serial Monitor</div>
           <h2>Connect ESP32 to Wi-Fi &amp; Get Device IP</h2>
           <p>Configure your home Wi-Fi directly over USB right here (no need to switch to the ESP32 hotspot) and click the live IP address below to open your dashboard.</p>
         </div>
@@ -869,7 +962,6 @@ footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index
       </div>
 
       <div class="panel-card reveal">
-        <!-- USB Wi-Fi Provisioning Card (shown for firmwares with serialWifi capability) -->
         <div id="usbWifiCard" class="usb-wifi-card">
           <div class="usb-wifi-head">
             <div>
@@ -902,7 +994,6 @@ footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index
           <div id="usbWifiStatus" class="wifi-usb-status"></div>
         </div>
 
-        <!-- Auto-detected IPs & Default AP -->
         <div class="ip-banner">
           <div class="ip-banner-head">
             <strong>Detected Connection Endpoints</strong>
@@ -911,7 +1002,6 @@ footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index
           <div id="ipCards" class="ip-cards"></div>
         </div>
 
-        <!-- Monitor Controls -->
         <div class="mon-toolbar">
           <div class="mon-left">
             <button id="monConnectBtn" class="btn btn-live btn-sm" type="button">Connect Monitor</button>
@@ -942,12 +1032,41 @@ footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index
       </div>
     </div>
   </section>
+
+  <div class="divider"><span class="chev mono">&#9651;</span></div>
+
+  <!-- STEP 4: DYNAMIC PER-FIRMWARE WIRING (BELOW FLASHER & WI-FI SETUP) -->
+  <section id="step-wiring" class="section-block">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <div class="eyebrow mono" style="margin-bottom:10px;">Step 04 &mdash; Hardware Connections</div>
+          <h2 id="wiringHeading">Wiring &amp; Pinout Guide</h2>
+          <p id="wiringSub">Showing connections exclusively for the selected firmware.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a href="#step-firmware" class="btn btn-ghost btn-sm">&uarr; Back to Firmware</a>
+          <a id="fwYoutubeBtn" href="https://www.youtube.com/@Ahtesham_Tech" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9l6 3-6 3z" fill="currentColor" stroke="none"/></svg>
+            Watch on YouTube
+          </a>
+        </div>
+      </div>
+
+      <div class="panel-card reveal">
+        <div id="wiringWarnings" class="warn-list"></div>
+        <div id="wiringTabs" class="wiring-tabs"></div>
+        <div id="wiringBody"></div>
+        <div id="wiringNotes" class="notes-list"></div>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer>
   <div class="wrap foot-wrap">
     <div class="foot-left">
-      <img src="/LOGO.png" alt="Ahtesham Tech mark">
+      <img class="foot-logo-light" src="/LOGO.png" alt="Ahtesham Tech mark"><img class="foot-logo-dark" src="/LOGO%20copy.png" alt="" aria-hidden="true">
       <span>&copy; 2026 Ahtesham Tech &mdash; built by Syed Ahtesham Ullah Quadri</span>
     </div>
     <div class="foot-links">
@@ -998,7 +1117,17 @@ const detected = {
   extraIps: []
 };
 
-/* ================= UI UTILITIES & REVEAL ANIMATIONS ================= */
+/* ================= THEME TOGGLE & NAV ================= */
+const themeToggleBtn = $('theme-toggle');
+if (themeToggleBtn) {
+  themeToggleBtn.addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+  });
+}
+
 const fillEl = $('peak-fill');
 function onScroll() {
   const h = document.documentElement;
@@ -1015,7 +1144,7 @@ const io = new IntersectionObserver(entries => {
       io.unobserve(e.target);
     }
   });
-}, { threshold: 0.1 });
+}, { threshold: 0.08 });
 document.querySelectorAll('.reveal, .reveal-stagger').forEach(el => io.observe(el));
 
 const menuToggle = $('menu-toggle');
@@ -1136,7 +1265,11 @@ function selectFirmware(id) {
 
   $('fwDropdown').value = fw.id;
   document.querySelectorAll('.fw-card').forEach(c => {
-    c.classList.toggle('selected', c.dataset.fwId === fw.id);
+    const active = c.dataset.fwId === fw.id;
+    c.classList.toggle('selected', active);
+    if (active && window.innerWidth <= 740) {
+      c.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
   });
 
   $('selectedTargetBox').value = `${fw.shortName || fw.name} (${fw.version})`;
