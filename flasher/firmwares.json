@@ -178,7 +178,229 @@
         ],
         "notes": [
           "Move your hand within ~45 cm of the HC-SR04 sensor to charge up the top of the LED strip, and within ~20 cm to drop a comet down the stick onto your browser screen.",
-          "After flashing, configure your Wi-Fi in Step 4 and click Open Dashboard to launch the Falling Light interactive visual & sound screen directly from your ESP32."
+          "After flashing, configure your Wi-Fi in Step 3 and click Open Dashboard to launch the Falling Light interactive visual & sound screen directly from your ESP32."
+        ]
+      }
+    },
+    {
+      "id": "pc-stats",
+      "name": "PC Stats OLED Monitor",
+      "shortName": "PC Stats Monitor",
+      "version": "v1.1.0",
+      "badge": "OLED Companion",
+      "badgeType": "built",
+      "chip": "ESP32 DevKit V1 (30-Pin)",
+      "flashMode": "dio",
+      "flashFreq": "40m",
+      "flashSize": "4MB",
+      "defaultBaud": 921600,
+      "monitorBaud": 115200,
+      "serialWifi": true,
+      "summary": "Desk telemetry display showing live CPU, RAM, Disk, Network Upload/Download speeds, Windows PC uptime, DHT22 room temperature/humidity, and NTP 12-hour clock across 5 rotating SH1106 1.3-inch OLED pages.",
+      "highlights": [
+        "1.3\" SH1106 OLED (128x64)",
+        "DHT22 Room Temp & Hum",
+        "CPU / RAM / Disk / Net Speed",
+        "NTP 12h Digital Clock",
+        "USB Wi-Fi & Server URL Setup",
+        "Python Flask Script"
+      ],
+      "companionFile": {
+        "label": "Download pc_stats_server.py",
+        "path": "./downloads/pc_stats_server.py",
+        "note": "Run on your Windows PC: pip install flask psutil && python pc_stats_server.py"
+      },
+      "defaults": {
+        "apSsid": "AhteshamTech-PCStats",
+        "apPass": "ahtesham1234",
+        "apIp": "192.168.4.1",
+        "mdns": "http://pcstats.local"
+      },
+      "youtubeUrl": "https://www.youtube.com/@Ahtesham_Tech",
+      "parts": [
+        { "label": "Bootloader", "address": "0x1000",  "path": "./binaries/pc-stats/bootloader.bin" },
+        { "label": "Partitions", "address": "0x8000",  "path": "./binaries/pc-stats/partitions.bin" },
+        { "label": "Boot App0",  "address": "0xe000",  "path": "./binaries/pc-stats/boot_app0.bin" },
+        { "label": "Firmware",   "address": "0x10000", "path": "./binaries/pc-stats/firmware.bin" }
+      ],
+      "wiring": {
+        "diagramImage": "/pcstats.jpg",
+        "warnings": [
+          "Connect both the 1.3\" SH1106 OLED Display (0x3C) and DHT22 sensor VCC to ESP32 3V3 (check your module silkscreen; 3.3V keeps I2C and DHT22 data lines safe).",
+          "Keep your Windows PC and ESP32 on the same 2.4 GHz Wi-Fi network, run pc_stats_server.py on port 5000, and set your PC IP URL in Step 3 or on http://pcstats.local."
+        ],
+        "pinoutAscii": "   1.3\" SH1106 I2C OLED (0x3C)               ESP32 DevKit (30-Pin)\n   ---------------------------               ---------------------\n     VCC  -----------------------------> 3V3 (ESP32)\n     GND  -----------------------------> GND\n     SDA  -----------------------------> GPIO 21 (D21)\n     SCL  -----------------------------> GPIO 22 (D22)\n\n   DHT22 Temperature & Humidity\n   ----------------------------\n     VCC  -----------------------------> 3V3 (ESP32)\n     DATA -----------------------------> GPIO 33 (D33)\n     GND  -----------------------------> GND",
+        "groups": [
+          {
+            "title": "1.3\" SH1106 OLED Display (I2C)",
+            "subtitle": "Hardware I2C at default address 0x3C",
+            "wide": false,
+            "monoCols": [1, 2],
+            "columns": ["OLED Pin", "ESP32 Pin", "Notes"],
+            "rows": [
+              ["VCC", "3V3", "3.3V power (per pin summary)"],
+              ["GND", "GND", "Common ground"],
+              ["SDA", "D21 (GPIO 21)", "I2C Data line"],
+              ["SCL", "D22 (GPIO 22)", "I2C Clock line"]
+            ]
+          },
+          {
+            "title": "DHT22 Room Sensor",
+            "subtitle": "Temp & Humidity shown on OLED Page 3",
+            "wide": false,
+            "monoCols": [1, 2],
+            "columns": ["DHT22 Pin", "ESP32 Pin", "Notes"],
+            "rows": [
+              ["VCC", "3V3", "3.3V power"],
+              ["DATA / OUT", "D33 (GPIO 33)", "10kΩ pull-up if using bare 4-pin sensor"],
+              ["GND", "GND", "Common ground"]
+            ]
+          }
+        ],
+        "notes": [
+          "Run `pip install flask psutil` then `python pc_stats_server.py` on your PC (listens on port 5000 at `/stats`).",
+          "After flashing and setting Wi-Fi in Step 3, enter your PC stats URL (e.g. `http://192.168.1.50:5000/stats`) either via AT+URL or by opening `http://pcstats.local`."
+        ]
+      }
+    },
+    {
+      "id": "smart-plant",
+      "name": "Smart Plant — OLED & Auto Irrigation",
+      "shortName": "Smart Plant",
+      "version": "v1.1.0",
+      "badge": "IoT Plant",
+      "badgeType": "live",
+      "chip": "ESP32 DevKit V1 (30-Pin)",
+      "flashMode": "dio",
+      "flashFreq": "40m",
+      "flashSize": "4MB",
+      "defaultBaud": 921600,
+      "monitorBaud": 115200,
+      "serialWifi": true,
+      "summary": "Automated ESP32 plant care system with capacitive/resistive soil moisture sensing, an animated SH1106 OLED plant companion face, a 5V water pump relay (auto-waters below 20% and stops above 60%), and a live responsive web control dashboard.",
+      "highlights": [
+        "1.3\" SH1106 Animated OLED",
+        "Soil Moisture % Gauge",
+        "Auto Watering (<20% / >60%)",
+        "5V Water Pump Relay Control",
+        "Live Web Dashboard",
+        "Always-On Hotspot + mDNS"
+      ],
+      "defaults": {
+        "apSsid": "AhteshamTech-SmartPlant",
+        "apPass": "ahtesham1234",
+        "apIp": "192.168.4.1",
+        "mdns": "http://smartplant.local"
+      },
+      "youtubeUrl": "https://www.youtube.com/@Ahtesham_Tech",
+      "parts": [
+        { "label": "Bootloader", "address": "0x1000",  "path": "./binaries/smart-plant/bootloader.bin" },
+        { "label": "Partitions", "address": "0x8000",  "path": "./binaries/smart-plant/partitions.bin" },
+        { "label": "Boot App0",  "address": "0xe000",  "path": "./binaries/smart-plant/boot_app0.bin" },
+        { "label": "Firmware",   "address": "0x10000", "path": "./binaries/smart-plant/firmware.bin" }
+      ],
+      "wiring": {
+        "warnings": [
+          "Drive the 5V water pump motor through the 5V relay module powered from an external 5V PSU (never connect a DC pump motor directly to ESP32 GPIO pins).",
+          "Relay GPIO 5 is Active-LOW (OUTPUT_OPEN_DRAIN): LOW turns the pump ON, HIGH turns it OFF.",
+          "Power the soil moisture sensor probe from 3V3 so analog readings stay safely in the 0–3.3V ESP32 ADC range."
+        ],
+        "pinoutAscii": "   1.3\" SH1106 OLED (0x3C)                   ESP32 DevKit (30-Pin)\n   -----------------------                   ---------------------\n     VCC / GND  ------------------------->   3V3 / GND\n     SDA / SCL  ------------------------->   GPIO 21 (D21) / GPIO 22 (D22)\n\n   Soil Moisture Sensor\n   --------------------\n     VCC  ------------------------------->   3V3 (ESP32)\n     GND  ------------------------------->   GND\n     AOUT ------------------------------->   GPIO 34 (D34 Analog Input)\n\n   5V Relay Module (Water Pump)\n   ----------------------------\n     IN   ------------------------------->   GPIO 5 (D5 - Active LOW)\n     VCC  ------------------------------->   5V External PSU (+5V)\n     GND  ------------------------------->   Common GND",
+        "groups": [
+          {
+            "title": "OLED Display & Soil Sensor",
+            "subtitle": "Live animated plant face + moisture %",
+            "wide": false,
+            "monoCols": [1, 2],
+            "columns": ["Component Pin", "ESP32 Pin", "Notes"],
+            "rows": [
+              ["OLED SDA", "D21 (GPIO 21)", "SH1106 I2C Data (0x3C)"],
+              ["OLED SCL", "D22 (GPIO 22)", "SH1106 I2C Clock (0x3C)"],
+              ["OLED VCC / GND", "3V3 / GND", "3.3V logic power"],
+              ["Soil AOUT", "D34 (GPIO 34)", "ADC1_CH6 analog reading (dry=4095 -> wet=1200)"],
+              ["Soil VCC / GND", "3V3 / GND", "Keep at 3.3V to protect GPIO 34"]
+            ]
+          },
+          {
+            "title": "5V Pump Relay Control",
+            "subtitle": "Active-LOW open-drain output",
+            "wide": false,
+            "monoCols": [1, 2],
+            "columns": ["Relay / Pump Pin", "ESP32 / Power", "Notes"],
+            "rows": [
+              ["Relay IN", "D5 (GPIO 5)", "LOW triggers pump ON, HIGH stops pump"],
+              ["Relay VCC", "External 5V (+)", "Shared GND with ESP32"],
+              ["Pump (+) / (-)", "Relay COM / NO + 5V Pump Supply", "Use flyback diode across inductive DC pump"]
+            ]
+          }
+        ],
+        "notes": [
+          "In Auto Mode, the pump starts automatically when soil moisture drops below 20% and switches off once moisture exceeds 60%.",
+          "Configure Wi-Fi in Step 3 over USB and open `http://smartplant.local` or your ESP32 router IP for pump toggles and moisture tracking."
+        ]
+      }
+    },
+    {
+      "id": "trip-wire",
+      "name": "ESP32 Laser Tripwire Security",
+      "shortName": "Laser Tripwire",
+      "version": "v1.1.0",
+      "badge": "Security IoT",
+      "badgeType": "warn",
+      "chip": "ESP32 DevKit V1 (30-Pin)",
+      "flashMode": "dio",
+      "flashFreq": "40m",
+      "flashSize": "4MB",
+      "defaultBaud": 921600,
+      "monitorBaud": 115200,
+      "serialWifi": true,
+      "summary": "Laser perimeter tripwire security system using a 5V laser emitter diode, LDR light module, 3-second intruder latch, tunable web threshold slider, and real-time browser audio siren alert.",
+      "highlights": [
+        "Laser Beam Emitter (GPIO 26)",
+        "LDR Sensor Monitor (GPIO 34)",
+        "Live Intruder Alert UI",
+        "Web Audio Alarm Siren",
+        "Adjustable Threshold Slider",
+        "Always-On Hotspot + mDNS"
+      ],
+      "defaults": {
+        "apSsid": "AhteshamTech-TripWire",
+        "apPass": "ahtesham1234",
+        "apIp": "192.168.4.1",
+        "mdns": "http://tripwire.local"
+      },
+      "youtubeUrl": "https://www.youtube.com/@Ahtesham_Tech",
+      "parts": [
+        { "label": "Bootloader", "address": "0x1000",  "path": "./binaries/trip-wire/bootloader.bin" },
+        { "label": "Partitions", "address": "0x8000",  "path": "./binaries/trip-wire/partitions.bin" },
+        { "label": "Boot App0",  "address": "0xe000",  "path": "./binaries/trip-wire/boot_app0.bin" },
+        { "label": "Firmware",   "address": "0x10000", "path": "./binaries/trip-wire/firmware.bin" }
+      ],
+      "wiring": {
+        "diagramImage": "/tripwire.jpg",
+        "warnings": [
+          "Avoid aiming the laser diode into eyes or reflective surfaces; align the beam squarely onto the center of the LDR photoresistor window.",
+          "If your LDR module reads low values in darkness instead of high values, adjust the slider directly in the web dashboard to match your ambient lighting."
+        ],
+        "pinoutAscii": "   LDR Sensor Module                          ESP32 DevKit (30-Pin)\n   -----------------                          ---------------------\n     OUT (AO) ------------------------------> GPIO 34 (D34 Analog Input)\n     VCC      ------------------------------> 5V (VIN) or 3V3\n     GND      ------------------------------> GND\n\n   5V Laser Emitter Module\n   -----------------------\n     S (Signal) ----------------------------> GPIO 26 (D26 - Held HIGH)\n     + (VCC)    ----------------------------> 5V (VIN)\n     - (GND)    ----------------------------> GND",
+        "groups": [
+          {
+            "title": "LDR Photoresistor & Laser Module Connections",
+            "subtitle": "Align the laser spot directly onto the LDR window",
+            "wide": true,
+            "monoCols": [1, 2],
+            "columns": ["Module & Pin", "ESP32 Pin", "Notes"],
+            "rows": [
+              ["LDR OUT", "D34 (GPIO 34)", "Analog light reading (0–4095); triggers when reading exceeds threshold"],
+              ["LDR VCC / GND", "5V (VIN) or 3V3 / GND", "Blue potentiometer tunes module sensitivity"],
+              ["Laser S (Signal)", "D26 (GPIO 26)", "Driven HIGH continuously to power the laser beam"],
+              ["Laser + / -", "5V (VIN) / GND", "Common ground with ESP32"]
+            ]
+          }
+        ],
+        "notes": [
+          "Click 'Enable Alarm Sound' on the tripwire web page once after opening so your browser allows the 1200 Hz audio siren.",
+          "Configure Wi-Fi over USB in Step 3 or connect directly to `AhteshamTech-TripWire` at `http://tripwire.local`."
         ]
       }
     }

@@ -668,6 +668,39 @@ section{
   transform:scale(1.05);
 }
 
+.card-project-image.fit{
+  background:#0b111d;
+}
+
+.card-project-image.fit img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.card-icon{
+  width:100%;
+  height:190px;
+  margin-bottom:22px;
+  border-radius:14px;
+  border:1px solid var(--line);
+  background:radial-gradient(ellipse at 50% 35%, rgba(47,111,237,0.10), var(--bg-soft) 74%);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+}
+
+.card-icon svg{
+  width:78px;
+  height:78px;
+  transition:transform .4s var(--ease);
+}
+
+.card:hover .card-icon svg{
+  transform:scale(1.08);
+}
+
 /* ---------- status tags ---------- */
 
 .status-tag{
@@ -1037,7 +1070,8 @@ footer{
     row-gap:12px;
   }
 
-  .card-project-image{
+  .card-project-image,
+  .card-icon{
     height:180px;
   }
 
@@ -1661,6 +1695,169 @@ p,.desc,.lead{letter-spacing:0.006em;line-height:1.74;}
 
 
         <!-- =========================
+             PC STATS OLED MONITOR
+        ========================== -->
+
+        <div class="card">
+
+          <div class="card-project-image fit">
+
+            <img
+              src="/pcstats.jpg"
+              alt="PC Stats OLED Monitor wiring and hardware"
+              loading="lazy" decoding="async">
+
+          </div>
+
+          <span class="status-tag live">
+            <i></i>
+            v1.1 Release
+          </span>
+
+          <h3>
+            PC Stats OLED Monitor
+          </h3>
+
+          <p class="desc">
+            ESP32 desk hardware telemetry monitor displaying CPU, RAM,
+            disk usage, upload/download speeds, uptime, NTP clock, and
+            DHT22 room temperature &amp; humidity on a 1.3&Prime; SH1106 OLED.
+          </p>
+
+          <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:auto;">
+            <a
+              href="/flasher/?fw=pc-stats"
+              class="card-link"
+              style="margin-top:0;"
+            >
+              Flash Firmware
+
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+              >
+                <path d="M7 17 17 7M8 7h9v9"/>
+              </svg>
+
+            </a>
+
+            <a
+              href="/flasher/downloads/pc_stats_server.py"
+              download
+              class="card-link"
+              style="margin-top:0;color:var(--mute);"
+            >
+              Python Server
+            </a>
+          </div>
+
+        </div>
+
+
+        <!-- =========================
+             SMART PLANT IRRIGATION
+        ========================== -->
+
+        <div class="card">
+
+          <div class="card-icon">
+            <svg viewBox="0 0 64 64" fill="none" stroke="var(--live)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M32 46V26"/>
+              <path d="M32 30c-9 0-14-6-14-14 8 0 14 5 14 14z" fill="rgba(15,157,103,0.16)"/>
+              <path d="M32 27c9 0 14-6 14-14-8 0-14 5-14 14z" fill="rgba(15,157,103,0.16)"/>
+              <path d="M21 46h22l-3 11H24l-3-11z"/>
+              <path d="M51 14c0 3.5-4 6.5-4 10a4 4 0 0 0 8 0c0-3.5-4-6.5-4-10z" stroke="#38bdf8" fill="rgba(56,189,248,0.2)"/>
+            </svg>
+          </div>
+
+          <span class="status-tag live">
+            <i></i>
+            IoT Release
+          </span>
+
+          <h3>
+            Smart Plant Irrigation
+          </h3>
+
+          <p class="desc">
+            ESP32 automated plant watering system with live soil moisture
+            sensing, an animated SH1106 OLED plant companion face, automatic
+            5V pump relay control, and a responsive web dashboard.
+          </p>
+
+          <a
+            href="/flasher/?fw=smart-plant"
+            class="card-link"
+          >
+            Flash Firmware
+
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+            >
+              <path d="M7 17 17 7M8 7h9v9"/>
+            </svg>
+
+          </a>
+
+        </div>
+
+
+        <!-- =========================
+             ESP32 LASER TRIPWIRE
+        ========================== -->
+
+        <div class="card">
+
+          <div class="card-project-image fit">
+
+            <img
+              src="/tripwire.jpg"
+              alt="ESP32 Laser Tripwire Security hardware"
+              loading="lazy" decoding="async">
+
+          </div>
+
+          <span class="status-tag built">
+            <i></i>
+            Completed
+          </span>
+
+          <h3>
+            ESP32 Laser Tripwire
+          </h3>
+
+          <p class="desc">
+            Laser perimeter breach detector combining a KY-008 laser module,
+            analog LDR sensor, adjustable sensitivity threshold, and a
+            real-time browser intruder alert with Web Audio siren.
+          </p>
+
+          <a
+            href="/flasher/?fw=trip-wire"
+            class="card-link"
+          >
+            Flash Firmware
+
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+            >
+              <path d="M7 17 17 7M8 7h9v9"/>
+            </svg>
+
+          </a>
+
+        </div>
+
+
+        <!-- =========================
              PC BOOSTER X
         ========================== -->
 
@@ -1833,6 +2030,18 @@ p,.desc,.lead{letter-spacing:0.006em;line-height:1.74;}
 
 
       <div class="foot-social">
+
+        <!-- WhatsApp -->
+
+        <a
+          href="https://wa.me/918143733099"
+          target="_blank"
+          rel="noopener"
+          aria-label="WhatsApp"
+          title="WhatsApp +91 81437 33099"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        </a>
 
         <!-- YouTube -->
 

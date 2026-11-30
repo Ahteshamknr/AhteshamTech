@@ -438,12 +438,13 @@ main{position:relative;z-index:1;}
 }
 .prog-fill{
   height:100%;width:0%;border-radius:999px;position:relative;
-  background:linear-gradient(90deg,var(--signal),var(--live));
+  background:var(--signal);
+  box-shadow:0 0 12px rgba(47,111,237,0.34);
   transition:width .2s ease;
 }
 .prog-fill.active::after{
   content:"";position:absolute;inset:0;
-  background:linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
+  background:linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
   animation:progShimmer 1.2s infinite;
 }
 @keyframes progShimmer{0%{transform:translateX(-100%);}100%{transform:translateX(100%);}}
@@ -569,6 +570,46 @@ main{position:relative;z-index:1;}
 .mon-send-row input{flex:1;}
 
 /* ---------- Step 4: Dynamic Per-Firmware Wiring (Moved Below Flasher & Wi-Fi) ---------- */
+/* ---------- Driver Notice & Companion Extras ---------- */
+.driver-box{
+  background:var(--bg-soft);
+  border:1.5px solid rgba(47,111,237,0.26);
+  border-radius:14px;
+  padding:16px 18px;
+  margin-bottom:20px;
+  box-shadow:var(--shadow-sm);
+  display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;
+}
+.driver-box h3{font-size:15.5px;margin-bottom:5px;display:flex;align-items:center;gap:8px;}
+.driver-box p{font-size:13.4px;color:var(--mute);line-height:1.62;margin:0;}
+.driver-links{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:8px;}
+.driver-pill{
+  display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:9px;
+  border:1px solid var(--line);background:var(--card-bg);color:var(--signal-bright);
+  font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:500;
+  transition:border-color .2s, transform .2s, box-shadow .2s;
+}
+.driver-pill:hover{border-color:var(--signal-bright);transform:translateY(-2px);box-shadow:var(--shadow-sm);}
+.cable-badge{
+  font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--amber);
+  background:var(--amber-soft);border:1px solid rgba(180,116,10,0.24);
+  border-radius:8px;padding:6px 11px;display:inline-flex;align-items:center;gap:6px;
+}
+.companion-banner{
+  margin-top:16px;padding:15px 18px;border-radius:13px;
+  background:var(--signal-soft);border:1px solid rgba(47,111,237,0.25);
+  display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.companion-banner.show{display:flex;animation:cardPop .28s var(--ease);}
+.companion-banner strong{display:block;font-size:14px;color:var(--ink);font-family:'Space Grotesk',sans-serif;}
+.companion-banner span{display:block;font-family:'IBM Plex Mono',monospace;font-size:11.8px;color:var(--tip-ink);margin-top:3px;}
+.wiring-diagram-card{
+  margin-bottom:20px;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  background:var(--panel);box-shadow:var(--shadow-sm);
+}
+.wiring-diagram-card img{width:100%;max-height:460px;object-fit:contain;background:#0b111d;display:block;}
+.wiring-diagram-cap{padding:10px 16px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--mute);border-top:1px solid var(--line);background:var(--bg-soft);}
+
 .warn-list{
   display:grid;
   grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));
@@ -843,6 +884,14 @@ footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index
       <div id="fwGrid" class="fw-grid reveal-stagger">
         <div class="panel-card" style="color:var(--mute);">Loading firmware catalog...</div>
       </div>
+
+      <div id="companionBanner" class="companion-banner">
+        <div>
+          <strong id="companionTitle">Companion Host Script Included</strong>
+          <span id="companionNote"></span>
+        </div>
+        <a id="companionBtn" href="#" download class="btn btn-primary btn-sm">Download Script</a>
+      </div>
     </div>
   </section>
 
@@ -853,11 +902,26 @@ footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index
     <div class="wrap">
       <div class="sec-head reveal">
         <div>
-          <div class="eyebrow mono" style="margin-bottom:10px;">Step 02 &mdash; USB Flashing</div>
+          <div class="eyebrow mono" style="margin-bottom:10px;">Step 02 &mdash; USB Drivers &amp; Flashing</div>
           <h2>Connect ESP32 &amp; Write Firmware</h2>
-          <p>Select your ESP32 USB serial port, verify flash options, and write directly to the chip.</p>
+          <p>First install USB-to-Serial drivers if your board is not listed, select your COM port, and write firmware directly to the chip.</p>
         </div>
         <span id="flashChipBadge" class="status-tag built"><i></i>Ready</span>
+      </div>
+
+      <div class="driver-box reveal">
+        <div>
+          <h3>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--signal-bright)" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            First Download &amp; Install USB Drivers
+          </h3>
+          <p>You might be missing the drivers for your board. Here are drivers for chips commonly used in ESP boards:</p>
+          <div class="driver-links">
+            <a class="driver-pill" href="https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers" target="_blank" rel="noopener noreferrer">CP2102 (square chip) &nearr;</a>
+            <a class="driver-pill" href="https://github.com/nodemcu/nodemcu-devkit/tree/master/Drivers" target="_blank" rel="noopener noreferrer">CH34x (rectangular chip) &nearr;</a>
+            <span class="cable-badge">Make sure your USB cable supports data transfer.</span>
+          </div>
+        </div>
       </div>
 
       <div class="flash-grid reveal">
@@ -991,6 +1055,15 @@ footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index
           </form>
 
           <div id="usbScanList" class="scan-list" style="display:none;"></div>
+          <div id="pcStatsUrlBox" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--line-soft);">
+            <div class="wifi-form-grid">
+              <div class="field-box" style="grid-column:1 / 3;">
+                <label for="pcStatsUrlInput">PC Flask Server URL (pc_stats_server.py on your PC)</label>
+                <input id="pcStatsUrlInput" class="text-in mono" value="http://192.168.1.50:5000/stats" placeholder="http://192.168.1.50:5000/stats">
+              </div>
+              <button id="pcStatsUrlBtn" class="btn btn-ghost" type="button">Save PC Server URL</button>
+            </div>
+          </div>
           <div id="usbWifiStatus" class="wifi-usb-status"></div>
         </div>
 
@@ -1077,6 +1150,9 @@ footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index
       <a href="/flasher/">Flasher</a>
       <a href="/contact/">Contact</a>
       <div class="foot-social">
+        <a href="https://wa.me/918143733099" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp +91 81437 33099">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        </a>
         <a href="https://www.youtube.com/@Ahtesham_Tech" target="_blank" rel="noopener" aria-label="YouTube">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9l6 3-6 3z" fill="currentColor" stroke="none"/></svg>
         </a>
@@ -1278,6 +1354,18 @@ function selectFirmware(id) {
   if (fw.youtubeUrl) $('fwYoutubeBtn').href = fw.youtubeUrl;
 
   $('usbWifiCard').style.display = fw.serialWifi ? 'block' : 'none';
+  $('pcStatsUrlBox').style.display = fw.id === 'pc-stats' ? 'block' : 'none';
+
+  const comp = fw.companionFile;
+  if (comp && comp.path) {
+    $('companionTitle').textContent = comp.label || 'Download Companion Script';
+    $('companionNote').textContent = comp.note || '';
+    $('companionBtn').href = comp.path;
+    $('companionBtn').textContent = comp.label || 'Download';
+    $('companionBanner').classList.add('show');
+  } else {
+    $('companionBanner').classList.remove('show');
+  }
 
   renderWiring(fw);
   renderIpCards();
@@ -1329,7 +1417,15 @@ function renderWiringBody(w) {
     ? groups
     : groups.filter((_, i) => ('g' + i) === activeWiringTab);
 
-  let html = `<div class="wiring-groups">`;
+  let html = '';
+  if (activeWiringTab === 'all' && w.diagramImage) {
+    html += `
+    <div class="wiring-diagram-card">
+      <img src="${esc(w.diagramImage)}" alt="${esc(selectedFw?.name || 'ESP32')} Wiring Diagram" loading="lazy">
+      <div class="wiring-diagram-cap">Visual Hardware Wiring Reference &mdash; verify voltage notes in the tables below before powering ON.</div>
+    </div>`;
+  }
+  html += `<div class="wiring-groups">`;
   html += visibleGroups.map(g => {
     const cols = g.columns || [];
     const isWide = !!g.wide || visibleGroups.length === 1 || cols.length >= 5;
@@ -1792,6 +1888,19 @@ $('usbInfoBtn').onclick = async () => {
 $('usbForgetBtn').onclick = async () => {
   setUsbWifiStatus('Clearing saved Wi-Fi credentials on ESP32...', 'info');
   await sendSerialLine('AT+FORGET');
+};
+
+$('pcStatsUrlBtn').onclick = async () => {
+  const url = $('pcStatsUrlInput').value.trim();
+  if (!url.startsWith('http://') && !url.startsWith('https://')) {
+    return toast('Enter a valid http:// PC Stats URL first');
+  }
+  setUsbWifiStatus(`Saving PC Flask Server URL '${url}' on ESP32...`, 'info');
+  const ok = await sendSerialLine(`AT+URL ${url}`);
+  if (ok) {
+    setUsbWifiStatus(`Saved PC Server URL: ${url}`, 'ok');
+    toast('PC Stats URL sent over USB');
+  }
 };
 
 $('usbWifiForm').onsubmit = async e => {
