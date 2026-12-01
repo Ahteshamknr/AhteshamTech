@@ -5,7 +5,7 @@
       "id": "home-automation-v3",
       "name": "Ahtesham Tech Home Automation v3.0",
       "shortName": "Home Automation v3.0 (16-Ch)",
-      "version": "v3.0.0",
+      "version": "v3.0.1",
       "badge": "Latest Release",
       "badgeType": "live",
       "chip": "ESP32 DevKit V1 (30-Pin)",
