@@ -5,7 +5,7 @@
       "id": "home-automation-v3",
       "name": "Ahtesham Tech Home Automation v3.0",
       "shortName": "Home Automation v3.0 (16-Ch)",
-      "version": "v3.0.3",
+      "version": "v3.0.4",
       "badge": "Latest Release",
       "badgeType": "live",
       "chip": "ESP32 DevKit V1 (30-Pin)",
@@ -215,7 +215,7 @@
       "id": "wled-8-relay",
       "name": "Ahtesham Tech WLED v0.15.5 + 8-Ch Relays",
       "shortName": "WLED + 8-Ch Relays",
-      "version": "v0.15.5-r2",
+      "version": "v0.15.5-r3",
       "badge": "WLED + ESP-NOW",
       "badgeType": "live",
       "chip": "ESP32 DevKit V1 (30-Pin)",
@@ -290,7 +290,8 @@
         ],
         "notes": [
           "Standard 5V relay boards are Active-LOW by default. Switch Base Polarity (Active-LOW/HIGH) or per-channel Reverse Logic inside the Relays panel (/u) as needed.",
-          "Configure Wi-Fi in Step 3 over USB Serial (AT+SCAN / AT+CONNECT), or join hotspot 'AhteshamTech-WLED' (pass: wled1234) at http://4.3.2.1 or http://ahteshamwled.local."
+          "Configure Wi-Fi in Step 3 over USB Serial (AT+SCAN / AT+CONNECT), or join hotspot 'AhteshamTech-WLED' (pass: wled1234) at http://4.3.2.1 or http://ahteshamwled.local.",
+          "First-time flash from another firmware: keep 'Erase entire flash before writing' checked. On the very first boot WLED auto-formats its LittleFS filesystem (you may see one harmless lfs.c:1076 message right before 'Ada' in Serial Monitor — let it finish booting)."
         ]
       }
     },
