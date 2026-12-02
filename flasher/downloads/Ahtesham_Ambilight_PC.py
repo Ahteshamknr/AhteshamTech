@@ -109,8 +109,58 @@ class _BITMAPINFO(ctypes.Structure):
     _fields_ = [("bmiHeader", _BITMAPINFOHEADER), ("bmiColors", wintypes.DWORD * 3)]
 
 
+def _enable_dpi_awareness() -> None:
+    if sys.platform != "win32":
+        return
+    try:
+        user32 = ctypes.windll.user32
+        if hasattr(user32, "SetProcessDpiAwarenessContext"):
+            user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))  # PER_MONITOR_AWARE_V2
+            return
+    except Exception:
+        pass
+    try:
+        ctypes.windll.user32.SetProcessDPIAware()
+    except Exception:
+        pass
+
+
+def _init_win32_gdi():
+    u32 = ctypes.WinDLL("user32", use_last_error=True)
+    g32 = ctypes.WinDLL("gdi32", use_last_error=True)
+    u32.GetDC.argtypes = [wintypes.HWND]
+    u32.GetDC.restype = wintypes.HDC
+    u32.ReleaseDC.argtypes = [wintypes.HWND, wintypes.HDC]
+    u32.ReleaseDC.restype = ctypes.c_int
+    g32.CreateCompatibleDC.argtypes = [wintypes.HDC]
+    g32.CreateCompatibleDC.restype = wintypes.HDC
+    g32.CreateCompatibleBitmap.argtypes = [wintypes.HDC, ctypes.c_int, ctypes.c_int]
+    g32.CreateCompatibleBitmap.restype = wintypes.HBITMAP
+    g32.SelectObject.argtypes = [wintypes.HDC, wintypes.HGDIOBJ]
+    g32.SelectObject.restype = wintypes.HGDIOBJ
+    g32.SetStretchBltMode.argtypes = [wintypes.HDC, ctypes.c_int]
+    g32.SetStretchBltMode.restype = ctypes.c_int
+    g32.StretchBlt.argtypes = [
+        wintypes.HDC, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+        wintypes.HDC, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+        wintypes.DWORD,
+    ]
+    g32.StretchBlt.restype = wintypes.BOOL
+    g32.GetDIBits.argtypes = [
+        wintypes.HDC, wintypes.HBITMAP, wintypes.UINT, wintypes.UINT,
+        ctypes.c_void_p, ctypes.c_void_p, wintypes.UINT,
+    ]
+    g32.GetDIBits.restype = ctypes.c_int
+    g32.DeleteObject.argtypes = [wintypes.HGDIOBJ]
+    g32.DeleteObject.restype = wintypes.BOOL
+    g32.DeleteDC.argtypes = [wintypes.HDC]
+    g32.DeleteDC.restype = wintypes.BOOL
+    return u32, g32
+
+
 def list_monitors() -> List[Tuple[int, int, int, int, str]]:
     """Return list of (left, top, width, height, label) monitors on Windows."""
+    _enable_dpi_awareness()
     if _mss_mod is not None:
         try:
             with _mss_mod.mss() as sct:
@@ -125,10 +175,6 @@ def list_monitors() -> List[Tuple[int, int, int, int, str]]:
     if sys.platform == "win32":
         try:
             user32 = ctypes.windll.user32
-            try:
-                user32.SetProcessDPIAware()
-            except Exception:
-                pass
             found: List[Tuple[int, int, int, int, str]] = []
             cb_type = ctypes.WINFUNCTYPE(ctypes.c_int, wintypes.HMONITOR, wintypes.HDC, ctypes.POINTER(_RECT), wintypes.LPARAM)
 
@@ -157,6 +203,7 @@ class FastScreenGrabber:
     def __init__(self) -> None:
         self.backend_name = "None"
         self._sct = None
+        self._gdi = _init_win32_gdi() if sys.platform == "win32" else None
         if _mss_mod is not None:
             try:
                 self._sct = _mss_mod.mss()
@@ -172,8 +219,6 @@ class FastScreenGrabber:
         left, top, w, h = mon
         if self._sct is not None:
             raw = self._sct.grab({"left": left, "top": top, "width": w, "height": h})
-            step_x = max(1, raw.width // SAMPLE_W)
-            step_y = max(1, raw.height // SAMPLE_H)
             if np is not None:
                 arr = np.frombuffer(raw.bgra, dtype=np.uint8).reshape((raw.height, raw.width, 4))
                 ys = np.linspace(0, raw.height - 1, SAMPLE_H, dtype=np.int32)
@@ -194,21 +239,32 @@ class FastScreenGrabber:
             return grid
 
         if sys.platform == "win32":
-            return self._grab_gdi_stretch(left, top, w, h)
+            try:
+                return self._grab_gdi_stretch(left, top, w, h)
+            except OSError as gdi_err:
+                if ImageGrab is not None:
+                    try:
+                        im = ImageGrab.grab(bbox=(left, top, left + w, top + h), all_screens=True).resize((SAMPLE_W, SAMPLE_H))
+                        px = list(im.getdata())
+                        return [px[r * SAMPLE_W : (r + 1) * SAMPLE_W] for r in range(SAMPLE_H)]
+                    except Exception:
+                        pass
+                raise RuntimeError(
+                    f"{gdi_err}. If launched from an IDE/restricted shell, start Run_Ambilight_PC.bat directly from Windows Explorer."
+                ) from gdi_err
 
         if ImageGrab is not None:
-            im = ImageGrab.grab(bbox=(left, top, left + w, top + h)).resize((SAMPLE_W, SAMPLE_H))
+            im = ImageGrab.grab(bbox=(left, top, left + w, top + h), all_screens=True).resize((SAMPLE_W, SAMPLE_H))
             px = list(im.getdata())
             return [px[r * SAMPLE_W : (r + 1) * SAMPLE_W] for r in range(SAMPLE_H)]
 
         raise RuntimeError("No supported screen capture backend available.")
 
     def _grab_gdi_stretch(self, left: int, top: int, w: int, h: int) -> List[List[Tuple[int, int, int]]]:
-        user32 = ctypes.windll.user32
-        gdi32 = ctypes.windll.gdi32
-        hdc_screen = user32.GetDC(0)
+        user32, gdi32 = self._gdi
+        hdc_screen = user32.GetDC(None)
         if not hdc_screen:
-            raise OSError("GetDC(0) failed (desktop session locked or headless).")
+            raise OSError(f"GetDC(0) failed (err {ctypes.get_last_error()}).")
         hdc_mem = gdi32.CreateCompatibleDC(hdc_screen)
         bmp = gdi32.CreateCompatibleBitmap(hdc_screen, SAMPLE_W, SAMPLE_H)
         old_obj = gdi32.SelectObject(hdc_mem, bmp)
@@ -216,7 +272,7 @@ class FastScreenGrabber:
             gdi32.SetStretchBltMode(hdc_mem, 3)  # COLORONCOLOR: fast, crisp edge downscale
             ok = gdi32.StretchBlt(hdc_mem, 0, 0, SAMPLE_W, SAMPLE_H, hdc_screen, left, top, w, h, 0x00CC0020)
             if not ok:
-                raise OSError("StretchBlt failed on display handle.")
+                raise OSError(f"StretchBlt denied/failed (Win32 err {ctypes.get_last_error()})")
             bmi = _BITMAPINFO()
             bmi.bmiHeader.biSize = ctypes.sizeof(_BITMAPINFOHEADER)
             bmi.bmiHeader.biWidth = SAMPLE_W
@@ -241,7 +297,7 @@ class FastScreenGrabber:
             gdi32.SelectObject(hdc_mem, old_obj)
             gdi32.DeleteObject(bmp)
             gdi32.DeleteDC(hdc_mem)
-            user32.ReleaseDC(0, hdc_screen)
+            user32.ReleaseDC(None, hdc_screen)
 
     def close(self) -> None:
         if self._sct is not None:
