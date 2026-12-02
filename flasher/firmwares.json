@@ -5,7 +5,7 @@
       "id": "home-automation-v3",
       "name": "Ahtesham Tech Home Automation v3.0",
       "shortName": "Home Automation v3.0 (16-Ch)",
-      "version": "v3.0.1",
+      "version": "v3.0.2",
       "badge": "Latest Release",
       "badgeType": "live",
       "chip": "ESP32 DevKit V1 (30-Pin)",
@@ -15,15 +15,15 @@
       "defaultBaud": 921600,
       "monitorBaud": 115200,
       "serialWifi": true,
-      "summary": "16-channel smart home automation controller supporting two 8-channel 5V relay modules, dual HC-SR501 PIR motion sensors, DHT11 temperature & humidity gauges, HX1838 IR remote learning, per-relay reverse logic, custom timers/schedules, simple switch mode, always-on hotspot, and local mDNS.",
+      "summary": "16-channel smart home automation controller supporting two 8-channel 5V relay modules, dual HC-SR501 PIR motion sensors, DHT11 temperature & humidity gauges, HX1838 IR remote learning, per-relay reverse logic, custom timers/schedules, Light & Dark theme toggle, custom relay display reordering (saved in NVS), simple 3D switch mode, always-on hotspot, and local mDNS.",
       "highlights": [
         "16 Relays (2 × 8-Ch 5V)",
         "2 × HC-SR501 PIR Motion",
         "DHT11 Temp & Humidity Gauges",
         "HX1838 NEC IR Learning",
-        "Per-Relay Reverse Logic",
-        "Simple Wall-Switch Mode",
-        "Custom Timers & Schedules",
+        "Light / Dark Theme & 3D Switches",
+        "Rearrangeable Relay Display Order",
+        "Per-Relay Reverse Logic & Timers",
         "Always-On Hotspot + mDNS"
       ],
       "defaults": {
