@@ -867,9 +867,30 @@ class AmbilightGui:
         self._pages["sync"] = page
 
         side = self._card(page, side="left", fill="y", padx=(0, 10))
-        side.config(width=385); side.pack_propagate(False)
+        side.config(width=405); side.pack_propagate(False)
 
-        tk.Label(side, text="SYNC SOURCE & TRANSPORT", bg=CARD, fg=CYAN, font=("Consolas", 9, "bold")).pack(anchor="w", pady=(0, 6))
+        tk.Label(side, text="QUICK LIGHT TEST (VERIFY HARDWARE FIRST)", bg=CARD, fg=WARN, font=("Consolas", 9, "bold")).pack(anchor="w", pady=(0, 4))
+        qt1 = tk.Frame(side, bg=CARD); qt1.pack(fill="x", pady=(0, 3))
+        for txt, rgb, bgc, fgc in [
+            ("White", (255, 255, 255), "#ffffff", "#0f172a"),
+            ("Warm", (255, 180, 100), "#ffaf5f", "#1f1200"),
+            ("Red", (255, 0, 0), "#ef4444", "#ffffff"),
+            ("Green", (0, 255, 0), "#10b981", "#042419"),
+            ("Blue", (0, 0, 255), "#3b82f6", "#ffffff"),
+            ("Off", (0, 0, 0), "#7f1d1d", "#ffffff"),
+        ]:
+            tk.Button(qt1, text=txt, command=lambda c=rgb: self._quick_solid(c), bg=bgc, fg=fgc, relief="flat", padx=6, pady=3, font=("Segoe UI", 8, "bold")).pack(side="left", expand=True, fill="x", padx=1)
+
+        qt2 = tk.Frame(side, bg=CARD); qt2.pack(fill="x", pady=(0, 8))
+        tk.Button(qt2, text="Custom Color...", command=self._pick_esp_color, bg=ELEV, fg=CYAN, relief="flat", padx=7, pady=3, font=("Segoe UI", 8)).pack(side="left")
+        tk.Label(qt2, text="GPIO:", bg=CARD, fg=MUTE, font=("Consolas", 8)).pack(side="left", padx=(6, 2))
+        self.v_quick_pin = tk.IntVar(value=16)
+        pin_cb = ttk.Combobox(qt2, textvariable=self.v_quick_pin, values=[16, 4, 2, 5, 13, 14, 15, 17, 18, 25, 26, 27, 32, 33], width=4, state="readonly")
+        pin_cb.pack(side="left")
+        pin_cb.bind("<<ComboboxSelected>>", lambda _e: self._switch_esp_pin())
+        tk.Button(qt2, text="Auto Sync Mode", command=lambda: self._quick_effect(0, 1), bg=ELEV, fg=OK, relief="flat", padx=6, pady=3, font=("Segoe UI", 8, "bold")).pack(side="right")
+
+        tk.Label(side, text="SYNC SOURCE & TRANSPORT", bg=CARD, fg=CYAN, font=("Consolas", 9, "bold")).pack(anchor="w", pady=(2, 5))
         self.v_src_mode = tk.StringVar(value="screen")
         sm_row = tk.Frame(side, bg=CARD); sm_row.pack(fill="x", pady=(0, 6))
         tk.Radiobutton(sm_row, text="Screen / Movie Sync", variable=self.v_src_mode, value="screen", bg=CARD, fg=INK, selectcolor=ELEV, command=self._push_live_cfg).pack(side="left")
@@ -1021,13 +1042,60 @@ class AmbilightGui:
         self._push_live_cfg()
         self.status_lbl.config(text=f"● PROFILE: {name}", fg=CYAN)
 
+    def _send_quick_serial_at(self, cmd: str) -> bool:
+        if serial is None or not self.v_com.get():
+            return False
+        if self.engine.running:
+            self.engine.stop()
+            self.start_btn.config(text="▶ Start Live Sync", bg=OK, fg="#042419")
+        try:
+            with serial.Serial(self.v_com.get(), 115200, timeout=0.3, write_timeout=0.4) as s:
+                s.write((cmd + "\n").encode("ascii"))
+                s.flush()
+            self.status_lbl.config(text=f"● USB SENT: {cmd}", fg=OK)
+            return True
+        except Exception as exc:
+            self.status_lbl.config(text=f"● USB ERR: {exc}", fg=RED)
+            return False
+
+    def _quick_solid(self, rgb: Tuple[int, int, int]) -> None:
+        r, g, b = rgb
+        if self.v_transport.get() == "usb" and self.v_com.get():
+            if (r, g, b) == (0, 0, 0):
+                self._send_quick_serial_at("AT+EFFECT 0")
+            else:
+                self._send_quick_serial_at(f"AT+TEST {r},{g},{b}")
+            return
+        if (r, g, b) == (0, 0, 0):
+            res = esp_http_json(self.v_ip.get(), "/api/config", {"mode": 2})
+        else:
+            res = esp_http_json(self.v_ip.get(), "/api/test", {"r": r, "g": g, "b": b})
+        self.status_lbl.config(text=f"● SOLID RGB({r},{g},{b})" if res else "● ESP32 UNREACHABLE (Connect Wi-Fi or USB)", fg=OK if res else WARN)
+
+    def _quick_effect(self, mode_idx: int, fx_idx: int) -> None:
+        if self.v_transport.get() == "usb" and self.v_com.get():
+            self._send_quick_serial_at("AT+AUTO" if mode_idx == 0 else f"AT+EFFECT {fx_idx}")
+            return
+        res = esp_http_json(self.v_ip.get(), "/api/config", {"mode": mode_idx, "idleEffect": fx_idx})
+        self.status_lbl.config(text="● MODE UPDATED" if res else "● ESP32 UNREACHABLE", fg=OK if res else WARN)
+
+    def _switch_esp_pin(self) -> None:
+        pin = int(self.v_quick_pin.get())
+        if self.v_transport.get() == "usb" and self.v_com.get():
+            self._send_quick_serial_at(f"AT+PIN {pin}")
+            return
+        res = esp_http_json(self.v_ip.get(), "/api/config", {"ledPin": pin, "mode": 1, "idleEffect": 2})
+        self.status_lbl.config(text=f"● GPIO {pin} SET" if res else "● ESP32 UNREACHABLE", fg=OK if res else WARN)
+
     def _pick_esp_color(self) -> None:
         rgb, _ = colorchooser.askcolor(title="Pick Solid / Bias Color for ESP32")
         if rgb and rgb[0] is not None:
-            r, g, b = int(rgb[0]), int(rgb[1]), int(rgb[2])
-            esp_http_json(self.v_ip.get(), "/api/config", {"mode": 1, "idleEffect": 2, "idleR": r, "idleG": g, "idleB": b})
+            self._quick_solid((int(rgb[0]), int(rgb[1]), int(rgb[2])))
 
     def _esp_corner_test(self) -> None:
+        if self.v_transport.get() == "usb" and self.v_com.get():
+            self._send_quick_serial_at("AT+CORNERS")
+            return
         esp_http_json(self.v_ip.get(), "/api/test", {})
 
     def _open_web_ui(self) -> None:

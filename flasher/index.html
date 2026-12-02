@@ -1118,6 +1118,56 @@ footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index
               <button id="pcStatsUrlBtn" class="btn btn-ghost" type="button">Save PC Server URL</button>
             </div>
           </div>
+
+          <div id="ambilightTestBox" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--line-soft);">
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--signal-bright);margin-bottom:8px;font-weight:600;">
+              AMBILIGHT HARDWARE TEST (SEND DIRECTLY OVER USB CABLE BEFORE WI-FI SETUP)
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px;">
+              <button type="button" class="btn btn-sm" style="background:#fff;color:#0f172a;border-color:var(--line);" onclick="window._ambiUsbCmd('AT+TEST 255,255,255')">White</button>
+              <button type="button" class="btn btn-sm" style="background:#ffaf5f;color:#1f1200;" onclick="window._ambiUsbCmd('AT+TEST 255,180,100')">Warm Glow</button>
+              <button type="button" class="btn btn-sm" style="background:#ef4444;color:#fff;" onclick="window._ambiUsbCmd('AT+TEST 255,0,0')">Red</button>
+              <button type="button" class="btn btn-sm" style="background:#10b981;color:#042419;" onclick="window._ambiUsbCmd('AT+TEST 0,255,0')">Green</button>
+              <button type="button" class="btn btn-sm" style="background:#3b82f6;color:#fff;" onclick="window._ambiUsbCmd('AT+TEST 0,0,255')">Blue</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="window._ambiUsbCmd('AT+EFFECT 3')">Rainbow</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="window._ambiUsbCmd('AT+CORNERS')">Corner Test</button>
+              <button type="button" class="btn btn-live btn-sm" onclick="window._ambiUsbCmd('AT+AUTO')">Auto Sync</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="window._ambiUsbCmd('AT+EFFECT 0')">OFF</button>
+            </div>
+            <div class="wifi-form-grid">
+              <div class="field-box">
+                <label for="ambiUsbPin">LED Data GPIO (If wired to another pin)</label>
+                <select id="ambiUsbPin" class="select-in" onchange="window._ambiUsbCmd('AT+PIN ' + this.value)">
+                  <option value="16" selected>GPIO 16 (Default RX2)</option>
+                  <option value="4">GPIO 4 (D4)</option>
+                  <option value="2">GPIO 2 (D2)</option>
+                  <option value="5">GPIO 5 (D5)</option>
+                  <option value="13">GPIO 13 (D13)</option>
+                  <option value="14">GPIO 14 (D14)</option>
+                  <option value="15">GPIO 15 (D15)</option>
+                  <option value="17">GPIO 17 (TX2)</option>
+                  <option value="18">GPIO 18 (D18)</option>
+                  <option value="25">GPIO 25 (D25)</option>
+                  <option value="26">GPIO 26 (D26)</option>
+                  <option value="27">GPIO 27 (D27)</option>
+                  <option value="32">GPIO 32 (D32)</option>
+                  <option value="33">GPIO 33 (D33)</option>
+                </select>
+              </div>
+              <div class="field-box">
+                <label for="ambiUsbOrder">Chip Color Order (If R/G swapped)</label>
+                <select id="ambiUsbOrder" class="select-in" onchange="window._ambiUsbCmd('AT+ORDER ' + this.value)">
+                  <option value="0" selected>GRB (WS2812B Standard)</option>
+                  <option value="1">RGB</option>
+                  <option value="2">BRG</option>
+                  <option value="3">BGR</option>
+                  <option value="4">RBG</option>
+                  <option value="5">GBR</option>
+                </select>
+              </div>
+              <button type="button" class="btn btn-ghost" onclick="window._ambiUsbCmd('AT+DIAG')">Read GPIO / FPS Diag</button>
+            </div>
+          </div>
           <div id="usbWifiStatus" class="wifi-usb-status"></div>
         </div>
 
@@ -1550,6 +1600,7 @@ function selectFirmware(id, preferredVarId) {
 
   $('usbWifiCard').style.display = fw.serialWifi ? 'block' : 'none';
   $('pcStatsUrlBox').style.display = fw.id === 'pc-stats' ? 'block' : 'none';
+  $('ambilightTestBox').style.display = fw.id === 'ambilight-sync' ? 'block' : 'none';
 
   const compList = Array.isArray(fw.companionFiles) && fw.companionFiles.length
     ? fw.companionFiles
@@ -2100,6 +2151,15 @@ $('usbInfoBtn').onclick = async () => {
 $('usbForgetBtn').onclick = async () => {
   setUsbWifiStatus('Clearing saved Wi-Fi credentials on ESP32...', 'info');
   await sendSerialLine('AT+FORGET');
+};
+
+window._ambiUsbCmd = async cmd => {
+  setUsbWifiStatus(`Sending LED test command: ${cmd}...`, 'info');
+  const ok = await sendSerialLine(cmd);
+  if (ok) {
+    setUsbWifiStatus(`Sent: ${cmd}`, 'ok');
+    toast(cmd);
+  }
 };
 
 $('pcStatsUrlBtn').onclick = async () => {
