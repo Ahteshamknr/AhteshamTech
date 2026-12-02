@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090d16"/>
+      <stop offset="100%" stop-color="#11192b"/>
+    </linearGradient>
+    <linearGradient id="ambiGlow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.45"/>
+      <stop offset="50%" stop-color="#a855f7" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.42"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="520" rx="18" fill="url(#bgGrad)"/>
+  <text x="34" y="42" fill="#f1f5f9" font-family="system-ui,Segoe UI,sans-serif" font-size="21" font-weight="700">AhteshamTech Smart Ambilight — Hardware Wiring &amp; Screen-Sync Architecture</text>
+  <text x="34" y="65" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="13">WS2812B 5V LED Perimeter (Default GPIO 16 via 330Ω) + External 5V PSU + USB / Wi-Fi UDP 19446 &amp; 21324</text>
+
+  <!-- TV / MONITOR BACK VIEW WITH LED HALO -->
+  <rect x="46" y="96" width="430" height="270" rx="18" fill="none" stroke="url(#ambiGlow)" stroke-width="14"/>
+  <rect x="56" y="106" width="410" height="250" rx="12" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+  <rect x="82" y="138" width="358" height="186" rx="6" fill="#05080f" stroke="#22d3ee" stroke-width="2" stroke-dasharray="6 5"/>
+  <text x="261" y="127" text-anchor="middle" fill="#22d3ee" font-family="ui-monospace,monospace" font-size="11">AUTO BLACK-BAR CROP (21:9 LETTERBOX + PILLARBOX)</text>
+  <text x="261" y="220" text-anchor="middle" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="16" font-weight="700">MONITOR / TV (BACK VIEW)</text>
+  <text x="261" y="242" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="12">Default Perimeter: Top 36 | Right 24 | Bot 36 | Left 24</text>
+  <text x="261" y="262" text-anchor="middle" fill="#34d399" font-family="ui-monospace,monospace" font-size="11">All Corner / CW / CCW / Pin Configurable in Web UI</text>
+
+  <!-- Start Corner Indicator -->
+  <circle cx="56" cy="356" r="10" fill="#ffffff" stroke="#3b82f6" stroke-width="3"/>
+  <text x="72" y="384" fill="#e2e8f0" font-family="ui-monospace,monospace" font-size="11" font-weight="700">LED 0 START (Bottom-Left) -> CW Upward</text>
+
+  <!-- SYNC SOURCES BADGES -->
+  <rect x="46" y="405" width="430" height="84" rx="12" fill="#131c31" stroke="#25314b"/>
+  <text x="64" y="428" fill="#60a5fa" font-family="ui-monospace,monospace" font-size="12" font-weight="700">SCREEN SYNC SOURCES (60 FPS + AUTO IDLE FALLBACK)</text>
+  <text x="64" y="450" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12.5">• Windows PC App: Wi-Fi UDP (Zero-Dep GDI/MSS) or USB Adalight (921600 baud)</text>
+  <text x="64" y="471" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12.5">• Android Mobile APK: Background Screen Sync + TV Rear-Camera Sync (No DRM Block)</text>
+
+  <!-- WIRING LINES: LED STRIP -> ESP32 & PSU -->
+  <!-- Data wire from GPIO 16 via 330 ohm -->
+  <path d="M476 232 L540 232 L540 184 L665 184" fill="none" stroke="#22d3ee" stroke-width="3"/>
+  <rect x="558" y="173" width="66" height="22" rx="5" fill="#1e293b" stroke="#22d3ee"/>
+  <text x="591" y="188" text-anchor="middle" fill="#67e8f9" font-family="ui-monospace,monospace" font-size="11" font-weight="700">330 Ω</text>
+  <text x="506" y="224" fill="#22d3ee" font-family="ui-monospace,monospace" font-size="11">DIN</text>
+
+  <!-- 5V PSU wire -->
+  <path d="M476 268 L536 268 L536 334 L665 334" fill="none" stroke="#ef4444" stroke-width="3.5"/>
+  <text x="506" y="261" fill="#f87171" font-family="ui-monospace,monospace" font-size="11">+5V</text>
+
+  <!-- Common GND wire -->
+  <path d="M476 296 L516 296 L516 392 L665 392" fill="none" stroke="#94a3b8" stroke-width="3.5"/>
+  <path d="M620 392 L620 228 L665 228" fill="none" stroke="#94a3b8" stroke-width="2.5"/>
+  <circle cx="620" cy="392" r="4" fill="#94a3b8"/>
+  <text x="506" y="313" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="11">GND</text>
+
+  <!-- 1000uF Cap across +5V and GND -->
+  <rect x="572" y="346" width="38" height="32" rx="4" fill="#0f172a" stroke="#f59e0b"/>
+  <line x1="591" y1="334" x2="591" y2="346" stroke="#ef4444" stroke-width="2"/>
+  <line x1="591" y1="378" x2="591" y2="392" stroke="#94a3b8" stroke-width="2"/>
+  <text x="591" y="366" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace,monospace" font-size="10">1000µF</text>
+
+  <!-- ESP32 BOX -->
+  <rect x="665" y="96" width="256" height="176" rx="14" fill="#131c31" stroke="#3b82f6" stroke-width="2"/>
+  <text x="793" y="124" text-anchor="middle" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="16" font-weight="700">ESP32 DevKit V1</text>
+  <text x="793" y="144" text-anchor="middle" fill="#60a5fa" font-family="ui-monospace,monospace" font-size="11.5">http://ambilight.local</text>
+  <rect x="682" y="166" width="222" height="34" rx="8" fill="#0b1220" stroke="#22d3ee"/>
+  <text x="700" y="187" fill="#67e8f9" font-family="ui-monospace,monospace" font-size="12" font-weight="700">GPIO 16 (RX2)  ->  LED DIN</text>
+  <rect x="682" y="210" width="222" height="34" rx="8" fill="#0b1220" stroke="#475569"/>
+  <text x="700" y="231" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="12">GND  ->  Tie to PSU GND</text>
+  <text x="793" y="261" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="10.5">USB Port: Power + AT+ Setup + Adalight</text>
+
+  <!-- 5V POWER SUPPLY BOX -->
+  <rect x="665" y="294" width="256" height="146" rx="14" fill="#181b28" stroke="#ef4444" stroke-width="2"/>
+  <text x="793" y="321" text-anchor="middle" fill="#fca5a5" font-family="system-ui,sans-serif" font-size="15" font-weight="700">External 5V DC Supply</text>
+  <text x="685" y="347" fill="#f87171" font-family="ui-monospace,monospace" font-size="12.5" font-weight="700">+5V OUT  --> Strip +5V (3A-10A)</text>
+  <text x="685" y="396" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="12.5" font-weight="700">GND (-)  --> Common Ground</text>
+  <text x="793" y="424" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace,monospace" font-size="10.5">Never power 100+ LEDs from ESP32 USB pin</text>
+</svg>

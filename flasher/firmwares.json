@@ -792,6 +792,109 @@
           "Configure Wi-Fi over USB in Step 3 or connect directly to `AhteshamTech-TripWire` at `http://tripwire.local`."
         ]
       }
+    },
+    {
+      "id": "ambilight-sync",
+      "name": "Smart Ambilight — Screen-Sync Bias Lighting",
+      "shortName": "Smart Ambilight Sync",
+      "version": "v1.0.0",
+      "badge": "PC + Mobile Sync",
+      "badgeType": "live",
+      "chip": "ESP32 DevKit V1 (30-Pin)",
+      "flashMode": "dio",
+      "flashFreq": "40m",
+      "flashSize": "4MB",
+      "defaultBaud": 921600,
+      "monitorBaud": 115200,
+      "serialWifi": true,
+      "summary": "High-speed ESP32 WS2812B/SK6812 bias lighting controller supporting 60 FPS Wi-Fi UDP (AT-Ambi, Hyperion, WLED DRGB), high-speed USB Adalight serial, auto Letterbox/Pillarbox black-bar cropping, runtime GPIO & corner configurator, soft mA PSU current limiting, and automatic ambient fallback effects.",
+      "highlights": [
+        "Wi-Fi UDP 60 FPS + USB Adalight",
+        "Auto Letterbox & Pillarbox Crop",
+        "Windows PC App (No Pip for Wi-Fi)",
+        "Android APK (Screen + TV Camera)",
+        "Dynamic GPIO Pin & Strip Layout",
+        "WLED / Hyperion UDP Compatible",
+        "Soft PSU Current Limiter (mA)",
+        "Auto Warm Bias / Ambient Fallback"
+      ],
+      "companionFile": {
+        "title": "Download PC Screen-Sync App & Android Mobile APK",
+        "label": "Download Windows PC Bundle (.zip)",
+        "path": "./downloads/Ahtesham_Ambilight_PC_Bundle.zip",
+        "note": "Wi-Fi UDP sync runs on stock Windows Python with zero pip packages (install pyserial only for USB cable mode). Android APK includes Background Screen Sync + Rear TV Camera Sync (no DRM lock)."
+      },
+      "companionFiles": [
+        {
+          "label": "Download Windows Bundle (.zip)",
+          "path": "./downloads/Ahtesham_Ambilight_PC_Bundle.zip"
+        },
+        {
+          "label": "Download PC Script Only (.py)",
+          "path": "./downloads/Ahtesham_Ambilight_PC.py",
+          "btnClass": "btn-ghost"
+        },
+        {
+          "label": "Download Android App (.apk)",
+          "path": "./downloads/Ahtesham_Ambilight_Mobile.apk",
+          "btnClass": "btn-live"
+        }
+      ],
+      "defaults": {
+        "apSsid": "AhteshamTech-Ambilight",
+        "apPass": "ahtesham1234",
+        "apIp": "192.168.4.1",
+        "mdns": "http://ambilight.local"
+      },
+      "youtubeUrl": "https://www.youtube.com/@Ahtesham_Tech",
+      "parts": [
+        { "label": "Bootloader", "address": "0x1000",  "path": "./binaries/ambilight-sync/bootloader.bin" },
+        { "label": "Partitions", "address": "0x8000",  "path": "./binaries/ambilight-sync/partitions.bin" },
+        { "label": "Boot App0",  "address": "0xe000",  "path": "./binaries/ambilight-sync/boot_app0.bin" },
+        { "label": "Firmware",   "address": "0x10000", "path": "./binaries/ambilight-sync/firmware.bin" }
+      ],
+      "wiring": {
+        "diagramImage": "/ambilight-wiring.svg",
+        "warnings": [
+          "NEVER power more than 25–30 LEDs from the ESP32 5V/VIN pin! Always feed the strip from a dedicated 5V DC power supply (3A–10A depending on LED count) and tie PSU GND directly to ESP32 GND.",
+          "Place a ~330 ohm resistor in series on the data wire (GPIO 16 -> Strip DIN) and a 1000µF (6.3V+) capacitor across external PSU +5V and GND to protect the first WS2812B LED.",
+          "GPIO 16 is the default data pin, and you can change GPIO pins, Top/Bottom/Left/Right LED counts, start corner, CW/CCW direction, and color order live inside http://ambilight.local without reflashing."
+        ],
+        "pinoutAscii": "   WS2812B / SK6812 5V LED Strip              ESP32 DevKit (30-Pin) & 5V PSU\n   -----------------------------              ------------------------------\n     DIN (Data In) ----[ 330 ohm ]----------> GPIO 16 (RX2 / Configurable)\n     +5V (VCC)     -------------------------> External 5V DC PSU (+5V)\n     GND (-)       ------+------------------> External 5V DC PSU GND (-)\n                         +------------------> ESP32 GND (Common Ground!)\n\n   Optional PSU Protection & Injection (>150 LEDs)\n   -----------------------------------------------\n     1000uF 6.3V+ Capacitor ----------------> Across External 5V PSU (+) and (-)\n     Tail Power Injection ------------------> Also feed 5V & GND to strip far end\n\n   Streaming Ports (Automatic Switch -> Warm Ambient Idle on Timeout)\n   -----------------------------------------------------------------\n     Wi-Fi UDP 19446 / 21324 / Disc 21325 | USB Serial Adalight (115200->921600)",
+        "groups": [
+          {
+            "title": "WS2812B Addressable LED Strip Perimeter",
+            "subtitle": "Default hardware mapping (GPIO, LED count & corner editable live on ESP32 Web UI)",
+            "wide": false,
+            "monoCols": [1, 2],
+            "columns": ["LED Strip Pin", "Connection Target", "Notes"],
+            "rows": [
+              ["DIN (Data In)", "D16 (GPIO 16)", "Connect via ~330 ohm resistor; configurable in Web UI"],
+              ["+5V (VCC)", "External 5V PSU (+)", "Budget ~60mA max per LED (or use built-in mA limiter)"],
+              ["GND", "PSU GND + ESP32 GND", "Mandatory shared ground between PSU and ESP32"],
+              ["1000µF Cap (Opt)", "PSU +5V to GND", "Smooths sudden brightness surges across long strips"]
+            ]
+          },
+          {
+            "title": "PC & Mobile Screen-Sync Companions",
+            "subtitle": "Auto-detects ESP32 via UDP 21325 & matches strip layout from /api/config",
+            "wide": false,
+            "monoCols": [1, 2],
+            "columns": ["Platform / Mode", "Protocol & Port", "Notes"],
+            "rows": [
+              ["Windows PC (Wi-Fi)", "UDP 19446 / 21324", "Run Ahtesham_Ambilight_PC.py — zero pip installs needed"],
+              ["Windows PC (USB)", "Adalight Serial", "Install pyserial; negotiates 460800 / 921600 baud cleanly"],
+              ["Android Phone Screen", "MediaProjection + UDP", "Install Ahtesham_Ambilight_Mobile.apk for background capture"],
+              ["Android TV Camera", "Camera2 + Auto-Crop", "Point phone at HDMI/DRM TV; ignores letterbox/pillarbox bars"]
+            ]
+          }
+        ],
+        "notes": [
+          "After flashing, configure your Wi-Fi in Step 3 over USB and open `http://ambilight.local` to click 'Test Corners' (lights Top Cyan, Right Magenta, Bottom Amber, Left Green + white Start LED).",
+          "Both the Windows PC app and Android APK automatically detect 21:9 cinema black bars and 4:3 pillarboxes without dimming top/bottom LEDs during dark movie fades.",
+          "When you stop PC or Mobile streaming, the ESP32 smoothly falls back to Warm Bias Glow or your selected ambient effect after the configurable idle timeout."
+        ]
+      }
     }
   ]
 }

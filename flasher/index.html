@@ -937,7 +937,9 @@ footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index
           <strong id="companionTitle">Companion Host Script Included</strong>
           <span id="companionNote"></span>
         </div>
-        <a id="companionBtn" href="#" download class="btn btn-primary btn-sm">Download Script</a>
+        <div id="companionActions" style="display:flex;flex-wrap:wrap;gap:8px;">
+          <a id="companionBtn" href="#" download class="btn btn-primary btn-sm">Download Script</a>
+        </div>
       </div>
     </div>
   </section>
@@ -1385,6 +1387,7 @@ function resolveEffectiveFw(fw, v) {
     monitorBaud: v.monitorBaud || fw.monitorBaud,
     serialWifi: (typeof v.serialWifi === 'boolean') ? v.serialWifi : fw.serialWifi,
     companionFile: (v.companionFile !== undefined) ? v.companionFile : fw.companionFile,
+    companionFiles: (v.companionFiles !== undefined) ? v.companionFiles : fw.companionFiles,
     variantId: v.id,
     variantLabel: v.label || v.version,
     releaseNotes: v.releaseNotes || ''
@@ -1548,14 +1551,19 @@ function selectFirmware(id, preferredVarId) {
   $('usbWifiCard').style.display = fw.serialWifi ? 'block' : 'none';
   $('pcStatsUrlBox').style.display = fw.id === 'pc-stats' ? 'block' : 'none';
 
-  const comp = fw.companionFile;
-  if (comp && comp.path) {
-    $('companionTitle').textContent = comp.label || 'Download Companion Script';
-    $('companionNote').textContent = comp.note || '';
-    $('companionBtn').href = comp.path;
-    $('companionBtn').textContent = comp.label || 'Download';
+  const compList = Array.isArray(fw.companionFiles) && fw.companionFiles.length
+    ? fw.companionFiles
+    : (fw.companionFile && fw.companionFile.path ? [fw.companionFile] : []);
+  const compHead = fw.companionFile || compList[0];
+  if (compList.length) {
+    $('companionTitle').textContent = (compHead && compHead.title) || (compList.length > 1 ? 'PC & Mobile Companion Apps Included' : (compHead.label || 'Download Companion Script'));
+    $('companionNote').textContent = (compHead && compHead.note) || '';
+    $('companionActions').innerHTML = compList.map((c, idx) =>
+      `<a href="${esc(c.path)}" download class="btn ${idx === 0 ? 'btn-primary' : (c.btnClass || 'btn-ghost')} btn-sm">${esc(c.label || 'Download')}</a>`
+    ).join('');
     $('companionBanner').classList.add('show');
   } else {
+    $('companionActions').innerHTML = '';
     $('companionBanner').classList.remove('show');
   }
 
