@@ -212,6 +212,89 @@
       }
     },
     {
+      "id": "wled-8-relay",
+      "name": "Ahtesham Tech WLED v0.15.5 + 8-Ch Relays",
+      "shortName": "WLED + 8-Ch Relays",
+      "version": "v0.15.5-r1",
+      "badge": "WLED + Relays",
+      "badgeType": "live",
+      "chip": "ESP32 DevKit V1 (30-Pin)",
+      "flashMode": "dout",
+      "flashFreq": "40m",
+      "flashSize": "4MB",
+      "defaultBaud": 921600,
+      "monitorBaud": 115200,
+      "serialWifi": true,
+      "summary": "Complete official WLED v0.15.5 firmware (180+ effects, segments, presets, AudioReactive, DDP/Art-Net/MQTT/Alexa/WLED app) combined with an 8-channel relay controller featuring global & per-relay Reverse Logic, Follow-WLED power sync, Light & Dark mode, 3D wall switches, custom relay reordering, timers/schedules, and USB Serial Wi-Fi setup.",
+      "highlights": [
+        "100% Official WLED v0.15.5",
+        "8 Relays (1 × 8-Ch 5V)",
+        "Reverse Logic & Base Polarity",
+        "Follow-WLED Sync & Presets",
+        "3D Switches & Dark Theme",
+        "Rearrangeable Relays + Timers"
+      ],
+      "defaults": {
+        "apSsid": "AhteshamTech-WLED",
+        "apPass": "wled1234",
+        "apIp": "4.3.2.1",
+        "mdns": "http://ahteshamwled.local"
+      },
+      "youtubeUrl": "https://www.youtube.com/@Ahtesham_Tech",
+      "parts": [
+        { "label": "Bootloader", "address": "0x1000",  "path": "./binaries/wled-8-relay/bootloader.bin" },
+        { "label": "Partitions", "address": "0x8000",  "path": "./binaries/wled-8-relay/partitions.bin" },
+        { "label": "Boot App0",  "address": "0xe000",  "path": "./binaries/wled-8-relay/boot_app0.bin" },
+        { "label": "Firmware",   "address": "0x10000", "path": "./binaries/wled-8-relay/firmware.bin" }
+      ],
+      "wiring": {
+        "warnings": [
+          "Power the 8-channel 5V relay module and WS2812B/addressable LED strip from an external 5V DC power supply (never draw heavy load current from ESP32 USB/VIN) and tie PSU GND to ESP32 GND.",
+          "Place a ~330Ω resistor in series on the WLED LED strip data line (default GPIO 16) to protect the first pixel.",
+          "Leave GPIO 12 (MTDI), TX0 (GPIO 1), and RX0 (GPIO 3) disconnected for clean booting and reliable USB flashing."
+        ],
+        "pinoutAscii": "                       +-----------------------+\n                EN    -|                       |-  GPIO 23  --> Relay 8 (IN8)\n   (FREE)  GPIO 36 VP -|                       |-  GPIO 22  (Free / Extra LED / SCL)\n   (FREE)  GPIO 39 VN -|                       |-  GPIO 1   (TX0 - USB Serial)\n   (FREE)  GPIO 34    -|                       |-  GPIO 3   (RX0 - USB Serial)\n   (FREE)  GPIO 35    -|                       |-  GPIO 21  (Free / Extra LED / SDA)\n   Relay 1 GPIO 32    -|     ESP32 DevKit      |-  GPIO 19  (Free / Button / Mic)\n   Relay 2 GPIO 33    -|       (30-Pin)        |-  GPIO 18  (Free / Button / Mic)\n   Relay 3 GPIO 25    -|                       |-  GPIO 5   (Free)\n   Relay 4 GPIO 26    -|                       |-  GPIO 17  (Free TX2)\n   Relay 5 GPIO 27    -|                       |-  GPIO 16  --> WLED LED Strip DIN\n   Relay 6 GPIO 14    -|                       |-  GPIO 4   (Free / IR / Aux LED)\n   (AVOID) GPIO 12    -|   (MTDI Strapping)    |-  GPIO 2   (Onboard Status LED)\n   Relay 7 GPIO 13    -|                       |-  GPIO 15  (Free)\n           GND        -|                       |-  GND\n           VIN (5V)   -|                       |-  3V3\n                       +-----------------------+",
+        "groups": [
+          {
+            "title": "8-Channel 5V Relay Module (Relays 1–8)",
+            "subtitle": "External 5V PSU VCC + Common GND (Matches HA v3 Module #1)",
+            "wide": false,
+            "monoCols": [1, 2, 3],
+            "columns": ["Channel", "Module Pin", "ESP32 Label", "GPIO"],
+            "rows": [
+              ["Relay 1",  "IN1", "D32", "GPIO 32"],
+              ["Relay 2",  "IN2", "D33", "GPIO 33"],
+              ["Relay 3",  "IN3", "D25", "GPIO 25"],
+              ["Relay 4",  "IN4", "D26", "GPIO 26"],
+              ["Relay 5",  "IN5", "D27", "GPIO 27"],
+              ["Relay 6",  "IN6", "D14", "GPIO 14"],
+              ["Relay 7",  "IN7", "D13", "GPIO 13"],
+              ["Relay 8",  "IN8", "D23", "GPIO 23"],
+              ["Power",    "VCC", "External 5V PSU (+5V)", "—"],
+              ["Ground",   "GND", "External 5V GND + ESP32 GND", "—"]
+            ]
+          },
+          {
+            "title": "WLED Addressable LED Strip & Expansion",
+            "subtitle": "Configurable inside WLED Config -> LED Preferences",
+            "wide": false,
+            "monoCols": [1, 2, 3],
+            "columns": ["Function", "Connection", "ESP32 Pin", "Notes"],
+            "rows": [
+              ["Primary LED Strip", "DIN (via 330Ω)", "GPIO 16 (RX2)", "Default WLED output (WS2812B, SK6812, etc.)"],
+              ["LED Strip Power", "+5V / GND", "External 5V PSU", "Tie LED PSU GND directly to ESP32 GND"],
+              ["2nd Strip / Mic / IR", "Signal", "GPIO 17, 4, 21, 22, 34, 35", "Left unallocated for WLED peripherals"],
+              ["Relay Control UI", "HTTP", "/u or /relays", "Tap 'Relays' in WLED navbar or Info panel"]
+            ]
+          }
+        ],
+        "notes": [
+          "Standard 5V relay boards are Active-LOW by default. Switch Base Polarity (Active-LOW/HIGH) or per-channel Reverse Logic inside the Relays panel (/u) as needed.",
+          "Configure Wi-Fi in Step 3 over USB Serial (AT+SCAN / AT+CONNECT), or join hotspot 'AhteshamTech-WLED' (pass: wled1234) at http://4.3.2.1 or http://ahteshamwled.local."
+        ]
+      }
+    },
+    {
       "id": "falling-light-v2",
       "name": "Falling Light v2 — Interactive LED Stick",
       "shortName": "Falling Light v2 (Stick)",
