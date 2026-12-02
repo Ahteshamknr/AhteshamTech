@@ -39,6 +39,74 @@
         { "label": "Boot App0",  "address": "0xe000",  "path": "./binaries/home-automation-v3/boot_app0.bin" },
         { "label": "Firmware",   "address": "0x10000", "path": "./binaries/home-automation-v3/firmware.bin" }
       ],
+      "variants": [
+        {
+          "id": "v3.0.4",
+          "version": "v3.0.4",
+          "label": "v3.0.4 — Latest + Fixed ESP-NOW Link",
+          "shortLabel": "ESP-NOW + 24-Ch Sync",
+          "badge": "Latest Release",
+          "badgeType": "live",
+          "recommended": true,
+          "releaseNotes": "Fixed two-way ESP-NOW pairing & sync with WLED + 8-Ch Relays, immediate NVS link save, paced sync frames, unified 24-relay rearrange, PIR/IR-to-WLED triggers, Light/Dark theme, 3D switches & DHT11.",
+          "parts": [
+            { "label": "Bootloader", "address": "0x1000",  "path": "./binaries/home-automation-v3/bootloader.bin" },
+            { "label": "Partitions", "address": "0x8000",  "path": "./binaries/home-automation-v3/partitions.bin" },
+            { "label": "Boot App0",  "address": "0xe000",  "path": "./binaries/home-automation-v3/boot_app0.bin" },
+            { "label": "Firmware",   "address": "0x10000", "path": "./binaries/home-automation-v3/firmware.bin" }
+          ]
+        },
+        {
+          "id": "v3.0.2",
+          "version": "v3.0.2",
+          "label": "v3.0.2 — Standalone 16-Ch (Dark Mode & Rearrange)",
+          "shortLabel": "Standalone + Dark Mode",
+          "badge": "Standalone 16-Ch",
+          "badgeType": "built",
+          "recommended": false,
+          "summary": "Standalone 16-channel smart home automation controller supporting two 8-channel 5V relay modules, dual HC-SR501 PIR sensors, DHT11 gauges, HX1838 IR remote learning, Light & Dark theme, NVS drag-and-drop relay button reordering, simple 3D switches, always-on hotspot, and local mDNS.",
+          "highlights": [
+            "16 Relays (Standalone 2 × 8-Ch)",
+            "Light / Dark Theme & 3D Switches",
+            "16-Relay NVS Rearrange Mode",
+            "2 × HC-SR501 PIR + DHT11 + IR",
+            "Per-Relay Reverse Logic & Timers",
+            "Always-On Hotspot + mDNS"
+          ],
+          "releaseNotes": "Ideal for single-board 16-channel setups without ESP-NOW WLED pairing. Includes Dark Mode toggle, saved 16-relay drag-and-drop arrangement, 3D physical switches, timers, PIR, DHT11, and IR learning.",
+          "parts": [
+            { "label": "Bootloader", "address": "0x1000",  "path": "./binaries/home-automation-v3/bootloader.bin" },
+            { "label": "Partitions", "address": "0x8000",  "path": "./binaries/home-automation-v3/partitions.bin" },
+            { "label": "Boot App0",  "address": "0xe000",  "path": "./binaries/home-automation-v3/boot_app0.bin" },
+            { "label": "Firmware",   "address": "0x10000", "path": "./binaries/home-automation-v3/variants/v3.0.2/firmware.bin" }
+          ]
+        },
+        {
+          "id": "v3.0.1",
+          "version": "v3.0.1",
+          "label": "v3.0.1 — Classic Light UI (Hardened Stability)",
+          "shortLabel": "Classic Light UI",
+          "badge": "Classic UI",
+          "badgeType": "built",
+          "recommended": false,
+          "summary": "Classic clean Light-mode 16-channel smart home controller with hardened non-blocking WebSocket + HTTP dual sync, idempotent relay states, simple 3D switch mode, DHT11 gauges, dual HC-SR501 PIR motion sensors, HX1838 IR learning, always-on hotspot, and local mDNS.",
+          "highlights": [
+            "16 Relays (Classic Light UI)",
+            "Hardened Non-Blocking WebSockets",
+            "Simple 3D Physical Switches",
+            "2 × HC-SR501 PIR + DHT11 + IR",
+            "Per-Relay Reverse Logic & Timers",
+            "Always-On Hotspot + mDNS"
+          ],
+          "releaseNotes": "Lightweight classic Light-theme interface (before Dark Mode, Rearrange, and ESP-NOW). Great if you prefer the original streamlined v3.0.1 layout.",
+          "parts": [
+            { "label": "Bootloader", "address": "0x1000",  "path": "./binaries/home-automation-v3/bootloader.bin" },
+            { "label": "Partitions", "address": "0x8000",  "path": "./binaries/home-automation-v3/partitions.bin" },
+            { "label": "Boot App0",  "address": "0xe000",  "path": "./binaries/home-automation-v3/boot_app0.bin" },
+            { "label": "Firmware",   "address": "0x10000", "path": "./binaries/home-automation-v3/variants/v3.0.1/firmware.bin" }
+          ]
+        }
+      ],
       "wiring": {
         "warnings": [
           "Power both 8-channel 5V relay modules from an external 5V 2A–3A DC PSU (never from ESP32 USB/VIN alone) and tie PSU GND to ESP32 GND.",
@@ -246,6 +314,49 @@
         { "label": "Partitions", "address": "0x8000",  "path": "./binaries/wled-8-relay/partitions.bin" },
         { "label": "Boot App0",  "address": "0xe000",  "path": "./binaries/wled-8-relay/boot_app0.bin" },
         { "label": "Firmware",   "address": "0x10000", "path": "./binaries/wled-8-relay/firmware.bin" }
+      ],
+      "variants": [
+        {
+          "id": "v0.15.5-r3",
+          "version": "v0.15.5-r3",
+          "label": "v0.15.5-r3 — Latest + Fixed ESP-NOW Link",
+          "shortLabel": "ESP-NOW + 24-Ch Sync",
+          "badge": "WLED + ESP-NOW",
+          "badgeType": "live",
+          "recommended": true,
+          "releaseNotes": "Full WLED v0.15.5 + 8-Ch Relays with fixed two-way ESP-NOW linking to HA v3, synced 24-relay rearrange, streaming JSON API, Reverse Logic, Follow-WLED & Dark mode.",
+          "parts": [
+            { "label": "Bootloader", "address": "0x1000",  "path": "./binaries/wled-8-relay/bootloader.bin" },
+            { "label": "Partitions", "address": "0x8000",  "path": "./binaries/wled-8-relay/partitions.bin" },
+            { "label": "Boot App0",  "address": "0xe000",  "path": "./binaries/wled-8-relay/boot_app0.bin" },
+            { "label": "Firmware",   "address": "0x10000", "path": "./binaries/wled-8-relay/firmware.bin" }
+          ]
+        },
+        {
+          "id": "v0.15.5-r1",
+          "version": "v0.15.5-r1",
+          "label": "v0.15.5-r1 — Standalone WLED + 8-Ch Relays",
+          "shortLabel": "Standalone 8-Ch",
+          "badge": "Standalone WLED+8Ch",
+          "badgeType": "built",
+          "recommended": false,
+          "summary": "Standalone official WLED v0.15.5 firmware paired with an 8-channel relay controller (/u) featuring Dark/Light mode, simple 3D switches, Reverse Logic, Follow-WLED triggers, per-relay timers/schedules, and local 8-relay drag-and-drop button reordering (without ESP-NOW linking).",
+          "highlights": [
+            "100% Official WLED v0.15.5",
+            "Standalone 8-Ch Relays (/u)",
+            "Local 8-Relay Rearrange Mode",
+            "Reverse Logic & Base Polarity",
+            "Follow-WLED Sync & Timers",
+            "3D Switches & Dark Theme"
+          ],
+          "releaseNotes": "Use this standalone release if you run a single WLED + 8-relay controller without pairing a second Home Automation v3 board over ESP-NOW.",
+          "parts": [
+            { "label": "Bootloader", "address": "0x1000",  "path": "./binaries/wled-8-relay/bootloader.bin" },
+            { "label": "Partitions", "address": "0x8000",  "path": "./binaries/wled-8-relay/partitions.bin" },
+            { "label": "Boot App0",  "address": "0xe000",  "path": "./binaries/wled-8-relay/boot_app0.bin" },
+            { "label": "Firmware",   "address": "0x10000", "path": "./binaries/wled-8-relay/variants/v0.15.5-r1/firmware.bin" }
+          ]
+        }
       ],
       "wiring": {
         "warnings": [

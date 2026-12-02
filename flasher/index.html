@@ -316,11 +316,12 @@ main{position:relative;z-index:1;}
   display:flex;align-items:center;gap:10px;flex-wrap:wrap;
 }
 .fw-select{
-  min-width:270px;max-width:100%;height:42px;padding:0 14px;border-radius:10px;
+  min-width:250px;max-width:100%;height:42px;padding:0 14px;border-radius:10px;
   border:1px solid var(--line);background:var(--card-bg);color:var(--ink);font-size:13.5px;font-weight:500;
   box-shadow:var(--shadow-sm);outline:none;transition:border-color .2s;
 }
 .fw-select:focus{border-color:var(--signal);}
+.variant-select{min-width:230px;}
 
 .fw-grid{
   display:grid;
@@ -357,6 +358,40 @@ main{position:relative;z-index:1;}
   font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.03em;
   padding:4px 9px;border-radius:8px;background:var(--panel);border:1px solid var(--line-soft);color:var(--ink);
 }
+.fw-variants{
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px;
+}
+.fw-var-lbl{
+  font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.06em;
+  text-transform:uppercase;color:var(--mute-dim);margin-right:2px;
+}
+.v-chip{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:4px 10px;border-radius:999px;border:1px solid var(--line);
+  background:var(--bg-soft);color:var(--mute);
+  font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;
+  cursor:pointer;transition:all .18s var(--ease);
+}
+.v-chip:hover{border-color:var(--signal);color:var(--signal-bright);}
+.v-chip.active{
+  background:var(--signal-soft);border-color:var(--signal);color:var(--signal-bright);font-weight:600;
+}
+.variant-banner{
+  margin-top:16px;padding:15px 18px;border-radius:13px;
+  background:var(--card-bg);border:1px solid var(--line);
+  box-shadow:var(--shadow-sm);
+  display:none;flex-direction:column;gap:10px;
+}
+.variant-banner.show{display:flex;animation:cardPop .25s var(--ease);}
+.variant-banner-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.variant-banner-title{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  font-family:'Space Grotesk',sans-serif;font-size:14.5px;font-weight:600;color:var(--ink);
+}
+.variant-notes{font-size:13.2px;color:var(--mute);line-height:1.6;}
+.variant-quick-pills{display:flex;flex-wrap:wrap;gap:7px;}
 .fw-meta-row{
   display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
   padding-top:12px;border-top:1px solid var(--line-soft);
@@ -876,13 +911,25 @@ footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index
         </div>
         <div class="fw-controls">
           <select id="fwDropdown" class="fw-select" aria-label="Select firmware"></select>
+          <select id="variantDropdown" class="fw-select variant-select" aria-label="Select firmware version or variant"></select>
           <a href="#step-wiring" class="btn btn-ghost btn-sm">Wiring Diagram &darr;</a>
         </div>
       </div>
 
-      <div class="mobile-swipe-hint">Swipe cards sideways or use dropdown above &rarr;</div>
+      <div class="mobile-swipe-hint">Swipe cards sideways or use dropdowns above &rarr;</div>
       <div id="fwGrid" class="fw-grid reveal-stagger">
         <div class="panel-card" style="color:var(--mute);">Loading firmware catalog...</div>
+      </div>
+
+      <div id="variantBanner" class="variant-banner">
+        <div class="variant-banner-head">
+          <div class="variant-banner-title">
+            <span id="variantBadgeTag" class="status-tag live"><i></i>Variant</span>
+            <span id="variantBannerTitle">Select a firmware variant</span>
+          </div>
+          <div id="variantQuickPills" class="variant-quick-pills"></div>
+        </div>
+        <div id="variantNotes" class="variant-notes"></div>
       </div>
 
       <div id="companionBanner" class="companion-banner">
@@ -932,6 +979,11 @@ footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index
               <span id="portStatusSub">Click "Select ESP32 Port" to pick your USB board</span>
             </div>
             <button id="selectPortBtn" class="btn btn-ghost btn-sm" type="button">Select ESP32 Port</button>
+          </div>
+
+          <div class="field-box">
+            <label for="flashVariantSelect">Firmware Version / Variant</label>
+            <select id="flashVariantSelect" class="select-in"></select>
           </div>
 
           <div class="opt-row">
@@ -1176,7 +1228,10 @@ const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 let catalog = [];
+let selectedBaseFw = null;
+let selectedVariant = null;
 let selectedFw = null;
+let chosenVariantByFw = {};
 let activeWiringTab = 'all';
 
 let selectedPort = null;
@@ -1287,6 +1342,83 @@ if (!hasWebSerial) {
   $('usbWifiConnectBtn').disabled = true;
 }
 
+function getFwVariants(fw) {
+  if (Array.isArray(fw.variants) && fw.variants.length) {
+    return fw.variants.map(v => ({ ...v, id: v.id || v.version }));
+  }
+  return [{
+    id: fw.version || 'default',
+    version: fw.version || 'latest',
+    label: `${fw.version || 'Latest'} — Standard Release`,
+    shortLabel: fw.version || 'Latest',
+    badge: fw.badge || fw.version,
+    badgeType: fw.badgeType || 'built',
+    recommended: true,
+    releaseNotes: fw.summary || '',
+    parts: fw.parts || []
+  }];
+}
+
+function getActiveVariant(fw, preferredId) {
+  const vars = getFwVariants(fw);
+  if (preferredId) {
+    const exact = vars.find(v => v.id === preferredId || v.version === preferredId);
+    if (exact) return exact;
+  }
+  return vars.find(v => v.recommended) || vars[0];
+}
+
+function resolveEffectiveFw(fw, v) {
+  return {
+    ...fw,
+    version: v.version || fw.version,
+    badge: v.badge || fw.badge,
+    badgeType: v.badgeType || fw.badgeType,
+    summary: v.summary || fw.summary,
+    highlights: Array.isArray(v.highlights) && v.highlights.length ? v.highlights : fw.highlights,
+    parts: Array.isArray(v.parts) && v.parts.length ? v.parts : fw.parts,
+    defaults: v.defaults ? { ...(fw.defaults || {}), ...v.defaults } : fw.defaults,
+    wiring: v.wiring || fw.wiring,
+    flashMode: v.flashMode || fw.flashMode,
+    flashFreq: v.flashFreq || fw.flashFreq,
+    defaultBaud: v.defaultBaud || fw.defaultBaud,
+    monitorBaud: v.monitorBaud || fw.monitorBaud,
+    serialWifi: (typeof v.serialWifi === 'boolean') ? v.serialWifi : fw.serialWifi,
+    companionFile: (v.companionFile !== undefined) ? v.companionFile : fw.companionFile,
+    variantId: v.id,
+    variantLabel: v.label || v.version,
+    releaseNotes: v.releaseNotes || ''
+  };
+}
+
+function renderCardInner(fw, eff, vars, activeVar) {
+  const varRow = vars.length > 1 ? `
+    <div class="fw-variants" onclick="event.stopPropagation()">
+      <span class="fw-var-lbl">Versions:</span>
+      ${vars.map(v => `
+        <button type="button" class="v-chip ${v.id === activeVar.id ? 'active' : ''}"
+          onclick="window._pickVariant(event, '${esc(fw.id)}', '${esc(v.id)}')"
+          title="${esc(v.label || v.version)}">${esc(v.version)}${v.recommended ? ' ★' : ''}</button>
+      `).join('')}
+    </div>` : '';
+  return `
+    <div class="fw-card-top">
+      <span class="status-tag ${esc(eff.badgeType || 'built')}"><i></i>${esc(eff.badge || eff.version)}</span>
+      <span class="mono" style="font-size:11.5px;color:var(--mute);">${esc(fw.chip)}</span>
+    </div>
+    <h3>${esc(fw.name)}</h3>
+    <p class="fw-desc">${esc(eff.summary)}</p>
+    ${varRow}
+    <div class="fw-pills">
+      ${(eff.highlights || []).map(h => `<span class="fw-pill">${esc(h)}</span>`).join('')}
+    </div>
+    <div class="fw-meta-row">
+      <span>Version: <strong>${esc(eff.version)}</strong></span>
+      <span>${vars.length > 1 ? `${vars.length} Variants` : `${(eff.parts || []).length} Flash Image(s)`}</span>
+    </div>
+  `;
+}
+
 /* ================= LOAD FUTURE-PROOF FIRMWARE CATALOG ================= */
 async function loadCatalog() {
   try {
@@ -1296,57 +1428,117 @@ async function loadCatalog() {
     catalog = Array.isArray(data.firmwares) ? data.firmwares : [];
     if (!catalog.length) throw new Error('No firmwares listed in firmwares.json');
 
-    renderCatalog();
-    const urlFw = new URLSearchParams(location.search).get('fw');
+    catalog.forEach(fw => {
+      chosenVariantByFw[fw.id] = getActiveVariant(fw, null).id;
+    });
+
+    const params = new URLSearchParams(location.search);
+    const urlFw = params.get('fw');
+    const urlVer = params.get('ver') || params.get('variant');
     const initial = catalog.find(f => f.id === urlFw) || catalog[0];
-    selectFirmware(initial.id);
+    if (urlVer) {
+      chosenVariantByFw[initial.id] = getActiveVariant(initial, urlVer).id;
+    }
+
+    renderCatalog();
+    selectFirmware(initial.id, chosenVariantByFw[initial.id]);
   } catch (err) {
     $('fwGrid').innerHTML = `<div class="panel-card" style="color:var(--danger);">Failed to load firmware catalog: ${esc(err.message)}</div>`;
   }
 }
 
 function renderCatalog() {
-  $('fwDropdown').innerHTML = catalog.map(fw =>
-    `<option value="${esc(fw.id)}">${esc(fw.name)} (${esc(fw.version)})</option>`
-  ).join('');
+  $('fwDropdown').innerHTML = catalog.map(fw => {
+    const vars = getFwVariants(fw);
+    const tag = vars.length > 1 ? `${vars.length} versions` : fw.version;
+    return `<option value="${esc(fw.id)}">${esc(fw.name)} (${esc(tag)})</option>`;
+  }).join('');
 
-  $('fwGrid').innerHTML = catalog.map(fw => `
-    <article class="fw-card" data-fw-id="${esc(fw.id)}" onclick="window._selectFw('${esc(fw.id)}')">
-      <div class="fw-card-top">
-        <span class="status-tag ${esc(fw.badgeType || 'built')}"><i></i>${esc(fw.badge || fw.version)}</span>
-        <span class="mono" style="font-size:11.5px;color:var(--mute);">${esc(fw.chip)}</span>
-      </div>
-      <h3>${esc(fw.name)}</h3>
-      <p class="fw-desc">${esc(fw.summary)}</p>
-      <div class="fw-pills">
-        ${(fw.highlights || []).map(h => `<span class="fw-pill">${esc(h)}</span>`).join('')}
-      </div>
-      <div class="fw-meta-row">
-        <span>Version: <strong>${esc(fw.version)}</strong></span>
-        <span>${(fw.parts || []).length} Flash Image(s)</span>
-      </div>
-    </article>
-  `).join('');
+  $('fwGrid').innerHTML = catalog.map(fw => {
+    const vars = getFwVariants(fw);
+    const activeVar = getActiveVariant(fw, chosenVariantByFw[fw.id]);
+    const eff = resolveEffectiveFw(fw, activeVar);
+    return `
+      <article class="fw-card" data-fw-id="${esc(fw.id)}" onclick="window._selectFw('${esc(fw.id)}')">
+        ${renderCardInner(fw, eff, vars, activeVar)}
+      </article>
+    `;
+  }).join('');
   $('fwGrid').classList.add('in');
 }
 
-window._selectFw = id => selectFirmware(id);
-$('fwDropdown').onchange = e => selectFirmware(e.target.value);
+function updateCardVariantDom(fw, activeVar) {
+  const card = document.querySelector(`.fw-card[data-fw-id="${CSS.escape(fw.id)}"]`);
+  if (!card) return;
+  const vars = getFwVariants(fw);
+  const eff = resolveEffectiveFw(fw, activeVar);
+  card.innerHTML = renderCardInner(fw, eff, vars, activeVar);
+}
 
-function selectFirmware(id) {
-  const fw = catalog.find(f => f.id === id);
-  if (!fw) return;
+function renderVariantControls(fw, eff, vars, activeVar) {
+  const optHtml = vars.map(v =>
+    `<option value="${esc(v.id)}">${esc(v.label || v.version)}</option>`
+  ).join('');
+  $('variantDropdown').innerHTML = optHtml;
+  $('variantDropdown').value = activeVar.id;
+  $('flashVariantSelect').innerHTML = optHtml;
+  $('flashVariantSelect').value = activeVar.id;
+
+  const tagEl = $('variantBadgeTag');
+  tagEl.className = `status-tag ${eff.badgeType || 'built'}`;
+  tagEl.innerHTML = `<i></i>${esc(eff.badge || eff.version)}`;
+  $('variantBannerTitle').textContent = `${fw.shortName || fw.name} · ${activeVar.label || eff.version}`;
+  $('variantNotes').textContent = activeVar.releaseNotes || eff.summary || '';
+
+  $('variantQuickPills').innerHTML = vars.length > 1
+    ? vars.map(v => `
+        <button type="button" class="v-chip ${v.id === activeVar.id ? 'active' : ''}"
+          onclick="window._pickVariant(event, '${esc(fw.id)}', '${esc(v.id)}')">
+          ${esc(v.shortLabel || v.version)}${v.recommended ? ' ★' : ''}
+        </button>`).join('')
+    : `<span class="fw-pill">Latest (${esc(eff.version)})</span>`;
+
+  $('variantBanner').classList.add('show');
+}
+
+window._selectFw = id => selectFirmware(id);
+window._pickVariant = (ev, fwId, varId) => {
+  if (ev && ev.stopPropagation) ev.stopPropagation();
+  selectFirmware(fwId, varId);
+};
+$('fwDropdown').onchange = e => selectFirmware(e.target.value);
+$('variantDropdown').onchange = e => {
+  if (selectedBaseFw) selectFirmware(selectedBaseFw.id, e.target.value);
+};
+$('flashVariantSelect').onchange = e => {
+  if (selectedBaseFw) selectFirmware(selectedBaseFw.id, e.target.value);
+};
+
+function selectFirmware(id, preferredVarId) {
+  const baseFw = catalog.find(f => f.id === id);
+  if (!baseFw) return;
+  const vars = getFwVariants(baseFw);
+  const varId = preferredVarId || chosenVariantByFw[baseFw.id];
+  const activeVar = getActiveVariant(baseFw, varId);
+  chosenVariantByFw[baseFw.id] = activeVar.id;
+
+  const fw = resolveEffectiveFw(baseFw, activeVar);
+  selectedBaseFw = baseFw;
+  selectedVariant = activeVar;
   selectedFw = fw;
   activeWiringTab = 'all';
 
-  $('fwDropdown').value = fw.id;
+  $('fwDropdown').value = baseFw.id;
+  updateCardVariantDom(baseFw, activeVar);
   document.querySelectorAll('.fw-card').forEach(c => {
-    const active = c.dataset.fwId === fw.id;
+    const active = c.dataset.fwId === baseFw.id;
     c.classList.toggle('selected', active);
-    if (active && window.innerWidth <= 740) {
+    if (active && window.innerWidth <= 740 && !preferredVarId) {
       c.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
     }
   });
+
+  renderVariantControls(baseFw, fw, vars, activeVar);
 
   $('selectedTargetBox').value = `${fw.shortName || fw.name} (${fw.version})`;
   if (fw.defaultBaud) $('flashBaud').value = String(fw.defaultBaud);
@@ -1366,6 +1558,14 @@ function selectFirmware(id) {
   } else {
     $('companionBanner').classList.remove('show');
   }
+
+  try {
+    const url = new URL(location.href);
+    url.searchParams.set('fw', baseFw.id);
+    if (vars.length > 1) url.searchParams.set('ver', activeVar.id);
+    else url.searchParams.delete('ver');
+    history.replaceState(null, '', url.toString());
+  } catch (_) {}
 
   renderWiring(fw);
   renderIpCards();
@@ -1483,6 +1683,9 @@ function updateButtonStates() {
   const canAct = hasWebSerial && !!selectedPort && !isFlashing;
   $('flashBtn').disabled = !canAct || !selectedFw;
   $('monitorQuickBtn').disabled = !canAct;
+  $('fwDropdown').disabled = isFlashing;
+  $('variantDropdown').disabled = isFlashing;
+  $('flashVariantSelect').disabled = isFlashing;
 }
 
 async function ensurePortSelected() {
@@ -1567,6 +1770,7 @@ async function flashSelectedFirmware() {
     } catch (_) {}
 
     setFlashStatus('Downloading...', 'warn');
+    appendFlashLog(`[Target] ${selectedFw.name} — ${selectedVariant ? selectedVariant.label : selectedFw.version}`);
     appendFlashLog(`[2/4] Downloading ${selectedFw.parts.length} firmware binary part(s)...`);
 
     const parts = selectedFw.parts || [];
