@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Privacy Policy — AhteshamTech Ambilight</title>
+<style>
+:root{--bg:#090d16;--panel:#121928;--line:#25314b;--ink:#eef3fb;--mute:#94a3b8;--acc:#3b82f6;--ok:#10b981;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.68;padding:32px 16px 64px}
+.wrap{max-width:780px;margin:0 auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px;margin-top:16px}
+h1{font-size:28px;letter-spacing:-.02em;margin-bottom:6px}
+h2{font-size:17px;color:#60a5fa;margin:22px 0 8px;font-family:ui-monospace,monospace;text-transform:uppercase;letter-spacing:.04em}
+p,li{color:#cbd5e1;font-size:15px}
+ul{padding-left:20px;margin:8px 0}
+li{margin-bottom:6px}
+.tag{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:999px;background:rgba(16,185,129,.12);color:#34d399;font-size:12px;font-family:ui-monospace,monospace;margin-bottom:14px}
+a{color:#60a5fa;text-decoration:none}
+a:hover{text-decoration:underline}
+.top-nav{display:flex;gap:14px;font-size:14px;color:var(--mute);margin-bottom:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top-nav">
+    <a href="/">&larr; Ahtesham Tech Home</a>
+    <a href="/projects/">Projects</a>
+    <a href="/flasher/?fw=ambilight-sync">Web Flasher</a>
+  </nav>
+
+  <div class="card">
+    <div class="tag">Google Play Data Safety Compliant</div>
+    <h1>Privacy Policy — AhteshamTech Ambilight</h1>
+    <p style="color:var(--mute);font-size:13.5px;">Package: <code>com.ahteshamtech.ambilight</code> &bull; Effective Date: December 3, 2026 &bull; Developer: Syed Ahtesham Ullah Quadri (Ahtesham Tech)</p>
+
+    <h2>1. Zero Data Collection &amp; On-Device Processing</h2>
+    <p>AhteshamTech Ambilight does <strong>not</strong> collect, store, log, sell, or transmit any personal information, usage telemetry, analytics, identifiers, screenshots, camera images, or microphone recordings to external servers.</p>
+    <p style="margin-top:10px;">All frame sampling, black-bar cropping, and audio frequency envelope math execute <strong>100% locally in volatile device memory (RAM)</strong>. Only compact RGB LED frame packets are sent directly over your local Wi-Fi LAN to your ESP32 LED controller.</p>
+
+    <h2>2. Permissions Used &amp; Why</h2>
+    <ul>
+      <li><strong>Screen Capture (<code>MediaProjection</code> Foreground Service):</strong> Requested only when you tap <em>Screen Sync</em> and accept the explicit in-app disclosure. Edge pixel colors are downsampled in RAM to match your monitor/TV backlight and discarded immediately after UDP transmission. No video frames or screenshots are saved or shared.</li>
+      <li><strong>Camera (<code>android.permission.CAMERA</code>):</strong> Optional and requested only if you select <em>TV Camera Sync</em> to point your rear camera at an external TV or monitor. Video frames are never recorded to storage or transmitted off your device.</li>
+      <li><strong>Microphone (<code>android.permission.RECORD_AUDIO</code>):</strong> Optional and requested only if you select <em>Music Beat Sync</em>. PCM audio amplitude is analyzed momentarily in RAM to pulse your ambient lighting to music beats; no audio clips are saved or uploaded.</li>
+      <li><strong>Wi-Fi &amp; Local Network (<code>INTERNET</code>, <code>ACCESS_WIFI_STATE</code>, <code>CHANGE_WIFI_MULTICAST_STATE</code>):</strong> Used strictly to auto-discover (`UDP 21325`), configure (`HTTP /api/config`), and stream RGB frames (`UDP 19446 / 21324`) to your ESP32 controller on your local network.</li>
+      <li><strong>Notifications (<code>POST_NOTIFICATIONS</code>):</strong> Displays an ongoing status notification with a one-tap <em>Stop Sync</em> action while Screen Sync runs in the background.</li>
+    </ul>
+
+    <h2>3. Third-Party SDKs &amp; Ads</h2>
+    <p>This app contains <strong>no ads, no tracking SDKs, and no third-party analytics libraries</strong>.</p>
+
+    <h2>4. Contact &amp; Support</h2>
+    <p>Questions about privacy or Google Play Data Safety can be directed to <a href="/contact/">Ahtesham Tech Contact</a>.</p>
+  </div>
+</div>
+</body>
+</html>

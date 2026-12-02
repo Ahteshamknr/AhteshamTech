@@ -811,22 +811,22 @@
       "highlights": [
         "Wi-Fi UDP 60 FPS + USB Adalight",
         "Auto Letterbox & Pillarbox Crop",
-        "Windows PC App (No Pip for Wi-Fi)",
-        "Android APK (Screen + TV Camera)",
+        "PC Studio v2 (Screen + Music Beat)",
+        "Android v2 App (Screen, TV Cam, Mic)",
+        "Touch Color Wheel & Scene Profiles",
+        "Play-Ready .AAB + Privacy Page",
         "Dynamic GPIO Pin & Strip Layout",
-        "WLED / Hyperion UDP Compatible",
-        "Soft PSU Current Limiter (mA)",
-        "Auto Warm Bias / Ambient Fallback"
+        "Soft PSU Current Limiter (mA)"
       ],
       "companionFile": {
-        "title": "Download PC Screen-Sync App & Android Mobile APK",
-        "label": "Download Windows PC Bundle (.zip)",
+        "title": "Download PC Studio v2 & Play-Ready Mobile App v2",
+        "label": "Download Windows Studio Bundle (.zip)",
         "path": "./downloads/Ahtesham_Ambilight_PC_Bundle.zip",
-        "note": "Wi-Fi UDP sync runs on stock Windows Python with zero pip packages (install pyserial only for USB cable mode). Android APK includes Background Screen Sync + Rear TV Camera Sync (no DRM lock)."
+        "note": "PC Studio v2 adds Music Beat Reactive sync (Windows Audio), 1-click Scene Profiles & ESP32 Remote. Android v2 APK adds Touch Color Wheel, Music Beat, TV Camera crop overlay, & Play Store privacy compliance."
       },
       "companionFiles": [
         {
-          "label": "Download Windows Bundle (.zip)",
+          "label": "Download Windows Studio v2 (.zip)",
           "path": "./downloads/Ahtesham_Ambilight_PC_Bundle.zip"
         },
         {
@@ -835,7 +835,7 @@
           "btnClass": "btn-ghost"
         },
         {
-          "label": "Download Android App (.apk)",
+          "label": "Download Android v2.0 App (.apk)",
           "path": "./downloads/Ahtesham_Ambilight_Mobile.apk",
           "btnClass": "btn-live"
         }
