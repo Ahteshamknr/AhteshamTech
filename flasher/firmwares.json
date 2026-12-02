@@ -212,6 +212,95 @@
         { "label": "Boot App0",  "address": "0xe000",  "path": "./binaries/home-automation-v1-energy/boot_app0.bin" },
         { "label": "Firmware",   "address": "0x10000", "path": "./binaries/home-automation-v1-energy/firmware.bin" }
       ],
+      "variants": [
+        {
+          "id": "v1.2.0-8ch",
+          "version": "v1.2.0-8ch",
+          "label": "v1.2.0-8ch — 8-Ch No Motion (Hardened Wi-Fi/WS)",
+          "shortLabel": "8-Ch · Hardened Link",
+          "badge": "8-Ch · Stable",
+          "badgeType": "live",
+          "recommended": true,
+          "summary": "Streamlined 8-channel ESP32 relay controller with live PZEM-004T v4.0 AC energy metering, Telangana tariff & Gruha Jyothi billing reconciliation, DHT22 temp/humidity gauges, HX1838 IR remote learning, pattern FX sequencer, LittleFS CSV exports, OTA, and hardened non-blocking Wi-Fi/WebSocket reconnection (motion/PIR removed).",
+          "highlights": [
+            "8 Relays (1 × 8-Ch 5V)",
+            "No PIR / Motion Overhead",
+            "PZEM-004T v4.0 AC Energy Meter",
+            "Hardened AP+STA & WS Reconnect",
+            "Telangana Tariff & Gruha Jyothi",
+            "DHT22 + HX1838 IR + Pattern FX",
+            "LittleFS CSV Exports & OTA (/update)"
+          ],
+          "releaseNotes": "Dedicated 8-relay release without HC-SR501 motion automation, featuring streaming low-RAM CSV rotation, AP-preserving Wi-Fi config, Wi-Fi sleep disable, deferred channel sweeps while clients are active, faster 1.5s router recovery, and staggered dashboard boot requests to eliminate disconnects.",
+          "parts": [
+            { "label": "Bootloader", "address": "0x1000",  "path": "./binaries/home-automation-v1-energy/variants/v1.2.0-8ch/bootloader.bin" },
+            { "label": "Partitions", "address": "0x8000",  "path": "./binaries/home-automation-v1-energy/variants/v1.2.0-8ch/partitions.bin" },
+            { "label": "Boot App0",  "address": "0xe000",  "path": "./binaries/home-automation-v1-energy/variants/v1.2.0-8ch/boot_app0.bin" },
+            { "label": "Firmware",   "address": "0x10000", "path": "./binaries/home-automation-v1-energy/variants/v1.2.0-8ch/firmware.bin" }
+          ],
+          "wiring": {
+            "warnings": [
+              "Power the 8-channel 5V relay module directly from an external 5V DC PSU/SMPS (never from ESP32 VIN/USB alone) and connect 5V PSU GND to ESP32 GND (common ground).",
+              "AC MAINS HAZARD: Keep PZEM-004T AC terminals isolated inside a safe enclosure. PZEM-004T v4.0 TTL UART operates at 5V — use a resistor divider or logic level shifter on PZEM TX -> ESP32 RX2 (GPIO 16) for 3.3V protection.",
+              "Power DHT22 (GPIO 4) and HX1838 IR receiver (GPIO 27) from ESP32 3V3 so signal pins stay 3.3V safe. Motion/PIR (GPIO 34) and strapping pins (GPIO 12, GPIO 0) are unused in this 8-Ch build."
+            ],
+            "pinoutAscii": "                       +-----------------------+\n                 EN   -|                       |-  GPIO 23  --> Relay 7 (Mod 1 IN7)\n     (FREE) GPIO 36 VP-|                       |-  GPIO 22  --> Relay 6 (Mod 1 IN6)\n     (FREE) GPIO 39 VN-|                       |-  GPIO 1   (TX0 - USB Serial)\n     (FREE) GPIO 34   -|                       |-  GPIO 3   (RX0 - USB Serial)\n     (FREE) GPIO 35   -|                       |-  GPIO 21  --> Relay 5 (Mod 1 IN5)\n     (FREE) GPIO 32   -|     ESP32 DevKit      |-  GPIO 19  --> Relay 4 (Mod 1 IN4)\n     (FREE) GPIO 33   -|       (30-Pin)        |-  GPIO 18  --> Relay 3 (Mod 1 IN3)\n   Relay 8  GPIO 25   -|                       |-  GPIO 5   (Free)\n     (FREE) GPIO 26   -|                       |-  GPIO 17  (TX2) --> PZEM RX\n   [IR]     GPIO 27   -|                       |-  GPIO 16  (RX2) <-- PZEM TX (3.3V div)\n   Relay 2  GPIO 14   -|                       |-  GPIO 4   <-> DHT22 DATA\n     (FREE) GPIO 12   -|                       |-  GPIO 2   (Free)\n   Relay 1  GPIO 13   -|                       |-  GPIO 15  (Free)\n            GND       -|                       |-  GND\n            VIN (5V)  -|                       |-  3V3 (DHT22 & IR VCC)\n                       +-----------------------+",
+            "groups": [
+              {
+                "title": "Relay Module #1 (Channels 1–8)",
+                "subtitle": "External 5V SMPS/PSU VCC + Common GND (Strapping pins GPIO 12 & GPIO 0 unused)",
+                "wide": false,
+                "monoCols": [1, 2, 3],
+                "columns": ["Channel", "Module Pin", "ESP32 Label", "GPIO"],
+                "rows": [
+                  ["Relay 1", "IN1", "D13", "GPIO 13"],
+                  ["Relay 2", "IN2", "D14", "GPIO 14"],
+                  ["Relay 3", "IN3", "D18", "GPIO 18"],
+                  ["Relay 4", "IN4", "D19", "GPIO 19"],
+                  ["Relay 5", "IN5", "D21", "GPIO 21"],
+                  ["Relay 6", "IN6", "D22", "GPIO 22"],
+                  ["Relay 7", "IN7", "D23", "GPIO 23"],
+                  ["Relay 8", "IN8", "D25", "GPIO 25"],
+                  ["Power",   "VCC", "External 5V SMPS (+5V)", "—"],
+                  ["Ground",  "GND", "External 5V GND + ESP32 GND", "—"]
+                ]
+              },
+              {
+                "title": "PZEM-004T v4.0 Energy Meter & Sensors (No PIR)",
+                "subtitle": "UART2 @ 9600 baud + DHT22 & HX1838 IR",
+                "wide": true,
+                "monoCols": [1, 2, 3],
+                "columns": ["Module / Sensor", "Power (VCC)", "Ground (GND)", "Signal / UART Pins", "Wiring & Config Notes"],
+                "rows": [
+                  ["PZEM-004T v4.0", "5V (TTL side)", "GND", "RX2=GPIO 16, TX2=GPIO 17", "Connect PZEM TX -> GPIO 16 (via 3.3V divider/shifter) and PZEM RX <- GPIO 17. Default Modbus address 0xF8."],
+                  ["DHT22 Temp & Humidity", "3V3 (ESP32)", "GND", "D4 (GPIO 4)", "Firmware configured for DHT22. Bare 4-pin sensors need a 4.7k–10k pull-up to 3V3."],
+                  ["HX1838 / VS1838 IR", "3V3 (ESP32)", "GND", "D27 (GPIO 27)", "Power from 3V3. Bare 3-pin VS1838B receivers need a 10k pull-up resistor from SIGNAL to 3V3."]
+                ]
+              }
+            ],
+            "notes": [
+              "Standard optocoupler 8-channel 5V relay boards are Active-LOW (default). Toggle Reverse Logic per relay in the dashboard if your relay is Active-HIGH.",
+              "After flashing, configure Wi-Fi in Step 3 over USB Serial (AT+SCAN / AT+CONNECT), or connect to hotspot 'AHTESHAM TECH HOME AUTOMATION' (pass: AhteshamHomeV1) at http://192.168.4.1 or http://ahtesham.local."
+            ]
+          }
+        },
+        {
+          "id": "v1.1.0",
+          "version": "v1.1.0",
+          "label": "v1.1.0 — 16-Ch + HC-SR501 Motion Edition",
+          "shortLabel": "16-Ch + PIR",
+          "badge": "16-Ch + PIR",
+          "badgeType": "built",
+          "recommended": false,
+          "releaseNotes": "Original 16-channel build driving two 8-Ch relay modules plus HC-SR501 PIR motion automation on GPIO 34.",
+          "parts": [
+            { "label": "Bootloader", "address": "0x1000",  "path": "./binaries/home-automation-v1-energy/bootloader.bin" },
+            { "label": "Partitions", "address": "0x8000",  "path": "./binaries/home-automation-v1-energy/partitions.bin" },
+            { "label": "Boot App0",  "address": "0xe000",  "path": "./binaries/home-automation-v1-energy/boot_app0.bin" },
+            { "label": "Firmware",   "address": "0x10000", "path": "./binaries/home-automation-v1-energy/firmware.bin" }
+          ]
+        }
+      ],
       "wiring": {
         "warnings": [
           "Power both 8-channel 5V relay modules directly from an external 5V DC PSU/SMPS (not from ESP32 VIN/USB alone) and connect 5V PSU GND to ESP32 GND (common ground).",
