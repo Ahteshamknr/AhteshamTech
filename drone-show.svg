@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520">
+  <defs>
+    <radialGradient id="skyGlow" cx="50%" cy="46%" r="60%">
+      <stop offset="0%" stop-color="#132a5e" stop-opacity="0.72"/>
+      <stop offset="52%" stop-color="#07112b" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#02050f"/>
+    </radialGradient>
+    <radialGradient id="swarmCore" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.88"/>
+      <stop offset="45%" stop-color="#818cf8" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#02050f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="50%" stop-color="#a78bfa"/>
+      <stop offset="100%" stop-color="#f472b6"/>
+    </linearGradient>
+    <linearGradient id="cityGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#16213c"/>
+      <stop offset="100%" stop-color="#050914"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="520" rx="18" fill="#02050f"/>
+  <rect width="960" height="520" rx="18" fill="url(#skyGlow)"/>
+
+  <!-- Background stars -->
+  <g fill="#e0f2fe" opacity="0.55">
+    <circle cx="110" cy="110" r="1.3"/><circle cx="290" cy="88" r="1.5"/><circle cx="670" cy="96" r="1.4"/>
+    <circle cx="845" cy="120" r="1.6"/><circle cx="155" cy="285" r="1.2"/><circle cx="810" cy="295" r="1.4"/>
+    <circle cx="385" cy="112" r="1.2"/><circle cx="585" cy="108" r="1.3"/>
+  </g>
+
+  <!-- Left & Right Firework Bursts -->
+  <g transform="translate(185,175)" stroke-linecap="round">
+    <circle r="48" fill="#22d3ee" fill-opacity="0.08"/>
+    <g stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="4 6" opacity="0.85">
+      <line x1="0" y1="0" x2="0" y2="-46"/><line x1="0" y1="0" x2="34" y2="-32"/>
+      <line x1="0" y1="0" x2="46" y2="4"/><line x1="0" y1="0" x2="30" y2="36"/>
+      <line x1="0" y1="0" x2="-12" y2="44"/><line x1="0" y1="0" x2="-40" y2="22"/>
+      <line x1="0" y1="0" x2="-42" y2="-18"/><line x1="0" y1="0" x2="-22" y2="-40"/>
+    </g>
+    <circle cx="0" cy="-46" r="2.6" fill="#bae6fd"/><circle cx="34" cy="-32" r="2.4" fill="#f472b6"/>
+    <circle cx="46" cy="4" r="2.6" fill="#fde047"/><circle cx="-40" cy="22" r="2.4" fill="#38bdf8"/>
+  </g>
+
+  <g transform="translate(775,165)" stroke-linecap="round">
+    <circle r="54" fill="#f472b6" fill-opacity="0.08"/>
+    <g stroke="#f472b6" stroke-width="1.8" stroke-dasharray="4 6" opacity="0.85">
+      <line x1="0" y1="0" x2="0" y2="-50"/><line x1="0" y1="0" x2="38" y2="-34"/>
+      <line x1="0" y1="0" x2="48" y2="6"/><line x1="0" y1="0" x2="28" y2="40"/>
+      <line x1="0" y1="0" x2="-16" y2="46"/><line x1="0" y1="0" x2="-44" y2="18"/>
+      <line x1="0" y1="0" x2="-38" y2="-26"/><line x1="0" y1="0" x2="-18" y2="-44"/>
+    </g>
+    <circle cx="0" cy="-50" r="2.6" fill="#fbcfe8"/><circle cx="38" cy="-34" r="2.6" fill="#fde047"/>
+    <circle cx="48" cy="6" r="2.6" fill="#38bdf8"/><circle cx="-44" cy="18" r="2.4" fill="#c084fc"/>
+  </g>
+
+  <!-- Central Saturn-Ring Orbital Swarm Halo -->
+  <g transform="translate(480,248)">
+    <circle r="150" fill="url(#swarmCore)"/>
+    <ellipse cx="0" cy="6" rx="190" ry="52" transform="rotate(-14)" fill="none" stroke="url(#ringGrad)" stroke-width="2" stroke-dasharray="2 9" opacity="0.92"/>
+    <ellipse cx="0" cy="6" rx="158" ry="42" transform="rotate(-14)" fill="none" stroke="#38bdf8" stroke-width="1.4" stroke-dasharray="1 7" opacity="0.65"/>
+
+    <!-- Hero Glowing Quadcopter Silhouette Formed by Drone Swarm -->
+    <g transform="translate(0,-6)">
+      <!-- Diagonal Arms -->
+      <line x1="-64" y1="-44" x2="64" y2="44" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round"/>
+      <line x1="64" y1="-44" x2="-64" y2="44" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round"/>
+      <!-- Central Flight Fuselage / Gimbal Core -->
+      <rect x="-22" y="-14" width="44" height="28" rx="9" fill="#0f172a" stroke="#e0f2fe" stroke-width="2.2"/>
+      <circle cx="0" cy="0" r="7" fill="#38bdf8"/>
+      <circle cx="0" cy="0" r="3" fill="#ffffff"/>
+      <!-- Four Illuminated Propeller Rotors -->
+      <g>
+        <circle cx="-64" cy="-44" r="22" fill="#22d3ee" fill-opacity="0.16" stroke="#38bdf8" stroke-width="2" stroke-dasharray="10 6"/>
+        <circle cx="-64" cy="-44" r="5" fill="#e0f2fe"/>
+        <circle cx="64" cy="-44" r="22" fill="#a78bfa" fill-opacity="0.18" stroke="#c084fc" stroke-width="2" stroke-dasharray="10 6"/>
+        <circle cx="64" cy="-44" r="5" fill="#fbcfe8"/>
+        <circle cx="-64" cy="44" r="22" fill="#a78bfa" fill-opacity="0.18" stroke="#c084fc" stroke-width="2" stroke-dasharray="10 6"/>
+        <circle cx="-64" cy="44" r="5" fill="#fbcfe8"/>
+        <circle cx="64" cy="44" r="22" fill="#22d3ee" fill-opacity="0.16" stroke="#38bdf8" stroke-width="2" stroke-dasharray="10 6"/>
+        <circle cx="64" cy="44" r="5" fill="#e0f2fe"/>
+      </g>
+    </g>
+
+    <!-- Orbital Satellite Drone Nodes -->
+    <g fill="#fde047">
+      <circle cx="-178" cy="48" r="3.4"/><circle cx="176" cy="-38" r="3.4"/>
+      <circle cx="-92" cy="-38" r="2.8" fill="#38bdf8"/><circle cx="104" cy="24" r="2.8" fill="#f472b6"/>
+      <circle cx="-42" cy="-78" r="2.5" fill="#c084fc"/><circle cx="52" cy="76" r="2.5" fill="#38bdf8"/>
+    </g>
+  </g>
+
+  <!-- Ascending Vortex Launch Swarm Trails from City Skyline -->
+  <g stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="2 7" fill="none" opacity="0.65">
+    <path d="M240 422 Q340 350 412 288"/>
+    <path d="M350 430 Q415 365 446 300"/>
+    <path d="M480 435 Q480 375 480 310"/>
+    <path d="M610 430 Q545 365 514 300"/>
+    <path d="M720 422 Q620 350 548 288"/>
+  </g>
+
+  <!-- Night City Skyline Silhouette -->
+  <path d="M0 445 H68 V398 H108 V435 H142 V368 H194 V432 H228 V385 H276 V422 H316 V354 H368 V430 H412 V390 H460 V426 H502 V348 H558 V425 H600 V376 H652 V432 H694 V362 H746 V420 H788 V392 H838 V436 H876 V380 H922 V438 H960 V520 H0 Z" fill="url(#cityGrad)" stroke="#1e293b" stroke-width="1"/>
+  <!-- Lit City Window Dots -->
+  <g fill="#fbbf24" opacity="0.68">
+    <rect x="155" y="382" width="6" height="6"/><rect x="171" y="382" width="6" height="6"/>
+    <rect x="330" y="370" width="6" height="6"/><rect x="348" y="390" width="6" height="6"/>
+    <rect x="518" y="366" width="7" height="7"/><rect x="536" y="386" width="7" height="7"/>
+    <rect x="708" y="378" width="6" height="6"/><rect x="726" y="398" width="6" height="6"/>
+  </g>
+
+  <!-- Corner Title Typography matching AhteshamTech SVG Cards -->
+  <text x="34" y="42" fill="#e0f2fe" font-family="system-ui,Segoe UI,sans-serif" font-size="22" font-weight="700">Drone Show — 3D Night Sky Swarm</text>
+  <text x="34" y="66" fill="#7dd3fc" font-family="ui-monospace,monospace" font-size="13">City Launch • Galaxy Vortex • Saturn Ring Orbit • 3D Photo Swarm &amp; Fireworks</text>
+</svg>
