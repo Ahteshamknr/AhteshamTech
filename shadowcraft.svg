@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" fill="none">
+  <rect width="320" height="200" rx="16" fill="#1C1915"/>
+  <radialGradient id="g" cx="50%" cy="48%" r="54%">
+    <stop offset="0%" stop-color="#FFF5DE"/>
+    <stop offset="45%" stop-color="#F6B96E" stop-opacity="0.72"/>
+    <stop offset="100%" stop-color="#221D17" stop-opacity="0"/>
+  </radialGradient>
+  <rect x="44" y="18" width="232" height="164" rx="8" fill="url(#g)"/>
+  <!-- Layer 5 (Rear highlight cutout) -->
+  <rect x="60" y="24" width="200" height="152" rx="4" fill="#E8D8BE" fill-opacity="0.28" stroke="#F6C88E" stroke-width="1"/>
+  <!-- Layer 4 (Horizon mountain ridges) -->
+  <path d="M60 120 L108 82 L152 108 L198 70 L260 116 L260 176 L60 176 Z" fill="#9E876D" fill-opacity="0.72"/>
+  <!-- Layer 3 (Glowing Arch Gate) -->
+  <path d="M60 24 H260 V176 H60 Z M122 176 V92 A38 38 0 0 1 198 92 V176 Z" fill="#635343" fill-rule="evenodd"/>
+  <!-- Layer 2 (Pine tree boughs) -->
+  <path d="M60 24 H260 V176 H60 Z M94 176 V76 A66 66 0 0 1 226 76 V176 Z" fill="#3B3128" fill-rule="evenodd"/>
+  <!-- Layer 1 (Front Frame Lip + Silhouette Figure) -->
+  <path d="M52 18 H268 V182 H52 Z M72 34 V166 H248 V34 Z" fill="#181512" fill-rule="evenodd" stroke="#B4692C" stroke-width="1.4"/>
+  <circle cx="160" cy="72" r="17" fill="#FFF7E2"/>
+  <!-- Subtle front cut silhouette horizon -->
+  <path d="M72 146 Q125 128 160 142 Q205 154 248 138 V166 H72 Z" fill="#181512"/>
+  <!-- Corner alignment pins -->
+  <circle cx="62" cy="26" r="2.2" fill="#60A5FA"/>
+  <circle cx="258" cy="26" r="2.2" fill="#60A5FA"/>
+  <circle cx="62" cy="174" r="2.2" fill="#60A5FA"/>
+  <circle cx="258" cy="174" r="2.2" fill="#60A5FA"/>
+</svg>
