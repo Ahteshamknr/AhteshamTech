@@ -83,15 +83,26 @@ input[type=file]#imgUpload{display:none}
 .stage-card{display:flex;flex-direction:column;gap:10px}
 .stage-card.is-fullscreen{
   position:fixed!important;inset:0!important;z-index:9999!important;width:100vw!important;height:100dvh!important;
-  margin:0!important;border-radius:0!important;border:none!important;padding:10px!important;background:#02040a!important;
+  margin:0!important;border-radius:0!important;border:none!important;padding:0!important;background:#000000!important;
+  overflow:hidden!important;
 }
-.stage-card.is-fullscreen .canvas-wrap{flex:1 1 auto;min-height:0}
-.stage-card.is-fullscreen canvas#skyCanvas{height:100%!important;object-fit:contain}
+.stage-card.is-fullscreen .timeline-bar,
+.stage-card.is-fullscreen .stage-pill-row,
+.stage-card.is-fullscreen .drop-overlay{
+  display:none!important;
+}
+.stage-card.is-fullscreen .canvas-wrap{
+  width:100vw!important;height:100dvh!important;border:none!important;border-radius:0!important;background:#000000!important;flex:1 1 auto;
+}
+.stage-card.is-fullscreen canvas#skyCanvas{
+  width:100vw!important;height:100dvh!important;aspect-ratio:auto!important;object-fit:contain!important;background:#000000!important;
+}
+.stage-card.is-fullscreen.cursor-idle,.stage-card.is-fullscreen.cursor-idle *{cursor:none!important}
 
 .canvas-wrap{
-  position:relative;background:#02040a;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  position:relative;background:#000000;border:1px solid var(--line);border-radius:14px;overflow:hidden;
 }
-canvas#skyCanvas{width:100%;aspect-ratio:16/9;display:block;background:#03040c}
+canvas#skyCanvas{width:100%;aspect-ratio:16/9;display:block;background:#000000}
 .drop-overlay{
   position:absolute;inset:0;background:rgba(37,99,235,.28);border:2.5px dashed #60a5fa;
   display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.15rem;color:#fff;
@@ -191,11 +202,11 @@ footer{border-top:1px solid var(--line);padding:20px 0;text-align:center;color:v
     <!-- Left: Interactive Night-Sky Drone Show Canvas -->
     <div class="card stage-card" id="stageCard">
       <div class="canvas-wrap" id="dropZone">
-        <canvas id="skyCanvas" width="1280" height="720"></canvas>
+        <canvas id="skyCanvas" width="1920" height="1080"></canvas>
         <div class="drop-overlay">Drop your image anywhere to launch Drone Show!</div>
         <div class="stage-pill-row">
           <span class="sky-badge" id="badgeStage">Stage: Ignition</span>
-          <span class="sky-badge" id="badgeCount">4200 Drones • 60 FPS</span>
+          <span class="sky-badge" id="badgeCount">9000 Drones • 1080p HD</span>
         </div>
       </div>
 
@@ -262,12 +273,27 @@ footer{border-top:1px solid var(--line);padding:20px 0;text-align:center;color:v
           </select>
         </div>
         <div class="field">
-          <label for="cfgDrones">Drone Count (<span id="lblDrones">4200</span>)</label>
-          <input id="cfgDrones" type="range" min="1500" max="7500" step="250" value="4200">
+          <label for="cfgDrones">Drone Detail (<span id="lblDrones">9000</span>)</label>
+          <input id="cfgDrones" type="range" min="3000" max="15000" step="500" value="9000">
         </div>
         <div class="field">
-          <label for="cfgDarkCut">Detail Cutoff (<span id="lblDarkCut">16%</span>)</label>
-          <input id="cfgDarkCut" type="range" min="4" max="50" step="2" value="16">
+          <label for="cfgDarkCut">Shadow Cutoff (<span id="lblDarkCut">12%</span>)</label>
+          <input id="cfgDarkCut" type="range" min="4" max="45" step="2" value="12">
+        </div>
+        <div class="field">
+          <label for="cfgRes">Render Resolution</label>
+          <select id="cfgRes">
+            <option value="1920x1080" selected>Full HD 1080p (1920×1080)</option>
+            <option value="2560x1440">2K QHD (2560×1440)</option>
+            <option value="3840x2160">4K UHD (3840×2160)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cfgSky">Backdrop Style</label>
+          <select id="cfgSky">
+            <option value="black" selected>Pure Black (#000000)</option>
+            <option value="night">Night Sky &amp; City</option>
+          </select>
         </div>
       </div>
 
@@ -304,7 +330,7 @@ footer{border-top:1px solid var(--line);padding:20px 0;text-align:center;color:v
   const canvas = safeDom('skyCanvas');
   const ctx = canvas.getContext('2d');
   const bloomCanvas = document.createElement('canvas');
-  bloomCanvas.width = 240; bloomCanvas.height = 135;
+  bloomCanvas.width = 480; bloomCanvas.height = 270;
   const bloomCtx = bloomCanvas.getContext('2d');
 
   // Timeline constants matching upgraded drone_show.py
@@ -441,11 +467,13 @@ footer{border-top:1px solid var(--line);padding:20px 0;text-align:center;color:v
 
   function buildPortraitPoints(img, targetN, bgMode, darkCutPct, colorMode, captionText) {
     const off = document.createElement('canvas');
-    const scale = Math.min(1, 300 / Math.max(img.naturalWidth || img.width || 300, img.naturalHeight || img.height || 300));
-    const w = Math.max(32, Math.round((img.naturalWidth || img.width) * scale));
-    const h = Math.max(32, Math.round((img.naturalHeight || img.height) * scale));
+    const scale = Math.min(1, 900 / Math.max(img.naturalWidth || img.width || 900, img.naturalHeight || img.height || 900));
+    const w = Math.max(64, Math.round((img.naturalWidth || img.width) * scale));
+    const h = Math.max(64, Math.round((img.naturalHeight || img.height) * scale));
     off.width = w; off.height = h;
     const octx = off.getContext('2d');
+    octx.imageSmoothingEnabled = true;
+    octx.imageSmoothingQuality = 'high';
     octx.drawImage(img, 0, 0, w, h);
     const imgData = octx.getImageData(0, 0, w, h).data;
 
@@ -484,21 +512,22 @@ footer{border-top:1px solid var(--line);padding:20px 0;text-align:center;color:v
       if (bgMode === 'invert') t = 1 - t;
       tone[i] = t;
     }
-    // Lightweight 3x3 detail sharpen
+    // Crisp multi-scale unsharp detail boost (eyes, eyebrows, hair, seams)
+    const blurRadius = Math.max(3, Math.round(Math.max(w, h) / 70));
+    const stepD = Math.max(2, Math.round(blurRadius / 2));
     const sharp = new Float32Array(w * h);
     for (let y = minY; y <= maxY; y++) {
       for (let x = minX; x <= maxX; x++) {
         const idx = y * w + x;
         let avg = 0, cnt = 0;
-        const rRad = 3;
-        for (let dy = -rRad; dy <= rRad; dy += 2) {
+        for (let dy = -blurRadius; dy <= blurRadius; dy += stepD) {
           const yy = Math.max(0, Math.min(h - 1, y + dy));
-          for (let dx = -rRad; dx <= rRad; dx += 2) {
+          for (let dx = -blurRadius; dx <= blurRadius; dx += stepD) {
             avg += tone[yy * w + Math.max(0, Math.min(w - 1, x + dx))];
             cnt++;
           }
         }
-        const st = Math.max(0, Math.min(1, tone[idx] + 1.05 * (tone[idx] - avg / cnt)));
+        const st = Math.max(0, Math.min(1, tone[idx] + 1.35 * (tone[idx] - avg / cnt)));
         sharp[idx] = st;
         if (mask[idx]) toneVals.push(st);
       }
@@ -671,16 +700,16 @@ footer{border-top:1px solid var(--line);padding:20px 0;text-align:center;color:v
       sbC[i] = 0.85 + 0.15 * Math.sin(h * 6.28 + 4.2);
     }
 
-    // Background stars, skyline & meteors
-    const stars = Array.from({ length: 190 }, () => ({ x: rng() * 1280, y: rng() * 550, b: 30 + rng() * 110, p: rng() * 6.28 }));
+    // Normalized 0..1 stars & buildings so 1080p, 2K, and 4K all scale crisply
+    const stars = Array.from({ length: 240 }, () => ({ nx: rng(), ny: rng() * 0.78, b: 30 + rng() * 110, p: rng() * 6.28 }));
     const buildings = [];
-    for (let bx = 0; bx < 1280;) {
-      const bw = 34 + rng() * 68, bh = 18 + rng() * 52, wins = [];
-      for (let wy = 700 - bh; wy < 698; wy += 9) {
-        for (let wx = bx + 6; wx < bx + bw - 6; wx += 9) if (rng() < 0.16) wins.push([wx, wy]);
+    for (let bx = 0; bx < 1.0;) {
+      const bw = 0.028 + rng() * 0.055, bh = 0.02 + rng() * 0.068, wins = [];
+      for (let wy = 0.985 - bh + 0.008; wy < 0.982; wy += 0.012) {
+        for (let wx = bx + 0.005; wx < bx + bw - 0.005; wx += 0.008) if (rng() < 0.16) wins.push([wx, wy]);
       }
       buildings.push({ x: bx, w: bw, h: bh, wins });
-      bx += bw + rng() * 10;
+      bx += bw + rng() * 0.008;
     }
 
     const fireworks = [];
@@ -694,8 +723,8 @@ footer{border-top:1px solid var(--line);padding:20px 0;text-align:center;color:v
       const fy = (fx > 0.3 && fx < 0.7) ? (0.07 + rng() * 0.13) : (0.08 + rng() * 0.34);
       const col = FW_PALETTE[Math.floor(rng() * (FW_PALETTE.length - 1))];
       const kind = rng() < 0.28 ? 'ring' : (rng() < 0.55 ? 'willow' : 'peony');
-      const count = kind === 'ring' ? 70 : 120;
-      const s0 = 135 + rng() * 75;
+      const count = kind === 'ring' ? 90 : 150;
+      const s0 = (W / 1280) * (135 + rng() * 75);
       for (let i = 0; i < count; i++) {
         const a = kind === 'ring' ? (i / count) * Math.PI * 2 : rng() * Math.PI * 2;
         const sp = kind === 'ring' ? s0 : s0 * (0.35 + rng() * 0.65);
@@ -703,7 +732,7 @@ footer{border-top:1px solid var(--line);padding:20px 0;text-align:center;color:v
         fireworks.push({
           x: fx * W, y: fy * H, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * tilt,
           life: kind === 'willow' ? 2.4 : 1.7, max: kind === 'willow' ? 2.4 : 1.7,
-          g: kind === 'willow' ? 115 : 52, col: kind === 'willow' ? [255, 200, 90] : col
+          g: (W / 1280) * (kind === 'willow' ? 115 : 52), col: kind === 'willow' ? [255, 200, 90] : col
         });
       }
       SkyAudio.burst();
@@ -715,36 +744,40 @@ footer{border-top:1px solid var(--line);padding:20px 0;text-align:center;color:v
       resetEffects: () => { fireworks.length = 0; meteors.length = 0; nextFw = 7.0; nextMeteor = 1.5; },
       stepAndRender: (t, dt) => {
         const W = canvas.width, H = canvas.height, U = Math.min(W, H * 9 / 16);
+        const pureBlack = safeDom('cfgSky').value !== 'night';
+        const pxScale = W / 1280;
 
-        // Sky gradient background (slight trail persistence for luminous drone glow!)
-        const skyG = ctx.createLinearGradient(0, 0, 0, H);
-        skyG.addColorStop(0, '#03040c');
-        skyG.addColorStop(0.6, '#080718');
-        skyG.addColorStop(1, '#220e3a');
+        // Pure OLED Black background OR Twilight Gradient + persistent trails
         ctx.globalCompositeOperation = 'source-over';
         ctx.globalAlpha = 0.58;
-        ctx.fillStyle = skyG;
+        if (pureBlack) {
+          ctx.fillStyle = '#000000';
+        } else {
+          const skyG = ctx.createLinearGradient(0, 0, 0, H);
+          skyG.addColorStop(0, '#03040c'); skyG.addColorStop(0.6, '#080718'); skyG.addColorStop(1, '#220e3a');
+          ctx.fillStyle = skyG;
+        }
         ctx.fillRect(0, 0, W, H);
         ctx.globalAlpha = 1.0;
 
-        // Twinkling Stars
+        // Subtle Twinkling Stars
         for (const st of stars) {
-          const al = (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 2 + st.p))) * (st.b / 255);
+          const al = (0.30 + 0.70 * (0.5 + 0.5 * Math.sin(t * 2 + st.p))) * (st.b / 255) * (pureBlack ? 0.65 : 1.0);
           ctx.fillStyle = `rgba(225,235,255,${al.toFixed(2)})`;
-          ctx.fillRect(st.x, st.y, 1.7, 1.7);
+          ctx.fillRect(st.nx * W, st.ny * H, 1.5 * pxScale, 1.5 * pxScale);
         }
 
         // Optional Shooting Stars
         if (safeDom('chkShooting').checked) {
           if (t >= nextMeteor) {
-            meteors.push({ x: rng() * W * 0.7, y: 20 + rng() * H * 0.35, vx: 420 + rng() * 240, vy: 110 + rng() * 90, life: 0.55 });
+            meteors.push({ x: rng() * W * 0.7, y: 20 + rng() * H * 0.35, vx: (420 + rng() * 240) * pxScale, vy: (110 + rng() * 90) * pxScale, life: 0.55 });
             nextMeteor = t + 2.5 + rng() * 3.5;
           }
           for (let i = meteors.length - 1; i >= 0; i--) {
             const m = meteors[i]; m.x += m.vx * dt; m.y += m.vy * dt; m.life -= dt;
             if (m.life <= 0) { meteors.splice(i, 1); continue; }
             ctx.strokeStyle = `rgba(220,245,255,${(m.life / 0.55).toFixed(2)})`;
-            ctx.lineWidth = 2;
+            ctx.lineWidth = 1.8 * pxScale;
             ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x - m.vx * 0.09, m.y - m.vy * 0.09); ctx.stroke();
           }
         }
@@ -760,7 +793,7 @@ footer{border-top:1px solid var(--line);padding:20px 0;text-align:center;color:v
             if (f.life <= 0) { fireworks.splice(i, 1); continue; }
             const a = Math.pow(f.life / f.max, 0.65);
             ctx.fillStyle = `rgba(${f.col[0]},${f.col[1]},${f.col[2]},${a.toFixed(2)})`;
-            ctx.fillRect(f.x, f.y, 2.4, 2.4);
+            ctx.fillRect(f.x, f.y, 2.2 * pxScale, 2.2 * pxScale);
           }
         }
 
@@ -846,43 +879,52 @@ footer{border-top:1px solid var(--line);padding:20px 0;text-align:center;color:v
           bri *= (1 - 0.38 * Math.max(0, Math.min(1, (z2 + 0.4) / 0.8)));
           if (t > T_FACE_FORMED) bri *= 1 + 0.35 * Math.exp(-Math.pow((py - shimmerY) / 0.09, 2));
 
+          const dotSz = Math.max(1.8, (W / 860) * (1.05 + 0.25 * (1 - z2)));
           ctx.fillStyle = `rgb(${Math.min(255, (dr * bri * 255) | 0)},${Math.min(255, (dg * bri * 255) | 0)},${Math.min(255, (db * bri * 255) | 0)})`;
-          ctx.fillRect(screenX, screenY, 2.15, 2.15);
+          ctx.fillRect(screenX - dotSz * 0.5, screenY - dotSz * 0.5, dotSz, dotSz);
         }
 
-        // Optical Night Bloom pass (smooth downscale + additive composite)
+        // Optical Night Bloom pass (smooth HD downscale + additive composite)
         if (safeDom('chkGlow').checked) {
           bloomCtx.clearRect(0, 0, bloomCanvas.width, bloomCanvas.height);
           bloomCtx.drawImage(canvas, 0, 0, bloomCanvas.width, bloomCanvas.height);
-          ctx.globalAlpha = 0.24;
+          ctx.globalAlpha = 0.22;
           ctx.drawImage(bloomCanvas, 0, 0, W, H);
           ctx.globalAlpha = 1.0;
         }
 
-        // City Skyline drawn in front of launch ground
+        // City Skyline (shown in Night Sky mode; Pure Black keeps clean ground silhouette occlusion)
         ctx.globalCompositeOperation = 'source-over';
-        ctx.fillStyle = '#03040a';
-        for (const b of buildings) {
-          ctx.fillRect(b.x, 704 - b.h, b.w, H - (704 - b.h));
-          ctx.fillStyle = 'rgba(255,205,120,0.72)';
-          for (const [wx, wy] of b.wins) ctx.fillRect(wx, wy, 2.5, 2.5);
-          ctx.fillStyle = '#03040a';
+        ctx.fillStyle = '#000000';
+        if (!pureBlack) {
+          for (const b of buildings) {
+            ctx.fillRect(b.x * W, (0.985 - b.h) * H, b.w * W, (b.h + 0.02) * H);
+            ctx.fillStyle = 'rgba(255,205,120,0.72)';
+            for (const [wx, wy] of b.wins) ctx.fillRect(wx * W, wy * H, 2.5 * pxScale, 2.5 * pxScale);
+            ctx.fillStyle = '#000000';
+          }
         }
-        ctx.fillRect(0, 704, W, 20);
+        ctx.fillRect(0, 0.985 * H, W, 0.02 * H);
       }
     };
   }
 
+  function applyResolution() {
+    const [rw, rh] = (safeDom('cfgRes').value || '1920x1080').split('x').map(Number);
+    canvas.width = rw; canvas.height = rh;
+    if (show) safeDom('badgeCount').textContent = `${show.N} Drones • ${rh}p HD`;
+  }
+
   function rebuildShow() {
     if (!currentImageEl) return;
-    const targetN = Number(safeDom('cfgDrones').value) || 4200;
+    const targetN = Number(safeDom('cfgDrones').value) || 9000;
     const bgMode = safeDom('cfgBg').value;
-    const darkCut = Number(safeDom('cfgDarkCut').value) || 16;
+    const darkCut = Number(safeDom('cfgDarkCut').value) || 12;
     const colorMode = safeDom('cfgColor').value;
     const caption = safeDom('cfgCaption').value;
     const pts = buildPortraitPoints(currentImageEl, targetN, bgMode, darkCut, colorMode, caption);
     show = createShow(pts);
-    safeDom('badgeCount').textContent = `${show.N} Drones • 60 FPS`;
+    applyResolution();
     simTime = 0;
   }
 
@@ -911,7 +953,8 @@ footer{border-top:1px solid var(--line);padding:20px 0;text-align:center;color:v
   };
   safeDom('btnRebuild').onclick = rebuildShow;
 
-  ['cfgColor', 'cfgBg'].forEach(id => { safeDom(id).onchange = rebuildShow; });
+  ['cfgColor', 'cfgBg', 'cfgSky'].forEach(id => { safeDom(id).onchange = () => (id === 'cfgSky' ? null : rebuildShow()); });
+  safeDom('cfgRes').onchange = applyResolution;
   safeDom('cfgDrones').oninput = () => { safeDom('lblDrones').textContent = safeDom('cfgDrones').value; };
   safeDom('cfgDrones').onchange = rebuildShow;
   safeDom('cfgDarkCut').oninput = () => { safeDom('lblDarkCut').textContent = safeDom('cfgDarkCut').value + '%'; };
@@ -936,20 +979,44 @@ footer{border-top:1px solid var(--line);padding:20px 0;text-align:center;color:v
     };
   });
 
-  safeDom('btnFullscreen').onclick = () => {
-    const sc = safeDom('stageCard'), fs = !sc.classList.contains('is-fullscreen');
-    sc.classList.toggle('is-fullscreen', fs);
-    safeDom('btnFullscreen').textContent = fs ? '✕ Exit Full' : '⛶ Full Screen';
-    if (fs && sc.requestFullscreen) sc.requestFullscreen().catch(() => {});
-    else if (!fs && document.fullscreenElement) document.exitFullscreen().catch(() => {});
-  };
+  let idleCursorTimer = null;
+  function setCinemaFullscreen(enter) {
+    const sc = safeDom('stageCard');
+    sc.classList.toggle('is-fullscreen', enter);
+    sc.classList.remove('cursor-idle');
+    clearTimeout(idleCursorTimer);
+    if (enter) {
+      if (sc.requestFullscreen) sc.requestFullscreen().catch(() => {});
+      idleCursorTimer = setTimeout(() => sc.classList.add('cursor-idle'), 1200);
+    } else if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
+  safeDom('btnFullscreen').onclick = () => setCinemaFullscreen(!safeDom('stageCard').classList.contains('is-fullscreen'));
+  canvas.addEventListener('dblclick', () => setCinemaFullscreen(!safeDom('stageCard').classList.contains('is-fullscreen')));
+  safeDom('stageCard').addEventListener('mousemove', () => {
+    const sc = safeDom('stageCard');
+    if (!sc.classList.contains('is-fullscreen')) return;
+    sc.classList.remove('cursor-idle');
+    clearTimeout(idleCursorTimer);
+    idleCursorTimer = setTimeout(() => sc.classList.add('cursor-idle'), 1200);
+  });
+  window.addEventListener('keydown', e => {
+    if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+    if (e.key.toLowerCase() === 'f') { e.preventDefault(); setCinemaFullscreen(!safeDom('stageCard').classList.contains('is-fullscreen')); }
+    else if (e.key === ' ') { e.preventDefault(); safeDom('btnPlayPause').click(); }
+    else if (e.key.toLowerCase() === 'r') { safeDom('btnReplay').click(); }
+  });
   document.addEventListener('fullscreenchange', () => {
-    if (!document.fullscreenElement) { safeDom('stageCard').classList.remove('is-fullscreen'); safeDom('btnFullscreen').textContent = '⛶ Full Screen'; }
+    if (!document.fullscreenElement) {
+      safeDom('stageCard').classList.remove('is-fullscreen', 'cursor-idle');
+      clearTimeout(idleCursorTimer);
+    }
   });
 
   safeDom('btnSnap').onclick = () => {
     const a = document.createElement('a');
-    a.download = 'drone_show_portrait.png';
+    a.download = 'drone_show_hd.png';
     a.href = canvas.toDataURL('image/png');
     a.click();
   };
@@ -962,9 +1029,9 @@ footer{border-top:1px solid var(--line);padding:20px 0;text-align:center;color:v
       return;
     }
     try {
-      const stream = canvas.captureStream(30);
+      const stream = canvas.captureStream(60);
       recChunks = [];
-      recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+      recorder = new MediaRecorder(stream, { mimeType: 'video/webm', videoBitsPerSecond: 14_000_000 });
       recorder.ondataavailable = e => { if (e.data.size > 0) recChunks.push(e.data); };
       recorder.onstop = () => {
         const blob = new Blob(recChunks, { type: 'video/webm' });
