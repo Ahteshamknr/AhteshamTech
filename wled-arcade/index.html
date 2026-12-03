@@ -397,11 +397,14 @@ footer{
 
     <div id="bridgeNotice" class="notice-banner hidden">
       <div>
-        <strong>Running on HTTPS:</strong> Browsers block direct HTTPS&rarr;LAN HTTP/UDP calls unless the tiny local bridge is running.
-        Launch <code>Run_WLED_Arcade.bat</code> (no pip installs, pure Python) for <strong>60 FPS UDP (DNRGB)</strong> + full WLED GPIO config!
+        <strong>Browser HTTPS Security Notice:</strong> Browsers block HTTPS&rarr;LAN HTTP/UDP calls by default. Choose any option:
+        <strong>(1)</strong> Launch <code>Run_WLED_Arcade.bat</code> for <strong>60 FPS UDP</strong>,
+        <strong>(2)</strong> Download the standalone HTML (works with <strong>zero Python</strong> via <code>file://</code>), or
+        <strong>(3)</strong> Allow <em>Insecure content</em> in Chrome Site Settings.
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <a href="/flasher/downloads/WLED_Arcade_Bridge.zip" download class="btn btn-sm btn-primary">Download Bridge (.zip)</a>
+        <a href="/flasher/downloads/WLED_Arcade_Bridge.zip" download class="btn btn-sm btn-primary">Download 60 FPS Bridge (.zip)</a>
+        <a href="/flasher/downloads/WLED_Arcade_Offline.html" download="WLED_Arcade_Offline.html" class="btn btn-sm btn-live">Offline HTML (No Python)</a>
         <button id="btnRetryBridge" class="btn btn-sm">Retry Local Bridge</button>
       </div>
     </div>
@@ -560,10 +563,11 @@ footer{
           <div class="field">
             <label for="cfgProto">Stream Protocol</label>
             <select id="cfgProto">
-              <option value="auto">Auto (Bridge UDP DNRGB &rarr; JSON Fallback)</option>
+              <option value="auto">Auto (Bridge UDP DNRGB &rarr; Direct WLED WS / JSON)</option>
               <option value="dnrgb">Bridge UDP DNRGB (Port 21324, Fastest)</option>
               <option value="ddp">Bridge UDP DDP (Port 4048, Push Sync)</option>
-              <option value="json">Direct HTTP JSON RLE (/json/state, No Bridge)</option>
+              <option value="wled_ws">Direct Stock WLED WebSocket (ws://IP/ws, No Python)</option>
+              <option value="json">Direct HTTP JSON RLE (/json/state, No Python)</option>
             </select>
           </div>
           <div class="field">
@@ -777,16 +781,19 @@ footer{
     return Math.max(4, Math.floor(appState.cols / cw));
   }
 
-  /* ======================== TRANSPORT: BRIDGE WS + HTTP RLE ======================== */
+  /* ======================== TRANSPORT: BRIDGE WS + DIRECT WLED WS + HTTP RLE ======================== */
   const Transport = (() => {
     let bridgeAlive = false;
     let ws = null;
     let wsReady = false;
+    let wledWs = null;
+    let wledWsReady = false;
     let lastSendMs = 0;
     let frameCount = 0;
     let fpsTimer = performance.now();
     let jsonBusy = false;
     let wledConnected = false;
+    let lastSegSig = [];
 
     const enc = new TextEncoder();
 
@@ -807,12 +814,13 @@ footer{
       } else {
         pb.className = 'pill warn';
         pb.innerHTML = `<span class="dot"></span>Bridge: Not Running`;
-        if (location.protocol === 'https:') notice.classList.remove('hidden');
+        if (location.protocol === 'https:' && !wledWsReady) notice.classList.remove('hidden');
+        else notice.classList.add('hidden');
       }
 
-      if (wledConnected) {
+      if (wledConnected || wledWsReady) {
         pw.className = 'pill ok';
-        pw.innerHTML = `<span class="dot"></span>WLED: ${appState.wledIp}`;
+        pw.innerHTML = `<span class="dot"></span>WLED: ${appState.wledIp}${wledWsReady && !bridgeAlive ? ' (Direct WS)' : ''}`;
       } else {
         pw.className = 'pill';
         pw.innerHTML = `<span class="dot"></span>WLED: Ready / Preview`;
@@ -865,6 +873,31 @@ footer{
       }
     }
 
+    function openDirectWledWs() {
+      const ip = appState.wledIp.trim();
+      if (bridgeAlive || !ip) return;
+      if (wledWs && (wledWs.readyState === 0 || wledWs.readyState === 1)) return;
+      try {
+        wledWs = new WebSocket(`ws://${ip}/ws`);
+        wledWs.onopen = () => {
+          wledWsReady = true;
+          lastSegSig = [];
+          updateBadges();
+          logMsg(`Direct stock WLED WebSocket connected (ws://${ip}/ws).`, 'ok');
+        };
+        wledWs.onclose = () => {
+          wledWsReady = false;
+          updateBadges();
+        };
+        wledWs.onerror = () => {
+          wledWsReady = false;
+          updateBadges();
+        };
+      } catch {
+        wledWsReady = false;
+      }
+    }
+
     async function apiGet(wledPath) {
       const ip = appState.wledIp.trim();
       if (!ip) throw new Error('Enter WLED IP first');
@@ -908,11 +941,9 @@ footer{
       return n.toString(16).padStart(2, '0').toUpperCase();
     }
 
-    function sendJsonRleFrame() {
-      if (jsonBusy) return;
-      if (location.protocol === 'https:' && !bridgeAlive) return; // Mixed content guard
-      jsonBusy = true;
-      const segPayload = appState.segs.slice(0, appState.rows).map(seg => {
+    function buildDirtySegRlePayloads() {
+      const changed = [];
+      appState.segs.slice(0, appState.rows).forEach((seg, idx) => {
         const len = Math.max(1, seg.stop - seg.start);
         const arr = [];
         let runStart = 0;
@@ -930,10 +961,49 @@ footer{
           }
         }
         arr.push(runStart, len, prevHex);
-        // Compact JSON budget safeguard for ESP32 JSON_BUFFER_SIZE
-        return { id: seg.id, on: true, bri: 255, i: arr.slice(0, 120) };
+        const clipped = arr.slice(0, 108);
+        const sig = clipped.join(',');
+        if (lastSegSig[idx] !== sig) {
+          lastSegSig[idx] = sig;
+          changed.push({ id: seg.id, on: true, bri: 255, i: clipped });
+        }
       });
-      apiPost('/json/state', { on: true, bri: appState.bri || 180, transition: 0, seg: segPayload })
+      return changed;
+    }
+
+    function sendDirectWledWsFrame() {
+      if (!wledWsReady || !wledWs || wledWs.readyState !== 1) return false;
+      if (wledWs.bufferedAmount > 2048) return true;
+      const dirtySegs = buildDirtySegRlePayloads();
+      if (!dirtySegs.length) return true;
+      // WLED ws.cpp handles single-frame WS text messages up to 1450 bytes cleanly; send safe chunks
+      let batch = [];
+      for (const s of dirtySegs) {
+        const candidate = JSON.stringify({ on: true, bri: appState.bri || 180, transition: 0, seg: [...batch, s] });
+        if (candidate.length <= 1350) {
+          batch.push(s);
+        } else {
+          if (batch.length) {
+            wledWs.send(JSON.stringify({ on: true, bri: appState.bri || 180, transition: 0, seg: batch }));
+            batch = [];
+          }
+          const singleMsg = JSON.stringify({ on: true, bri: appState.bri || 180, transition: 0, seg: [s] });
+          if (singleMsg.length <= 1380) wledWs.send(singleMsg);
+        }
+      }
+      if (batch.length) {
+        wledWs.send(JSON.stringify({ on: true, bri: appState.bri || 180, transition: 0, seg: batch }));
+      }
+      return true;
+    }
+
+    function sendJsonRleFrame() {
+      if (jsonBusy) return;
+      if (!bridgeAlive && !wledConnected) return;
+      const dirtySegs = buildDirtySegRlePayloads();
+      if (!dirtySegs.length) return;
+      jsonBusy = true;
+      apiPost('/json/state', { on: true, bri: appState.bri || 180, transition: 0, seg: dirtySegs })
         .catch(() => {})
         .finally(() => { jsonBusy = false; });
     }
@@ -961,7 +1031,9 @@ footer{
         packet.set(ipBytes, 7);
         packet.set(wledBuffer, 7 + ipBytes.length);
         ws.send(packet.buffer);
-      } else if (proto === 'json' || (proto === 'auto' && !bridgeAlive && location.protocol !== 'https:')) {
+      } else if (proto === 'wled_ws' || (proto === 'auto' && wledWsReady)) {
+        if (!sendDirectWledWsFrame()) return;
+      } else if (proto === 'json' || (proto === 'auto' && wledConnected)) {
         sendJsonRleFrame();
       } else {
         return;
@@ -985,6 +1057,7 @@ footer{
         pkt.set(ipBytes, 2);
         ws.send(pkt.buffer);
       }
+      lastSegSig = [];
       try {
         await apiPost('/json/state', { live: false, seg: appState.segs.map(s => ({ id: s.id, frz: false })) });
         logMsg('Released realtime lock — WLED resumed normal presets.', 'ok');
@@ -995,10 +1068,11 @@ footer{
 
     function setWledConnected(flag) {
       wledConnected = flag;
+      lastSegSig = [];
       updateBadges();
     }
 
-    return { checkBridge, openWs, apiGet, apiPost, discover, pushFrame, releaseWled, setWledConnected, updateBadges };
+    return { checkBridge, openWs, openDirectWledWs, apiGet, apiPost, discover, pushFrame, releaseWled, setWledConnected, updateBadges };
   })();
 
   /* ======================== LED WALL CANVAS RENDERER ======================== */
@@ -2209,10 +2283,12 @@ footer{
       renderSegmentTable();
       renderGpioTable();
       saveState();
+      Transport.openDirectWledWs();
       if (GAMES[appState.activeGame].init) GAMES[appState.activeGame].init();
     } catch (e) {
       Transport.setWledConnected(false);
-      logMsg(`Connect failed: ${e.message}. Check IP or launch local Bridge if on HTTPS.`, 'err');
+      Transport.openDirectWledWs();
+      logMsg(`Connect failed: ${e.message}. Use Offline HTML, allow Insecure Content in Chrome, or launch Bridge.`, 'err');
     }
   }
 
