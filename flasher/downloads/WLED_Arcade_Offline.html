@@ -507,6 +507,17 @@ footer{border-top:1px solid var(--line);padding:20px 0;text-align:center;color:v
           </select>
         </div>
         <div class="field"><label for="cfgPixelScale">Game Dot Size (LEDs Wide)</label><input id="cfgPixelScale" type="number" min="1" max="12" value="5"></div>
+        <div class="field">
+          <label for="cfgColorOrder">LED Color Order (If Red/Green/Blue Swapped)</label>
+          <select id="cfgColorOrder">
+            <option value="rgb">Normal (Let WLED Handle Order)</option>
+            <option value="grb">Swap Red &harr; Green (GRB)</option>
+            <option value="brg">BRG (Blue&rarr;Red&rarr;Green)</option>
+            <option value="rbg">Swap Green &harr; Blue (RBG)</option>
+            <option value="bgr">Swap Red &harr; Blue (BGR)</option>
+            <option value="gbr">GBR (Green&rarr;Blue&rarr;Red)</option>
+          </select>
+        </div>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px">
         <button id="btnRebuildSegs" class="btn btn-sm btn-primary">Update Map</button>
@@ -625,7 +636,7 @@ footer{border-top:1px solid var(--line);padding:20px 0;text-align:center;color:v
     }
     return {
       wledIp: '192.168.1.50', bri: 190, liveStream: true, showPreview: true,
-      rows, cols, wiring: 'serpentine', pixelScale: 5,
+      rows, cols, wiring: 'serpentine', pixelScale: 5, colorOrder: 'rgb',
       proto: 'auto', streamFps: 40, bridgeUrl: 'http://127.0.0.1:18787', gamma: 1.0,
       maxPwr: 4000, targetFps: 60, soundOn: true, segs, buses, rawHwLed: null, activeGame: 'colorsort'
     };
@@ -682,6 +693,16 @@ footer{border-top:1px solid var(--line);padding:20px 0;text-align:center;color:v
   }
   function clearFrame() { ensureBuffers(); simGrid.fill(0); wledBuffer.fill(0); }
   function gammaVal(v) { const g = Number(appState.gamma) || 1.0; return g === 1.0 ? v : Math.round(Math.pow(v / 255, g) * 255); }
+  function applyColorOrder(r, g, b) {
+    switch (appState.colorOrder) {
+      case 'grb': return [g, r, b];
+      case 'brg': return [b, r, g];
+      case 'rbg': return [r, b, g];
+      case 'bgr': return [b, g, r];
+      case 'gbr': return [g, b, r];
+      default: return [r, g, b];
+    }
+  }
   function setLed(row, col, r, g, b) {
     if (row < 0 || row >= appState.rows || col < 0 || col >= appState.cols) return;
     ensureBuffers();
@@ -694,9 +715,14 @@ footer{border-top:1px solid var(--line);padding:20px 0;text-align:center;color:v
     const physIndex = seg.reverse ? (seg.stop - 1 - mappedCol) : (seg.start + mappedCol);
     if (physIndex >= 0 && physIndex * 3 + 2 < wledBuffer.length) {
       const briScale = (appState.bri || 255) / 255;
-      wledBuffer[physIndex * 3] = Math.round(gammaVal(sr) * briScale);
-      wledBuffer[physIndex * 3 + 1] = Math.round(gammaVal(sg) * briScale);
-      wledBuffer[physIndex * 3 + 2] = Math.round(gammaVal(sb) * briScale);
+      const [cr, cg, cb] = applyColorOrder(
+        Math.round(gammaVal(sr) * briScale),
+        Math.round(gammaVal(sg) * briScale),
+        Math.round(gammaVal(sb) * briScale)
+      );
+      wledBuffer[physIndex * 3] = cr;
+      wledBuffer[physIndex * 3 + 1] = cg;
+      wledBuffer[physIndex * 3 + 2] = cb;
     }
   }
   function fillSpan(row, c0, c1, r, g, b) {
@@ -932,14 +958,14 @@ footer{border-top:1px solid var(--line);padding:20px 0;text-align:center;color:v
     }
   }
 
-  /* ======================== VISUAL GLASS TEST TUBES ======================== */
+  /* ======================== VISUAL GLASS TEST TUBES (1:1 WS2812B COLOR MATCHED) ======================== */
   const TUBE_COLORS = [
-    { name: 'Red', rgb: [255, 28, 48], grad: 'linear-gradient(180deg,#ff5c72,#dc2626)' },
-    { name: 'Blue', rgb: [0, 225, 255], grad: 'linear-gradient(180deg,#38bdf8,#0284c7)' },
-    { name: 'Green', rgb: [35, 255, 90], grad: 'linear-gradient(180deg,#4ade80,#16a34a)' },
-    { name: 'Gold', rgb: [255, 195, 0], grad: 'linear-gradient(180deg,#fde047,#d97706)' },
-    { name: 'Purple', rgb: [195, 50, 255], grad: 'linear-gradient(180deg,#c084fc,#9333ea)' },
-    { name: 'White', rgb: [235, 244, 255], grad: 'linear-gradient(180deg,#f8fafc,#94a3b8)' }
+    { name: 'Red', rgb: [255, 0, 0], grad: 'linear-gradient(180deg,#ff2e2e,#cc0000)' },
+    { name: 'Blue', rgb: [0, 15, 255], grad: 'linear-gradient(180deg,#3b82f6,#1d4ed8)' },
+    { name: 'Green', rgb: [0, 255, 0], grad: 'linear-gradient(180deg,#22c55e,#15803d)' },
+    { name: 'Orange', rgb: [255, 65, 0], grad: 'linear-gradient(180deg,#fb923c,#ea580c)' },
+    { name: 'Purple', rgb: [185, 0, 255], grad: 'linear-gradient(180deg,#c026d3,#7e22ce)' },
+    { name: 'White', rgb: [255, 220, 185], grad: 'linear-gradient(180deg,#ffffff,#cbd5e1)' }
   ];
 
   function renderGlassTubes(tubes, selectedIdx, flashIdx, pourInfo, canTargetFn, onTap) {
@@ -1461,41 +1487,62 @@ footer{border-top:1px solid var(--line);padding:20px 0;text-align:center;color:v
     };
   })();
 
-  /* ======================== GAME 9: STRIP TEST ======================== */
+  /* ======================== GAME 9: STRIP TEST & COLOR MATCH ======================== */
   const AlignTestGame = (() => {
-    let subMode = 'align', solidRgb = [255, 255, 255];
-    const rowCols = [[255,40,40],[255,150,0],[245,235,0],[40,255,80],[0,220,255],[200,50,255]];
+    let subMode = 'align', solidRgb = [255, 0, 0];
+    const rowCols = [[255,0,0],[0,15,255],[0,255,0],[255,65,0],[185,0,255],[255,220,185]];
     function renderControls() {
       const deck = safeDom('controlsDeck');
-      deck.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-        <button class="btn ${subMode === 'align' ? 'btn-primary' : ''}" id="atAlign">🌈 Check Strip Order &amp; Direction</button>
-        <button class="btn" data-solid="255,255,255">⚪ All White</button>
-        <button class="btn" data-solid="255,20,20">🔴 All Red</button>
-        <button class="btn" data-solid="20,255,40">🟢 All Green</button>
-        <button class="btn" data-solid="20,90,255">🔵 All Blue</button>
-        <button class="btn" data-solid="0,0,0">⚫ All Off</button>
+      const ord = appState.colorOrder || 'rgb';
+      deck.innerHTML = `<div style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+          <button class="btn ${subMode === 'align' ? 'btn-primary' : ''}" id="atAlign">🌈 Strip Order + Comet</button>
+          <button class="btn" data-solid="255,0,0">🔴 Solid Red</button>
+          <button class="btn" data-solid="0,255,0">🟢 Solid Green</button>
+          <button class="btn" data-solid="0,15,255">🔵 Solid Blue</button>
+          <button class="btn" data-solid="255,65,0">🟠 Solid Orange</button>
+          <button class="btn" data-solid="185,0,255">🟣 Solid Purple</button>
+          <button class="btn" data-solid="255,220,185">⚪ White</button>
+          <button class="btn" data-solid="0,0,0">⚫ Off</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:6px;border-top:1px solid var(--line)">
+          <span style="font-size:.82rem;font-weight:600;color:var(--mute)">If LED color looks swapped (e.g. Red shows Green):</span>
+          <select id="atColorOrder" style="background:var(--panel);border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:6px 10px;font-size:.84rem">
+            <option value="rgb" ${ord === 'rgb' ? 'selected' : ''}>Normal (RGB)</option>
+            <option value="grb" ${ord === 'grb' ? 'selected' : ''}>Swap Red &harr; Green (GRB)</option>
+            <option value="brg" ${ord === 'brg' ? 'selected' : ''}>BRG (Blue&rarr;Red&rarr;Green)</option>
+            <option value="rbg" ${ord === 'rbg' ? 'selected' : ''}>Swap Green &harr; Blue (RBG)</option>
+            <option value="bgr" ${ord === 'bgr' ? 'selected' : ''}>Swap Red &harr; Blue (BGR)</option>
+            <option value="gbr" ${ord === 'gbr' ? 'selected' : ''}>GBR</option>
+          </select>
+        </div>
       </div>`;
       safeDom('atAlign').onclick = () => { subMode = 'align'; renderControls(); };
       deck.querySelectorAll('[data-solid]').forEach(b => { b.onclick = () => { subMode = 'solid'; solidRgb = b.dataset.solid.split(',').map(Number); renderControls(); }; });
+      safeDom('atColorOrder').onchange = () => {
+        appState.colorOrder = safeDom('atColorOrder').value;
+        if (safeDom('cfgColorOrder')) safeDom('cfgColorOrder').value = appState.colorOrder;
+        saveState();
+      };
     }
     function updateAndDraw(now) {
       clearFrame(); const R = appState.rows, C = appState.cols;
       if (subMode === 'solid') {
         for (let r = 0; r < R; r++) fillSpan(r, 0, C - 1, solidRgb[0], solidRgb[1], solidRgb[2]);
-        safeDom('hudPrimary').textContent = 'Solid Color Test'; safeDom('hudSecondary').textContent = `RGB (${solidRgb.join(', ')})`;
+        safeDom('hudPrimary').textContent = 'Color Match Test'; safeDom('hudSecondary').textContent = `Sending RGB(${solidRgb.join(', ')}) • Order: ${(appState.colorOrder || 'rgb').toUpperCase()}`;
       } else {
         const comet = Math.floor((now / 14) % C);
         for (let r = 0; r < R; r++) {
           const [cr, cg, cb] = rowCols[r % rowCols.length];
-          fillSpan(r, 0, Math.min(C - 1, 10), cr, cg, cb); fillSpan(r, 12, C - 1, Math.round(cr * 0.22), Math.round(cg * 0.22), Math.round(cb * 0.22));
-          fillSpan(r, Math.max(0, comet - 3), Math.min(C - 1, comet + 2), 255, 255, 255);
+          fillSpan(r, 0, Math.min(C - 1, 10), cr, cg, cb); fillSpan(r, 12, C - 1, Math.round(cr * 0.25), Math.round(cg * 0.25), Math.round(cb * 0.25));
+          fillSpan(r, Math.max(0, comet - 3), Math.min(C - 1, comet + 2), 255, 220, 185);
         }
-        safeDom('hudPrimary').textContent = `${R} Strips × ${C} LEDs`; safeDom('hudSecondary').textContent = 'White dots should all travel the same direction!';
+        safeDom('hudPrimary').textContent = `${R} Strips × ${C} LEDs`; safeDom('hudSecondary').textContent = 'Top-to-Bottom: Red, Blue, Green, Orange, Purple, White';
       }
-      safeDom('canvasModeLabel').textContent = subMode === 'align' ? 'Strip Test Running' : 'Solid Test Color';
+      safeDom('canvasModeLabel').textContent = subMode === 'align' ? 'Strip Test Running' : 'Solid Color Match';
     }
     return {
-      howTip: 'Use this before gaming: make sure all 6 white moving dots travel the same direction across your wall. If odd rows go backwards, switch Zig-Zag in Setup!',
+      howTip: 'Tap Solid Red / Green / Blue below. If your LEDs light a different color than the screen, change LED Color Order below until Red = Red, Green = Green, Blue = Blue!',
       init: renderControls, restart: renderControls, updateAndDraw, onKey: () => {}
     };
   })();
@@ -1620,6 +1667,7 @@ footer{border-top:1px solid var(--line);padding:20px 0;text-align:center;color:v
     safeDom('canvasShell').classList.toggle('hidden', !appState.showPreview);
     safeDom('cfgRows').value = appState.rows; safeDom('cfgCols').value = appState.cols;
     safeDom('cfgWiring').value = appState.wiring; safeDom('cfgPixelScale').value = appState.pixelScale;
+    if (safeDom('cfgColorOrder')) safeDom('cfgColorOrder').value = appState.colorOrder || 'rgb';
     safeDom('cfgMaxPwr').value = appState.maxPwr; safeDom('cfgTargetFps').value = appState.targetFps;
     safeDom('cfgProto').value = appState.proto; safeDom('cfgStreamFps').value = appState.streamFps;
     safeDom('cfgBridgeUrl').value = appState.bridgeUrl; safeDom('cfgGamma').value = String(appState.gamma);
@@ -1677,6 +1725,7 @@ footer{border-top:1px solid var(--line);padding:20px 0;text-align:center;color:v
 
     safeDom('btnRebuildSegs').onclick = rebuildSegments;
     safeDom('cfgPixelScale').onchange = () => { appState.pixelScale = Math.max(1, Math.min(12, Number(safeDom('cfgPixelScale').value) || 5)); saveState(); GAMES[appState.activeGame].init(); };
+    if (safeDom('cfgColorOrder')) safeDom('cfgColorOrder').onchange = () => { appState.colorOrder = safeDom('cfgColorOrder').value; saveState(); if (appState.activeGame === 'align') AlignTestGame.init(); };
     safeDom('btnFlipOrder').onclick = () => { appState.segs.reverse(); appState.segs.forEach((s, i) => { s.id = i; }); renderSegmentTable(); saveState(); };
     safeDom('btnPushSegs').onclick = async () => {
       try { await Transport.apiPost('/json/state', { on: true, bri: appState.bri, seg: appState.segs.map(s => ({ id: s.id, start: s.start, stop: s.stop, rev: s.reverse, on: true, bri: 255 })) }); logMsg('Saved segments to WLED!', 'ok'); } catch (e) { logMsg(`Save failed: ${e.message}`, 'err'); }
