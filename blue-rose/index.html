@@ -184,9 +184,9 @@ const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 const GROW_DURATION = 7.6;
 
 const QUALITY_PRESETS = {
-  eco:    { rosePts: 28000, rosePetals: 22, bowPts: 17000, bowPetals: 18, budPetals: 11, budPts: 950,  leafMain: 1500, leafSide: 800,  stemPts: 1800, hairMult: 0.45, connMax: 2400, dust: 80,  maxDpr: 1.25, psBoost: 1.22 },
-  smooth: { rosePts: 42000, rosePetals: 28, bowPts: 25000, bowPetals: 22, budPetals: 12, budPts: 1250, leafMain: 2200, leafSide: 1150, stemPts: 2500, hairMult: 0.65, connMax: 3600, dust: 110, maxDpr: 1.50, psBoost: 1.12 },
-  ultra:  { rosePts: 72000, rosePetals: 32, bowPts: 48000, bowPetals: 24, budPetals: 13, budPts: 1650, leafMain: 3200, leafSide: 1700, stemPts: 3800, hairMult: 1.00, connMax: 6200, dust: 140, maxDpr: 2.00, psBoost: 1.00 },
+  eco:    { rosePts: 28000, rosePetals: 22, bowPts: 17000, bowPetals: 18, budPetals: 11, budPts: 950,  leafMain: 1500, leafSide: 800,  stemPts: 1800, dust: 80,  maxDpr: 1.25, psBoost: 1.24 },
+  smooth: { rosePts: 44000, rosePetals: 28, bowPts: 26000, bowPetals: 22, budPetals: 12, budPts: 1300, leafMain: 2200, leafSide: 1150, stemPts: 2500, dust: 110, maxDpr: 1.50, psBoost: 1.14 },
+  ultra:  { rosePts: 76000, rosePetals: 32, bowPts: 50000, bowPetals: 24, budPetals: 13, budPts: 1700, leafMain: 3200, leafSide: 1700, stemPts: 3800, dust: 140, maxDpr: 2.00, psBoost: 1.02 },
 };
 
 const cv = document.getElementById('gl');
@@ -210,12 +210,10 @@ const smooth = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 
 const mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 const norm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-// Balanced overhead light so full 360-degree rotation remains richly shaded on all sides
 const LIGHT = norm([-0.24, 0.76, 0.60]);
 const yNorm = y => clamp((y + 2.55) / 4.35, 0, 1);
 
-const PTS = [], HAIR = [], CONN = [];
-const surfSamples = [];
+const PTS = [];
 function put(arr, p, c, v, seed, flag, heart, gStart, gSpan) {
   arr.push(
     p[0], p[1], p[2],
@@ -317,10 +315,13 @@ function rosePetalSurface(o) {
   return { pos, width, inner };
 }
 
-function addRosePetal(fr, center, o, mode, nPts, nHair, layer, bloomStart) {
+function addRosePetal(fr, center, o, mode, nPts, layer, bloomStart) {
   const S = rosePetalSurface(o);
   for (let i = 0; i < nPts; i++) {
-    const u = Math.pow(rand(), 0.78), v = rnd(-1, 1), av = Math.abs(v);
+    // Crisp density along upper curled rose petal rims for clean luminous petal contours without line strings
+    const alongRim = (i % 7 === 0);
+    const u = alongRim ? rnd(0.84, 1.0) : Math.pow(rand(), 0.78);
+    const v = rnd(-1, 1), av = Math.abs(v);
     const P = S.pos(u, v), e = 0.005;
     const Pu = S.pos(u + e, v), Pv = S.pos(u, v + e);
     let nl = norm(cross([Pu[0] - P[0], Pu[1] - P[1], Pu[2] - P[2]], [Pv[0] - P[0], Pv[1] - P[1], Pv[2] - P[2]]));
@@ -364,26 +365,6 @@ function addRosePetal(fr, center, o, mode, nPts, nHair, layer, bloomStart) {
     const gStart = clamp(bloomStart + u * 0.11 + tierDelay + yNorm(W[1]) * 0.05, 0.02, 0.88);
     const gSpan = mode === 'sepal' ? 0.14 : 0.18;
     put(PTS, W, c, [0, 0, 0], rand(), 0, center, gStart, gSpan);
-    if (i % 16 === 0) surfSamples.push(W);
-  }
-
-  for (let i = 0; i < nHair; i++) {
-    const alongTop = i < nHair * 0.62;
-    const u = alongTop ? rnd(0.74, 1.0) : 0.14 + 0.86 * Math.pow(rand(), 0.75);
-    const v = alongTop ? rnd(-0.96, 0.96) : (rand() < 0.5 ? -1 : 1) * rnd(0.90, 1.0);
-    const P = S.pos(u, v);
-    const Q = S.pos(Math.min(1.02, u + 0.035 * rnd(-0.8, 1.8)), clamp(v * 1.15, -1.08, 1.08));
-    let d = norm([Q[0] - P[0], Q[1] - P[1], Q[2] - P[2]]);
-    d = norm([d[0] + rnd(-0.42, 0.42), d[1] + rnd(-0.42, 0.42), d[2] + rnd(-0.42, 0.42)]);
-    const len = o.L * rnd(0.03, 0.085) * (rand() < 0.09 ? 2.1 : 1.0) * (mode === 'sepal' ? 0.65 : 1.0);
-    const W = fr.pt(P), V = fr.dir(d).map(x => x * len);
-    const base = mode === 'sepal' ? [0.32, 0.58, 0.28] : mode === 'bow' ? [0.42, 0.68, 0.96] : [0.38, 0.74, 1.0];
-    const tip = mode === 'sepal' ? [0.62, 0.82, 0.54] : [0.88, 0.97, 1.0];
-    const seed = rand();
-    const gStart = clamp(bloomStart + u * 0.11 + (mode === 'sepal' ? 0.02 : 0.11) + yNorm(W[1]) * 0.05, 0.05, 0.90);
-    const gSpan = 0.16;
-    put(HAIR, W, base, V, seed, 0, center, gStart, gSpan);
-    put(HAIR, W, tip, V, seed, 1, center, gStart, gSpan);
   }
 }
 
@@ -405,8 +386,8 @@ function addRoseCenterStamens(fr, center, L, bloomStart) {
   }
 }
 
-function addSepalsAndCalyx(fr, center, L, petalCount, calyxStart, hairMult) {
-  const calyxPts = Math.round(1400 + 800 * hairMult);
+function addSepalsAndCalyx(fr, center, L, petalCount, calyxStart, stemRatio) {
+  const calyxPts = Math.round(1400 + 800 * stemRatio);
   for (let i = 0; i < calyxPts; i++) {
     const s = rand(), th = rnd(0, TAU);
     const rad = L * 0.165 * Math.pow(Math.sin(Math.PI * clamp(s * 0.82 + 0.08, 0.05, 0.95)), 0.75);
@@ -417,11 +398,9 @@ function addSepalsAndCalyx(fr, center, L, petalCount, calyxStart, hairMult) {
     const sh = (0.36 + 0.72 * diff) * rnd(0.82, 1.15);
     const col = mix3(C.sepalD, C.sepalL, smooth(0.15, 0.85, s) * 0.8);
     put(PTS, p, [Math.min(1, col[0] * sh), Math.min(1, col[1] * sh), Math.min(1, col[2] * sh)], [0, 0, 0], rand(), 0, center, clamp(calyxStart + s * 0.08, 0.02, 0.85), 0.14);
-    if (i % 24 === 0) surfSamples.push(p);
   }
   const baseAz = rnd(0, TAU);
-  const sepPts = Math.round(520 + 330 * hairMult);
-  const sepHair = Math.max(12, Math.round(32 * hairMult));
+  const sepPts = Math.round(520 + 330 * stemRatio);
   for (let s = 0; s < petalCount; s++) {
     const az = baseAz + s * TAU / petalCount + rnd(-0.12, 0.12);
     addRosePetal(fr, center, {
@@ -429,7 +408,7 @@ function addSepalsAndCalyx(fr, center, L, petalCount, calyxStart, hairMult) {
       phi0: rnd(1.75, 2.05), a1: rnd(0.28, 0.55), a2: rnd(0.10, 0.30),
       lip: rnd(0.15, 0.35), lipEdge: 0.03, tw: rnd(-0.30, 0.30), bend: rnd(-0.06, 0.06),
       k: 0.18, ruf: 0.06, fr: 10, ph: rnd(0, TAU), notch: 0,
-    }, 'sepal', sepPts, sepHair, 1.0, calyxStart + 0.04);
+    }, 'sepal', sepPts, 1.0, calyxStart + 0.04);
   }
 }
 
@@ -439,14 +418,14 @@ function addRose(center, axis, L, opts, cfg) {
   const bow = !!opts.bow;
   const totalPetals = bow ? cfg.bowPetals : cfg.rosePetals;
   const ptsBudget = bow ? cfg.bowPts : cfg.rosePts;
-  const hairBudget = Math.round((bow ? 1800 : 2800) * cfg.hairMult);
   const mode = bow ? 'bow' : 'rose';
+  const detailRatio = cfg.stemPts / 3800;
 
   const yB = yNorm(center[1]);
   const calyxStart = 0.22 + yB * 0.30;
   const bloomStart = 0.28 + yB * 0.32;
 
-  addSepalsAndCalyx(fr, center, L * 0.85, 5, calyxStart, cfg.hairMult);
+  addSepalsAndCalyx(fr, center, L * 0.85, 5, calyxStart, detailRatio);
   if (!bow) addRoseCenterStamens(fr, center, L * 0.75, bloomStart);
 
   for (let m = 0; m < totalPetals; m++) {
@@ -465,7 +444,6 @@ function addRose(center, axis, L, opts, cfg) {
     const lip = bow ? (0.3 + 0.8 * layer) : (0.14 + 0.95 * smooth(0.18, 1.0, layer));
 
     const pPts = Math.round((ptsBudget / totalPetals) * (0.58 + 0.84 * layer));
-    const pHair = Math.round((hairBudget / totalPetals) * (0.65 + 0.70 * layer));
 
     addRosePetal(fr, center, {
       L: pLen, W: pWid, az, r0, z0, phi0, a1, a2, lip,
@@ -476,7 +454,7 @@ function addRose(center, axis, L, opts, cfg) {
       ruf: 0.04 + 0.08 * layer,
       fr: rnd(10, 18), ph: rnd(0, TAU),
       notch: 0.09 * smooth(0.3, 1.0, layer),
-    }, mode, pPts, pHair, layer, bloomStart);
+    }, mode, pPts, layer, bloomStart);
   }
 }
 
@@ -486,8 +464,9 @@ function addRoseBud(center, axis, L, cfg) {
   const yB = yNorm(center[1]);
   const calyxStart = 0.26 + yB * 0.32;
   const bloomStart = 0.34 + yB * 0.32;
+  const detailRatio = cfg.stemPts / 3800;
 
-  const cupPts = Math.round(1400 + 1000 * cfg.hairMult);
+  const cupPts = Math.round(1400 + 1000 * detailRatio);
   for (let i = 0; i < cupPts; i++) {
     const s = rand(), th = rnd(0, TAU);
     const rad = L * 0.24 * Math.pow(Math.sin(Math.PI * clamp(s * 0.88 + 0.06, 0.05, 0.94)), 0.72);
@@ -497,20 +476,17 @@ function addRoseBud(center, axis, L, cfg) {
     const sh = (0.36 + 0.72 * Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2])) * rnd(0.85, 1.15);
     const c = mix3(C.sepalD, C.sepalL, smooth(0.1, 0.9, s));
     put(PTS, p, [Math.min(1, c[0] * sh), Math.min(1, c[1] * sh), Math.min(1, c[2] * sh)], [0, 0, 0], rand(), 0, center, clamp(calyxStart + s * 0.08, 0.05, 0.88), 0.15);
-    if (i % 18 === 0) surfSamples.push(p);
   }
-  const sepPts = Math.round(600 + 350 * cfg.hairMult);
-  const sepHair = Math.max(18, Math.round(55 * cfg.hairMult));
+  const sepPts = Math.round(600 + 350 * detailRatio);
   for (let s = 0; s < 5; s++) {
     const az = base + s * TAU / 5 + rnd(-0.1, 0.1);
     addRosePetal(fr, center, {
       L: L * rnd(0.74, 0.86), W: L * 0.16, az, r0: L * 0.18, z0: L * 0.12,
       phi0: rnd(0.18, 0.38), a1: -0.25, a2: 0.65, lip: 0.42, lipEdge: 0.04,
       tw: rnd(-0.2, 0.2), bend: 0, k: 0.36, ruf: 0.06, fr: 8, ph: rnd(0, TAU), notch: 0,
-    }, 'sepal', sepPts, sepHair, 1.0, calyxStart + 0.04);
+    }, 'sepal', sepPts, 1.0, calyxStart + 0.04);
   }
   const nBudPetals = cfg.budPetals;
-  const budHair = Math.max(25, Math.round(80 * cfg.hairMult));
   for (let m = 0; m < nBudPetals; m++) {
     const layer = m / (nBudPetals - 1);
     const az = base + m * GOLDEN_ANGLE + rnd(-0.08, 0.08);
@@ -522,11 +498,11 @@ function addRoseBud(center, axis, L, cfg) {
       lip: 0.08 + 0.26 * Math.pow(layer, 1.5), lipEdge: 0.05 * layer,
       tw: 0.48 - 0.18 * layer, bend: 0.12, k: 0.56, ruf: 0.03,
       fr: 10, ph: rnd(0, TAU), notch: 0.04,
-    }, 'rose', cfg.budPts, budHair, layer * 0.65, bloomStart);
+    }, 'rose', cfg.budPts, layer * 0.65, bloomStart);
   }
 }
 
-function addRoseLeaflet(fr, sprigOrigin, leafStart, az, L, r0, z0, nPts, nHair) {
+function addRoseLeaflet(fr, sprigOrigin, leafStart, az, L, r0, z0, nPts) {
   const S = rosePetalSurface({
     L, W: L * 0.34, az, r0, z0,
     phi0: rnd(1.05, 1.35), a1: rnd(0.22, 0.48), a2: rnd(0.05, 0.25),
@@ -548,28 +524,15 @@ function addRoseLeaflet(fr, sprigOrigin, leafStart, az, L, r0, z0, nPts, nHair) 
     const diff = Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
     const sh = (0.38 + 0.74 * diff) * rnd(0.84, 1.14);
     put(PTS, W, [Math.min(1, c[0] * sh), Math.min(1, c[1] * sh), Math.min(1, c[2] * sh)], [0, 0, 0], rand(), 0, sprigOrigin, clamp(leafStart + u * 0.14, 0.05, 0.86), 0.16);
-    if (i % 18 === 0) surfSamples.push(W);
-  }
-  for (let i = 0; i < nHair; i++) {
-    const u = 0.1 + 0.9 * rand(), v = rand() < 0.5 ? -1 : 1;
-    const P = S.pos(u, v), Q = S.pos(Math.min(1.02, u + 0.04), v * 1.12);
-    let d = norm([Q[0] - P[0] + rnd(-0.3, 0.3), Q[1] - P[1] + rnd(-0.3, 0.3), Q[2] - P[2] + rnd(-0.3, 0.3)]);
-    const W = fr.pt(P), V = fr.dir(d).map(x => x * L * rnd(0.025, 0.06));
-    const seed = rand();
-    const gStart = clamp(leafStart + u * 0.14 + 0.03, 0.08, 0.88);
-    put(HAIR, W, [0.35, 0.62, 0.30], V, seed, 0, sprigOrigin, gStart, 0.14);
-    put(HAIR, W, [0.68, 0.88, 0.56], V, seed, 1, sprigOrigin, gStart, 0.14);
   }
 }
 
 function addRoseLeafSprig(origin, axis, az, L, customStart, cfg) {
   const fr = frame(origin, axis);
   const leafStart = customStart !== undefined ? customStart : (0.09 + yNorm(origin[1]) * 0.34);
-  const hM = Math.max(20, Math.round(95 * cfg.hairMult));
-  const hS = Math.max(12, Math.round(55 * cfg.hairMult));
-  addRoseLeaflet(fr, origin, leafStart, az, L * 0.68, L * 0.14, 0, cfg.leafMain, hM);
-  addRoseLeaflet(fr, origin, leafStart + 0.03, az + 0.62, L * 0.45, L * 0.04, 0, cfg.leafSide, hS);
-  addRoseLeaflet(fr, origin, leafStart + 0.03, az - 0.62, L * 0.45, L * 0.04, 0, cfg.leafSide, hS);
+  addRoseLeaflet(fr, origin, leafStart, az, L * 0.68, L * 0.14, 0, cfg.leafMain);
+  addRoseLeaflet(fr, origin, leafStart + 0.03, az + 0.62, L * 0.45, L * 0.04, 0, cfg.leafSide);
+  addRoseLeaflet(fr, origin, leafStart + 0.03, az - 0.62, L * 0.45, L * 0.04, 0, cfg.leafSide);
 }
 
 function addStemAndThorns(a, ctrl, b, rad, stemPts) {
@@ -582,7 +545,6 @@ function addStemAndThorns(a, ctrl, b, rad, stemPts) {
     const p = [c[0] + n[0] * rad, c[1], c[2] + n[2] * rad];
     const sh = (0.34 + 0.70 * Math.max(0, Math.abs(n[0] * LIGHT[0]) + Math.abs(n[2] * LIGHT[2]))) * rnd(0.8, 1.15);
     put(PTS, p, [0.16 * sh, 0.40 * sh, 0.14 * sh], [0, 0, 0], rand(), 0, c, stemUp * headReachT, 0.12);
-    if (i % 40 === 0) surfSamples.push(p);
   }
   for (let thIdx = 0; thIdx < 4; thIdx++) {
     const t = 0.20 + thIdx * 0.18 + rnd(-0.04, 0.04);
@@ -693,9 +655,7 @@ const U = {};
 for (const n of ['uR', 'uT', 'uGrow', 'uF', 'uAsp', 'uPs', 'uZoom', 'uAlpha', 'uBias', 'uHair']) U[n] = gl.getUniformLocation(prog, n);
 
 const B = {
-  pts:  { b: gl.createBuffer(), n: 0 },
-  hair: { b: gl.createBuffer(), n: 0 },
-  conn: { b: gl.createBuffer(), n: 0 },
+  pts: { b: gl.createBuffer(), n: 0 },
 };
 
 function uploadBuf(slot, arr) {
@@ -739,7 +699,7 @@ async function buildAndPrerenderScene(presetKey) {
   await nextPaint();
   if (myGen !== buildGeneration) return;
 
-  PTS.length = 0; HAIR.length = 0; CONN.length = 0; surfSamples.length = 0;
+  PTS.length = 0;
   resetSeed();
 
   const root = [0.08, -2.55, -0.38];
@@ -808,43 +768,11 @@ async function buildAndPrerenderScene(presetKey) {
     put(PTS, p, [col[0] * sh, col[1] * sh, col[2] * sh], [0, 0, 0], rand(), 0, p, 0.45 + yNorm(p[1]) * 0.40, 0.16);
   }
 
-  setPreProgress(90, 'Spinning frost silk filaments');
-  await nextPaint();
-  if (myGen !== buildGeneration) return;
-
-  const bins = new Map(), bh = 0.024;
-  surfSamples.forEach((p, i) => {
-    const k = Math.floor(p[1] / bh);
-    if (!bins.has(k)) bins.set(k, []);
-    bins.get(k).push(i);
-  });
-  let made = 0, guard = 0;
-  while (made < cfg.connMax && guard++ < 180000) {
-    const a = surfSamples[rand() * surfSamples.length | 0];
-    const row = bins.get(Math.floor(a[1] / bh) + (rand() * 3 | 0) - 1);
-    if (!row) continue;
-    const b = surfSamples[row[rand() * row.length | 0]];
-    const dx = Math.abs(a[0] - b[0]);
-    if (dx < 0.25 || dx > 1.32) continue;
-    // Place silk bridge gently along midpoint depth so it reads nicely from every 360-degree angle
-    const z = 0.5 * (a[2] + b[2]) + rnd(-0.18, 0.14);
-    const g = rnd(0.32, 0.92);
-    const col = [g * 0.45, g * 0.76, g];
-    const pa = [a[0], a[1], z], pb = [b[0], b[1], z];
-    const mid = [(pa[0] + pb[0]) * 0.5, (pa[1] + pb[1]) * 0.5, z];
-    const connStart = 0.30 + yNorm(mid[1]) * 0.48;
-    put(CONN, pa, col, [0, 0, 0], rand(), 0, mid, connStart, 0.20);
-    put(CONN, pb, col, [0, 0, 0], rand(), 0, mid, connStart, 0.20);
-    made++;
-  }
-
-  setPreProgress(96, 'Pre-warming GPU buffers');
+  setPreProgress(92, 'Uploading & warming GPU buffers');
   await nextPaint();
   if (myGen !== buildGeneration) return;
 
   uploadBuf(B.pts, PTS);
-  uploadBuf(B.hair, HAIR);
-  uploadBuf(B.conn, CONN);
   resize();
 
   // GPU shader pre-warmup across key stages so animation begins at locked smooth FPS
@@ -1060,21 +988,6 @@ function renderSceneAt(tVal, growVal) {
     gl.uniform1f(U.uBias, 0);
     bind(B.pts);
     gl.drawArrays(gl.POINTS, 0, B.pts.n);
-  }
-
-  gl.enable(gl.BLEND);
-  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-  gl.depthMask(false);
-  if (B.conn.n > 0) {
-    gl.uniform1f(U.uAlpha, 0.22);
-    bind(B.conn);
-    gl.drawArrays(gl.LINES, 0, B.conn.n);
-  }
-  if (B.hair.n > 0) {
-    gl.uniform1f(U.uAlpha, 0.72);
-    gl.uniform1f(U.uBias, 0.004);
-    bind(B.hair);
-    gl.drawArrays(gl.LINES, 0, B.hair.n);
   }
 }
 
