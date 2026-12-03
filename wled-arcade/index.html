@@ -576,7 +576,7 @@ footer{
           </div>
           <div class="field">
             <label for="cfgBridgeUrl">Bridge URL</label>
-            <input id="cfgBridgeUrl" type="text" value="http://127.0.0.1:8787">
+            <input id="cfgBridgeUrl" type="text" value="http://127.0.0.1:18787">
           </div>
           <div class="field">
             <label for="cfgGamma">Color Contrast / Gamma</label>
@@ -588,7 +588,7 @@ footer{
           </div>
         </div>
         <p style="font-size:.82rem;color:var(--mute);margin-bottom:8px">
-          <strong>Bridge Mode:</strong> Double-click <code>Run_WLED_Arcade.bat</code> to run local WebSocket&rarr;UDP forwarding on port <code>8787</code>. Works seamlessly even when viewing this page over HTTPS.<br>
+          <strong>Bridge Mode:</strong> Double-click <code>Run_WLED_Arcade.bat</code> to run local WebSocket&rarr;UDP forwarding on port <code>18787</code>. Works seamlessly even when viewing this page over HTTPS.<br>
           <strong>Direct JSON RLE Mode:</strong> Sends compressed LED runs directly to <code>/json/state</code> when running offline or over HTTP without Python (best for Color Sort, Snake, Pac-Man at ~10–18 FPS).
         </p>
         <button id="btnResetDefaults" class="btn btn-sm">Reset All Arcade Defaults</button>
@@ -649,7 +649,7 @@ footer{
       pixelScale: 5,
       proto: 'auto',
       streamFps: 35,
-      bridgeUrl: 'http://127.0.0.1:8787',
+      bridgeUrl: 'http://127.0.0.1:18787',
       gamma: 1.0,
       maxPwr: 4000,
       targetFps: 60,
@@ -664,7 +664,9 @@ footer{
   let appState = (() => {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      return saved ? Object.assign(defaultState(), saved) : defaultState();
+      const st = saved ? Object.assign(defaultState(), saved) : defaultState();
+      if (st.bridgeUrl === 'http://127.0.0.1:8787') st.bridgeUrl = 'http://127.0.0.1:18787';
+      return st;
     } catch {
       return defaultState();
     }
@@ -832,18 +834,32 @@ footer{
     }
 
     async function checkBridge() {
-      try {
-        const ctrl = new AbortController();
-        const tid = setTimeout(() => ctrl.abort(), 900);
-        const res = await fetch(`${appState.bridgeUrl.replace(/\/+$/, '')}/health`, { signal: ctrl.signal });
-        clearTimeout(tid);
-        if (res.ok) {
-          bridgeAlive = true;
-          openWs();
-          updateBadges();
-          return true;
-        }
-      } catch {}
+      const candidates = [appState.bridgeUrl.replace(/\/+$/, ''), 'http://127.0.0.1:18787', 'http://127.0.0.1:18788'];
+      const seen = new Set();
+      for (const base of candidates) {
+        if (!base || seen.has(base)) continue;
+        seen.add(base);
+        try {
+          const ctrl = new AbortController();
+          const tid = setTimeout(() => ctrl.abort(), 900);
+          const res = await fetch(`${base}/health`, { signal: ctrl.signal });
+          clearTimeout(tid);
+          if (res.ok) {
+            const info = await res.json();
+            if (info && info.service === 'ahteshamtech-wled-arcade-bridge') {
+              if (appState.bridgeUrl !== base) {
+                appState.bridgeUrl = base;
+                const el = safeDom('cfgBridgeUrl');
+                if (el) el.value = base;
+              }
+              bridgeAlive = true;
+              openWs();
+              updateBadges();
+              return true;
+            }
+          }
+        } catch {}
+      }
       bridgeAlive = false;
       wsReady = false;
       updateBadges();
