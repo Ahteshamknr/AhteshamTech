@@ -406,6 +406,10 @@ footer{border-top:1px solid var(--line);padding:20px 0;text-align:center;color:v
       <span class="g-ico">🟡</span>
       <span class="g-txt"><span class="g-name">Pac-Man</span><span class="g-sub">5 Maze Levels</span></span>
     </button>
+    <button class="game-pill" data-game="versus">
+      <span class="g-ico">🤝</span>
+      <span class="g-txt"><span class="g-name">2P Versus</span><span class="g-sub">2 Phones / Wi-Fi</span></span>
+    </button>
     <button class="game-pill" data-game="tetris">
       <span class="g-ico">🧱</span>
       <span class="g-txt"><span class="g-name">Tetris</span><span class="g-sub">Stack &amp; Clear Lines</span></span>
@@ -747,9 +751,17 @@ footer{border-top:1px solid var(--line);padding:20px 0;text-align:center;color:v
     if (err) cb.reject(new Error(err)); else cb.resolve({ status, body });
   };
 
+  window.__onRemoteP2Message = raw => {
+    try {
+      const msg = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      if (window.__versusHandler) window.__versusHandler(msg);
+    } catch {}
+  };
+
   const Transport = (() => {
     let bridgeAlive = false, ws = null, wsReady = false, wledWs = null, wledWsReady = false;
     let lastSendMs = 0, frameCount = 0, fpsTimer = performance.now(), jsonBusy = false, wledConnected = false, lastSegSig = [];
+    let lastRoomPushMs = 0;
     const enc = new TextEncoder();
 
     function updateBadges(fpsText = null) {
@@ -801,6 +813,7 @@ footer{border-top:1px solid var(--line);padding:20px 0;text-align:center;color:v
         ws = new WebSocket(appState.bridgeUrl.replace(/^http/i, 'ws').replace(/\/+$/, '') + '/ws');
         ws.binaryType = 'arraybuffer';
         ws.onopen = () => { wsReady = true; updateBadges(); logMsg('Connected to PC 60 FPS Bridge.', 'ok'); };
+        ws.onmessage = ev => { if (typeof ev.data === 'string') window.__onRemoteP2Message(ev.data); };
         ws.onclose = () => { wsReady = false; updateBadges(); };
         ws.onerror = () => { wsReady = false; updateBadges(); };
       } catch { wsReady = false; }
@@ -931,7 +944,29 @@ footer{border-top:1px solid var(--line);padding:20px 0;text-align:center;color:v
       try { await apiPost('/json/state', { live: false, seg: appState.segs.map(s => ({ id: s.id, frz: false })) }); logMsg('Stopped game — WLED returned to normal mode.', 'ok'); } catch {}
     }
 
-    return { checkBridge, openDirectWledWs, apiGet, apiPost, discover, pushFrame, releaseWled, setWledConnected: f => { wledConnected = f; lastSegSig = []; updateBadges(); }, updateBadges };
+    async function start2PRoom() {
+      if (HAS_ANDROID() && window.WledNative.startRoom) {
+        return JSON.parse(window.WledNative.startRoom());
+      }
+      if (bridgeAlive) {
+        const r = await fetch(`${appState.bridgeUrl.replace(/\/+$/, '')}/room/info`);
+        if (r.ok) return await r.json();
+      }
+      return { ok: false, error: 'Start Android App or PC Bridge to host Wi-Fi Player 2.' };
+    }
+
+    function sendRoomState(stObj, force = false) {
+      const now = performance.now();
+      if (!force && now - lastRoomPushMs < 140) return;
+      lastRoomPushMs = now;
+      if (HAS_ANDROID() && window.WledNative.sendRoomState) {
+        window.WledNative.sendRoomState(JSON.stringify(stObj));
+      } else if (wsReady && ws && ws.readyState === 1) {
+        ws.send(JSON.stringify({ cmd: 'room_state', state: stObj }));
+      }
+    }
+
+    return { checkBridge, openDirectWledWs, apiGet, apiPost, discover, pushFrame, releaseWled, start2PRoom, sendRoomState, setWledConnected: f => { wledConnected = f; lastSegSig = []; updateBadges(); }, updateBadges };
   })();
 
   /* ======================== LED MIRROR CANVAS ======================== */
@@ -1153,6 +1188,12 @@ footer{border-top:1px solid var(--line);padding:20px 0;text-align:center;color:v
 
   /* ======================== GAME 2: PAC-MAN ======================== */
   const PacManGame = (() => {
+    const DOT_THEMES = [
+      { label: 'Dots: Green', rgb: [0, 255, 45] },
+      { label: 'Dots: Hot Pink', rgb: [255, 0, 145] },
+      { label: 'Dots: Cyan', rgb: [0, 215, 255] }
+    ];
+    let dotThemeIdx = 0;
     let score = 0, lives = 3, level = 1, paused = false, gameOver = false;
     let pac = { r: 2, c: 1, dr: 0, dc: 1, nextDr: 0, nextDc: 1 }, ghosts = [], walls = [], pellets = [], frightUntil = 0, lastTick = 0, ghostTick = 0;
     function buildMap() {
@@ -1169,13 +1210,18 @@ footer{border-top:1px solid var(--line);padding:20px 0;text-align:center;color:v
       pac = { r: Math.floor(R / 2), c: 1, dr: 0, dc: 1, nextDr: 0, nextDc: 1 };
       walls[pac.r][pac.c] = false; pellets[pac.r][pac.c] = 0;
       [[0, 1], [0, C - 2], [R - 1, 1], [R - 1, C - 2]].forEach(([pr, pc]) => { walls[pr][pc] = false; pellets[pr][pc] = 2; });
-      const gc = [[255, 30, 50], [255, 110, 210], [0, 230, 255], [255, 155, 0]];
+      const gc = [[255, 0, 0], [255, 0, 150], [0, 220, 255], [255, 65, 0]];
       ghosts = gc.slice(0, Math.min(4, 2 + Math.floor((level + 1) / 2))).map((rgb, i) => ({ r: i % R, c: Math.max(6, C - 3 - i * 3), dr: 0, dc: i % 2 ? -1 : 1, rgb, homeR: i % R, homeC: Math.max(6, C - 3 - i * 3) }));
       ghosts.forEach(g => { walls[g.r][g.c] = false; });
     }
     function resetGame() { score = 0; lives = 3; level = 1; paused = false; gameOver = false; frightUntil = 0; buildMap(); renderControls(); }
     const setDir = (dr, dc) => { pac.nextDr = dr; pac.nextDc = dc; };
-    function renderControls() { renderDpadControls(setDir, [{ label: `Switch Maze (${((level - 1) % 5) + 1}/5)`, cls: 'btn-amber', onClick: () => { level++; buildMap(); renderControls(); } }]); }
+    function renderControls() {
+      renderDpadControls(setDir, [
+        { label: DOT_THEMES[dotThemeIdx].label, cls: 'btn-live', onClick: () => { dotThemeIdx = (dotThemeIdx + 1) % DOT_THEMES.length; renderControls(); } },
+        { label: `Switch Maze (${((level - 1) % 5) + 1}/5)`, cls: 'btn-amber', onClick: () => { level++; buildMap(); renderControls(); } }
+      ]);
+    }
     function updateAndDraw(now) {
       const R = appState.rows, C = logicalCols();
       if (!paused && !gameOver) {
@@ -1213,21 +1259,292 @@ footer{border-top:1px solid var(--line);padding:20px 0;text-align:center;color:v
         }
       }
       clearFrame(); const fright = now < frightUntil, blink = (Math.floor(now / 150) % 2) === 0;
+      const dotRgb = DOT_THEMES[dotThemeIdx].rgb;
       for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
-        if (walls[r][c]) fillLogicalCell(r, c, [16, 48, 165]);
-        else if (pellets[r][c] === 1) setLed(r, c * appState.pixelScale + Math.floor(appState.pixelScale / 2), 95, 80, 45);
-        else if (pellets[r][c] === 2) fillLogicalCell(r, c, blink ? [255, 210, 90] : [130, 90, 20]);
+        if (walls[r][c]) fillLogicalCell(r, c, [0, 8, 120]);
+        else if (pellets[r][c] === 1) setLed(r, c * appState.pixelScale + Math.floor(appState.pixelScale / 2), dotRgb[0], dotRgb[1], dotRgb[2]);
+        else if (pellets[r][c] === 2) fillLogicalCell(r, c, blink ? [255, 0, 190] : [95, 0, 75]);
       }
-      fillLogicalCell(pac.r, pac.c, gameOver ? [255, 30, 30] : ((Math.floor(now / 110) % 2) ? [255, 230, 0] : [200, 175, 0]));
-      ghosts.forEach(g => fillLogicalCell(g.r, g.c, fright ? (blink ? [40, 90, 255] : [210, 230, 255]) : g.rgb));
+      fillLogicalCell(pac.r, pac.c, gameOver ? [255, 0, 0] : ((Math.floor(now / 110) % 2) ? [255, 130, 0] : [180, 80, 0]));
+      ghosts.forEach(g => fillLogicalCell(g.r, g.c, fright ? (blink ? [0, 45, 255] : [0, 210, 140]) : g.rgb));
       safeDom('hudPrimary').textContent = `Level ${level} • Score ${score}`;
       safeDom('hudSecondary').textContent = gameOver ? 'Game Over' : (fright ? `Power Mode! (${lives} Lives)` : `${lives} Lives Left`);
       safeDom('canvasModeLabel').textContent = `Pac-Man Maze ${((level - 1) % 5) + 1}`;
     }
     return {
-      howTip: 'Use arrows or swipe on the LED strip bar to eat dots. Grab big flashing gold orbs to chase ghosts!',
+      howTip: 'Eat bright green dots (tap Dots button to change dot color!) and purple power orbs. Zero washed-out white LEDs!',
       init: () => { if (!walls.length) resetGame(); else renderControls(); }, restart: resetGame, togglePause: () => (paused = !paused), updateAndDraw,
       onKey: e => { const k = e.key.toLowerCase(); if (k === 'arrowup' || k === 'w') { e.preventDefault(); setDir(-1, 0); } else if (k === 'arrowdown' || k === 's') { e.preventDefault(); setDir(1, 0); } else if (k === 'arrowleft' || k === 'a') { e.preventDefault(); setDir(0, -1); } else if (k === 'arrowright' || k === 'd') { e.preventDefault(); setDir(0, 1); } }
+    };
+  })();
+
+  /* ======================== GAME 2B: 2-PLAYER VERSUS (MULTI-DEVICE WI-FI ARENA) ======================== */
+  const Versus2PGame = (() => {
+    let subMode = 'tug2p'; // 'tug2p' | 'pong2p' | 'duel2p'
+    let p1Score = 0, p2Score = 0, roundWinner = '', paused = false;
+    let tugPos = 0.5; // 0..1 across 150 LEDs (1 = P1 wins, 0 = P2 wins)
+    let p1Paddle = 2, p2Paddle = 2, ball = { r: 2.5, c: 15, dr: 0.16, dc: 0.65 }, smashBoost = 0;
+    let p1Shots = [], p2Shots = [];
+    let lastTick = 0, flashUntil = 0;
+    let roomInfo = null, remotePlayers = 0, clientWs = null, clientConnected = false;
+
+    window.__versusHandler = msg => {
+      if (!msg) return;
+      if (msg.type === 'joined' || msg.type === 'left') {
+        remotePlayers = msg.players || 0;
+        renderControls();
+        Transport.sendRoomState({ mode: modeTitle(), p1: p1Score, p2: p2Score, status: roundWinner || 'Playing' }, true);
+      } else if (msg.type === 'p2_input') {
+        handlePlayerInput(2, msg.action);
+      }
+    };
+
+    const modeTitle = () => subMode === 'tug2p' ? 'Light Tug-of-War' : (subMode === 'pong2p' ? '2P Neon Pong' : '2P Laser Duel');
+
+    function resetRound(fullReset = false) {
+      if (fullReset) { p1Score = 0; p2Score = 0; }
+      roundWinner = ''; paused = false; smashBoost = 0;
+      tugPos = 0.5;
+      const R = appState.rows, C = logicalCols();
+      p1Paddle = Math.max(0, Math.floor(R / 2) - 1); p2Paddle = p1Paddle;
+      ball = { r: R / 2, c: Math.floor(C / 2), dr: (Math.random() < 0.5 ? 1 : -1) * 0.15, dc: (Math.random() < 0.5 ? 1 : -1) * 0.68 };
+      p1Shots = []; p2Shots = [];
+      Transport.sendRoomState({ mode: modeTitle(), p1: p1Score, p2: p2Score, status: 'Go!' }, true);
+      renderControls();
+    }
+
+    function handlePlayerInput(player, action) {
+      if (paused) return;
+      if (roundWinner) {
+        if (action === 'action') resetRound(false);
+        return;
+      }
+      const R = appState.rows, C = logicalCols();
+      if (subMode === 'tug2p') {
+        if (action === 'action' || (player === 1 && action === 'up') || (player === 2 && action === 'up')) {
+          tugPos += (player === 1 ? 0.025 : -0.025);
+          SoundFX.tone(player === 1 ? 520 : 390, 0.04, 'triangle', 0.05);
+          if (tugPos >= 0.98) { p1Score++; roundWinner = 'Player 1 (Blue) Wins Round!'; flashUntil = performance.now() + 900; SoundFX.win(); Transport.sendRoomState({ mode: modeTitle(), p1: p1Score, p2: p2Score, status: roundWinner }, true); renderControls(); }
+          else if (tugPos <= 0.02) { p2Score++; roundWinner = 'Player 2 (Pink) Wins Round!'; flashUntil = performance.now() + 900; SoundFX.win(); Transport.sendRoomState({ mode: modeTitle(), p1: p1Score, p2: p2Score, status: roundWinner }, true); renderControls(); }
+        }
+      } else if (subMode === 'pong2p') {
+        if (action === 'up') { if (player === 1) p1Paddle = Math.max(0, p1Paddle - 1); else p2Paddle = Math.max(0, p2Paddle - 1); }
+        else if (action === 'down') { if (player === 1) p1Paddle = Math.min(Math.max(0, R - 2), p1Paddle + 1); else p2Paddle = Math.min(Math.max(0, R - 2), p2Paddle + 1); }
+        else if (action === 'action') smashBoost = player;
+      } else if (subMode === 'duel2p') {
+        if (action === 'up') { if (player === 1) p1Paddle = Math.max(0, p1Paddle - 1); else p2Paddle = Math.max(0, p2Paddle - 1); }
+        else if (action === 'down') { if (player === 1) p1Paddle = Math.min(Math.max(0, R - 1), p1Paddle + 1); else p2Paddle = Math.min(Math.max(0, R - 1), p2Paddle + 1); }
+        else if (action === 'action') {
+          if (player === 1 && p1Shots.length < 4) { p1Shots.push({ r: p1Paddle, c: 2 }); SoundFX.shoot(); }
+          else if (player === 2 && p2Shots.length < 4) { p2Shots.push({ r: p2Paddle, c: C - 3 }); SoundFX.shoot(); }
+        }
+      }
+    }
+
+    async function hostRoom() {
+      const res = await Transport.start2PRoom();
+      if (res && res.ok) {
+        roomInfo = res; remotePlayers = res.players || 0;
+        logMsg(`2P Room live at ${res.url}`, 'ok');
+      } else {
+        logMsg(res?.error || 'Could not start 2P Host.', 'err');
+      }
+      renderControls();
+    }
+
+    function joinRemoteHost(hostIp) {
+      const clean = (hostIp || '').trim();
+      if (!clean) return;
+      if (clientWs) { try { clientWs.close(); } catch {} }
+      const tryUrls = [`ws://${clean}:18790/ws`, `ws://${clean}:18787/p2ws`];
+      let idx = 0;
+      const attempt = () => {
+        if (idx >= tryUrls.length) { logMsg(`Could not reach Host at ${clean}. Check Wi-Fi & IP.`, 'err'); clientConnected = false; renderControls(); return; }
+        const ws = new WebSocket(tryUrls[idx++]);
+        ws.onopen = () => {
+          clientWs = ws; clientConnected = true;
+          logMsg(`Joined Friend's Host at ${clean}! Use Pink P2 Pad below.`, 'ok');
+          renderControls();
+        };
+        ws.onerror = () => { if (!clientConnected) attempt(); };
+        ws.onclose = () => { if (clientWs === ws) { clientConnected = false; renderControls(); } };
+        ws.onmessage = e => {
+          try {
+            const d = JSON.parse(e.data);
+            safeDom('hudPrimary').textContent = `P1 ${d.p1} — ${d.p2} P2`;
+            safeDom('hudSecondary').textContent = `${d.mode || ''} • ${d.status || ''}`;
+          } catch {}
+        };
+      };
+      attempt();
+    }
+
+    function sendP2OrLocal(act) {
+      if (clientConnected && clientWs && clientWs.readyState === 1) {
+        clientWs.send(JSON.stringify({ type: 'p2_input', action: act }));
+        SoundFX.select();
+      } else {
+        handlePlayerInput(2, act);
+      }
+    }
+
+    function renderControls() {
+      const deck = safeDom('controlsDeck');
+      const roomBanner = roomInfo
+        ? `<div style="background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.4);border-radius:10px;padding:8px 11px;font-size:.82rem;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
+             <div><strong>Phone 2 Link:</strong> <code style="color:#34d399;font-size:.88rem">${roomInfo.url}</code> &bull; Players Joined: <strong>${remotePlayers}</strong></div>
+             <div style="display:flex;gap:6px"><button id="vpShare" class="btn btn-sm btn-live">Share Link</button></div>
+           </div>`
+        : `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+             <button id="vpHost" class="btn btn-sm btn-primary">📡 Host Room for Phone 2</button>
+             <span style="font-size:.78rem;color:var(--mute)">or Join Friend:</span>
+             <input id="vpJoinIp" type="text" placeholder="Host Phone IP" style="width:128px;background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:5px 8px;font-size:.8rem">
+             <button id="vpJoinBtn" class="btn btn-sm btn-amber">${clientConnected ? '🟢 Joined P2' : 'Join Host'}</button>
+           </div>`;
+
+      const modeBtns = `
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+          <button class="btn btn-sm ${subMode === 'tug2p' ? 'btn-primary' : ''}" data-vp="tug2p">⚡ Tug-of-War</button>
+          <button class="btn btn-sm ${subMode === 'pong2p' ? 'btn-primary' : ''}" data-vp="pong2p">🏓 2P Pong</button>
+          <button class="btn btn-sm ${subMode === 'duel2p' ? 'btn-primary' : ''}" data-vp="duel2p">🚀 Laser Duel</button>
+          ${roundWinner ? `<button id="vpNext" class="btn btn-sm btn-live">▶ Next Round</button>` : ''}
+        </div>`;
+
+      const touchPads = subMode === 'tug2p'
+        ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+             <button id="vpP1Act" class="btn" style="background:linear-gradient(180deg,#2563eb,#1d4ed8);color:#fff;padding:18px;font-size:1.05rem">⚡ P1 BLUE PUSH! [W/Space]</button>
+             <button id="vpP2Act" class="btn" style="background:linear-gradient(180deg,#ec4899,#be185d);color:#fff;padding:18px;font-size:1.05rem">⚡ P2 PINK PUSH! [Enter]</button>
+           </div>`
+        : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+             <div style="background:rgba(37,99,235,.1);border:1px solid rgba(59,130,246,.35);border-radius:12px;padding:8px;display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap">
+               <strong style="width:100%;text-align:center;font-size:.76rem;color:#60a5fa">P1 BLUE [W / S / Space]</strong>
+               <button id="vpP1Up" class="btn btn-sm">▲ Up</button>
+               <button id="vpP1Dn" class="btn btn-sm">▼ Dn</button>
+               <button id="vpP1Act" class="btn btn-sm btn-primary">⚡ Fire</button>
+             </div>
+             <div style="background:rgba(236,72,153,.1);border:1px solid rgba(236,72,153,.35);border-radius:12px;padding:8px;display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap">
+               <strong style="width:100%;text-align:center;font-size:.76rem;color:#f472b6">P2 PINK [Arrows / Enter]</strong>
+               <button id="vpP2Up" class="btn btn-sm">▲ Up</button>
+               <button id="vpP2Dn" class="btn btn-sm">▼ Dn</button>
+               <button id="vpP2Act" class="btn btn-sm" style="background:#db2777;color:#fff">⚡ Fire</button>
+             </div>
+           </div>`;
+
+      deck.innerHTML = `<div style="display:flex;flex-direction:column;gap:10px">${modeBtns}${roomBanner}${touchPads}</div>`;
+      deck.querySelectorAll('[data-vp]').forEach(b => { b.onclick = () => { subMode = b.dataset.vp; resetRound(false); }; });
+      if (safeDom('vpHost')) safeDom('vpHost').onclick = hostRoom;
+      if (safeDom('vpShare')) safeDom('vpShare').onclick = () => {
+        if (navigator.share) navigator.share({ title: 'Join my WLED Arcade 2P Game!', url: roomInfo.url }).catch(() => {});
+        else if (navigator.clipboard) navigator.clipboard.writeText(roomInfo.url).then(() => logMsg('Copied 2P link to clipboard!', 'ok'));
+      };
+      if (safeDom('vpJoinBtn')) safeDom('vpJoinBtn').onclick = () => joinRemoteHost(safeDom('vpJoinIp').value);
+      if (safeDom('vpNext')) safeDom('vpNext').onclick = () => resetRound(false);
+      if (safeDom('vpP1Up')) safeDom('vpP1Up').onclick = () => handlePlayerInput(1, 'up');
+      if (safeDom('vpP1Dn')) safeDom('vpP1Dn').onclick = () => handlePlayerInput(1, 'down');
+      safeDom('vpP1Act').onclick = () => handlePlayerInput(1, 'action');
+      if (safeDom('vpP2Up')) safeDom('vpP2Up').onclick = () => sendP2OrLocal('up');
+      if (safeDom('vpP2Dn')) safeDom('vpP2Dn').onclick = () => sendP2OrLocal('down');
+      safeDom('vpP2Act').onclick = () => sendP2OrLocal('action');
+    }
+
+    function updateAndDraw(now) {
+      if (clientConnected) return; // Remote Player 2 mode does not override Host LEDs
+      const R = appState.rows, C = logicalCols(), cols = appState.cols;
+      if (!paused && !roundWinner && now - lastTick > 36) {
+        lastTick = now;
+        if (subMode === 'pong2p') {
+          ball.r += ball.dr; ball.c += ball.dc;
+          if (ball.r <= 0) { ball.r = 0; ball.dr = Math.abs(ball.dr); SoundFX.select(); }
+          if (ball.r >= R - 1) { ball.r = R - 1; ball.dr = -Math.abs(ball.dr); SoundFX.select(); }
+          const br = Math.round(ball.r), bc = Math.round(ball.c);
+          if (ball.dc < 0 && bc <= 1) {
+            if (br >= p1Paddle && br <= p1Paddle + 1) {
+              ball.dc = Math.abs(ball.dc) * (smashBoost === 1 ? 1.35 : 1.04); smashBoost = 0;
+              ball.dr = (ball.r - (p1Paddle + 0.5)) * 0.25; SoundFX.eat();
+            } else if (ball.c < 0) {
+              p2Score++; SoundFX.win();
+              roundWinner = p2Score >= 7 ? 'Player 2 Wins Match!' : 'Point Player 2 (Pink)!';
+              Transport.sendRoomState({ mode: modeTitle(), p1: p1Score, p2: p2Score, status: roundWinner }, true);
+              setTimeout(() => { if (p2Score < 7 && appState.activeGame === 'versus') resetRound(false); }, 1100);
+            }
+          } else if (ball.dc > 0 && bc >= C - 2) {
+            if (br >= p2Paddle && br <= p2Paddle + 1) {
+              ball.dc = -Math.abs(ball.dc) * (smashBoost === 2 ? 1.35 : 1.04); smashBoost = 0;
+              ball.dr = (ball.r - (p2Paddle + 0.5)) * 0.25; SoundFX.eat();
+            } else if (ball.c >= C) {
+              p1Score++; SoundFX.win();
+              roundWinner = p1Score >= 7 ? 'Player 1 Wins Match!' : 'Point Player 1 (Blue)!';
+              Transport.sendRoomState({ mode: modeTitle(), p1: p1Score, p2: p2Score, status: roundWinner }, true);
+              setTimeout(() => { if (p1Score < 7 && appState.activeGame === 'versus') resetRound(false); }, 1100);
+            }
+          }
+        } else if (subMode === 'duel2p') {
+          p1Shots.forEach(s => s.c++); p2Shots.forEach(s => s.c--);
+          p1Shots = p1Shots.filter(s => s.c < C); p2Shots = p2Shots.filter(s => s.c >= 0);
+          for (let i = p1Shots.length - 1; i >= 0; i--) {
+            if (p1Shots[i].c >= C - 2 && p1Shots[i].r === p2Paddle) {
+              p1Score++; SoundFX.boom(); roundWinner = 'Player 1 Hit!'; flashUntil = now + 500;
+              Transport.sendRoomState({ mode: modeTitle(), p1: p1Score, p2: p2Score, status: roundWinner }, true);
+              setTimeout(() => { if (appState.activeGame === 'versus') resetRound(false); }, 900);
+              break;
+            }
+          }
+          for (let i = p2Shots.length - 1; i >= 0; i--) {
+            if (p2Shots[i].c <= 1 && p2Shots[i].r === p1Paddle) {
+              p2Score++; SoundFX.boom(); roundWinner = 'Player 2 Hit!'; flashUntil = now + 500;
+              Transport.sendRoomState({ mode: modeTitle(), p1: p1Score, p2: p2Score, status: roundWinner }, true);
+              setTimeout(() => { if (appState.activeGame === 'versus') resetRound(false); }, 900);
+              break;
+            }
+          }
+        }
+      }
+
+      clearFrame();
+      if (subMode === 'tug2p') {
+        const split = Math.max(2, Math.min(cols - 3, Math.round(tugPos * (cols - 1))));
+        for (let r = 0; r < R; r++) {
+          fillSpan(r, 0, split - 2, 0, 70, 255);
+          fillSpan(r, split - 1, split + 1, 255, 160, 0);
+          fillSpan(r, split + 2, cols - 1, 255, 0, 140);
+        }
+        if (now < flashUntil) {
+          const winCol = tugPos >= 0.5 ? [0, 100, 255] : [255, 0, 140];
+          if ((Math.floor(now / 90) % 2) === 0) for (let r = 0; r < R; r++) fillSpan(r, 0, cols - 1, winCol[0], winCol[1], winCol[2]);
+        }
+      } else if (subMode === 'pong2p') {
+        fillLogicalCell(p1Paddle, 1, [0, 140, 255]); fillLogicalCell(Math.min(R - 1, p1Paddle + 1), 1, [0, 140, 255]);
+        fillLogicalCell(p2Paddle, C - 2, [255, 0, 150]); fillLogicalCell(Math.min(R - 1, p2Paddle + 1), C - 2, [255, 0, 150]);
+        for (let r = 0; r < R; r += 2) fillLogicalCell(r, Math.floor(C / 2), [0, 55, 30]);
+        const bx = Math.max(0, Math.min(cols - 2, Math.round((ball.c / C) * cols)));
+        fillSpan(Math.max(0, Math.min(R - 1, Math.round(ball.r))), bx, bx + 2, 255, 180, 0);
+      } else {
+        fillLogicalCell(p1Paddle, 1, [0, 180, 255]);
+        fillLogicalCell(p2Paddle, C - 2, [255, 0, 150]);
+        p1Shots.forEach(s => fillLogicalCell(s.r, s.c, [0, 255, 90]));
+        p2Shots.forEach(s => fillLogicalCell(s.r, s.c, [255, 130, 0]));
+      }
+      safeDom('hudPrimary').textContent = `P1 ${p1Score} — ${p2Score} P2`;
+      safeDom('hudSecondary').textContent = roundWinner || `${modeTitle()} • ${remotePlayers ? `P2 Wi-Fi Online` : 'Ready'}`;
+      safeDom('canvasModeLabel').textContent = modeTitle();
+      Transport.sendRoomState({ mode: modeTitle(), p1: p1Score, p2: p2Score, status: roundWinner || 'Playing' });
+    }
+
+    return {
+      howTip: 'Tap Host Room for Phone 2 so a second phone on the same Wi-Fi opens the link (or play side-by-side right here)!',
+      init: () => { if (!roundWinner) renderControls(); else resetRound(false); },
+      restart: () => resetRound(true),
+      togglePause: () => (paused = !paused),
+      updateAndDraw,
+      onKey: e => {
+        const k = e.key.toLowerCase();
+        if (k === 'w') handlePlayerInput(1, 'up');
+        else if (k === 's') handlePlayerInput(1, 'down');
+        else if (k === ' ') { e.preventDefault(); handlePlayerInput(1, 'action'); }
+        else if (k === 'arrowup') { e.preventDefault(); sendP2OrLocal('up'); }
+        else if (k === 'arrowdown') { e.preventDefault(); sendP2OrLocal('down'); }
+        else if (k === 'enter') { e.preventDefault(); sendP2OrLocal('action'); }
+      }
     };
   })();
 
@@ -1548,7 +1865,7 @@ footer{border-top:1px solid var(--line);padding:20px 0;text-align:center;color:v
   })();
 
   const GAMES = {
-    colorsort: ColorSortGame, pacman: PacManGame, tetris: TetrisGame,
+    colorsort: ColorSortGame, pacman: PacManGame, versus: Versus2PGame, tetris: TetrisGame,
     invaders: SpaceShooterGame, racer: CyberRacerGame, snake: SnakeGame,
     breaker: BreakerPongGame, memory: MemoryTubesGame, align: AlignTestGame
   };
