@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520">
+  <defs>
+    <radialGradient id="ledGlow" cx="15%" cy="54%" r="68%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.55"/>
+      <stop offset="45%" stop-color="#78350f" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#121214" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wallStone" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f5efe6"/>
+      <stop offset="100%" stop-color="#dfd3c3"/>
+    </linearGradient>
+    <linearGradient id="kraftCard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#dbb48a"/>
+      <stop offset="100%" stop-color="#a5764a"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="520" rx="18" fill="#121214"/>
+  <rect width="960" height="520" rx="18" fill="url(#ledGlow)"/>
+
+  <!-- Point Light Source on Left -->
+  <line x1="120" y1="280" x2="120" y2="430" stroke="#52525b" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="120" cy="272" r="14" fill="#fbbf24"/>
+  <circle cx="120" cy="272" r="28" fill="#fbbf24" fill-opacity="0.22"/>
+
+  <!-- Projection Light Frustum Rays -->
+  <g stroke="#f59e0b" stroke-opacity="0.26" stroke-width="1.5" stroke-dasharray="6 5">
+    <line x1="120" y1="272" x2="625" y2="112"/>
+    <line x1="120" y1="272" x2="885" y2="112"/>
+    <line x1="120" y1="272" x2="625" y2="412"/>
+    <line x1="120" y1="272" x2="885" y2="412"/>
+  </g>
+
+  <!-- Tabletop Grid & Slotted Base Stand -->
+  <path d="M270 398 L530 398 L565 426 L235 426 Z" fill="#855f3b" stroke="#5c4026" stroke-width="2"/>
+  <rect x="330" y="408" width="145" height="6" rx="2" fill="#46301b"/>
+
+  <!-- Staggered Interlocking Z-Depth Cardboard Plates -->
+  <g fill="url(#kraftCard)" stroke="#5c4026" stroke-width="1.8">
+    <rect x="285" y="218" width="12" height="186" rx="2" fill="#9c6f44"/>
+    <rect x="445" y="232" width="12" height="174" rx="2" fill="#9c6f44"/>
+    <polygon points="278,242 355,212 368,382 288,386"/>
+    <polygon points="348,188 430,224 416,368 338,358"/>
+    <polygon points="418,225 492,248 480,378 408,370"/>
+  </g>
+  <!-- Cross-lap Red Laser Cut Slot Guides -->
+  <g stroke="#ef4444" stroke-width="2">
+    <line x1="291" y1="322" x2="291" y2="386"/>
+    <line x1="398" y1="308" x2="398" y2="365"/>
+    <line x1="451" y1="318" x2="451" y2="375"/>
+  </g>
+
+  <!-- Projection Wall with Cast Anamorphic Shadow Portrait -->
+  <rect x="615" y="96" width="285" height="330" rx="10" fill="url(#wallStone)" stroke="#d6c8b6" stroke-width="2"/>
+  <g fill="#18181c" transform="translate(658,136) scale(0.95)">
+    <path d="M105 32 L92 14 L98 38 L78 24 L86 48 L72 46 L82 64 C78 88 94 106 105 106 C118 106 132 88 128 64 L138 46 L124 48 L132 24 L112 38 Z"/>
+    <path d="M84 104 L126 104 L164 150 L182 246 L124 246 L108 188 L88 246 L38 246 L58 148 Z"/>
+    <path d="M10 156 L198 76 L201 84 L13 164 Z"/>
+    <path d="M196 174 L8 92 L12 85 L200 166 Z"/>
+    <!-- Cutout eyes letting wall light shine cleanly through -->
+    <circle cx="96" cy="70" r="4" fill="#efe6d9"/>
+    <circle cx="114" cy="70" r="4" fill="#efe6d9"/>
+  </g>
+
+  <text x="34" y="42" fill="#f5efe6" font-family="system-ui,Segoe UI,sans-serif" font-size="22" font-weight="700">ShadowForge AI — Photo to 3D Anamorphic Cardboard Sculpture</text>
+  <text x="34" y="66" fill="#d2a679" font-family="ui-monospace,monospace" font-size="13">Point-Light Ray Casting &bull; Cross-Lap Interlocking Slots &bull; 3D WebGL Simulator &bull; 1:1 PDF / SVG / DXF / ZIP</text>
+</svg>
