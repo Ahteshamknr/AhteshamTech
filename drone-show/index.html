@@ -183,7 +183,7 @@ footer{border-top:1px solid var(--line);padding:20px 0;text-align:center;color:v
     <div class="upload-cta-wrap">
       <input type="file" id="imgUpload" accept="image/*">
       <button id="btnAddImage" class="btn btn-primary">📷 Add Your Own Image</button>
-      <button id="btnLoadDemo" class="btn">Reset Demo Photo</button>
+      <button id="btnLoadDemo" class="btn">Reset Default Photo</button>
     </div>
   </section>
 
@@ -234,12 +234,12 @@ footer{border-top:1px solid var(--line);padding:20px 0;text-align:center;color:v
     <!-- Right: Image Upload & Animation Customizer -->
     <div class="card panel-stack">
       <div class="drop-box" id="cardDropBtn">
-        <img id="thumbImg" class="thumb-preview" src="./demo_portrait.png" alt="Selected portrait preview">
+        <img id="thumbImg" class="thumb-preview" src="./demo_portrait.png?v=2" alt="Selected portrait preview">
         <div>
           <strong style="font-size:.95rem">📷 Add / Drop Your Image Here</strong>
           <div style="font-size:.78rem;color:var(--mute);margin-top:2px">Runs 100% locally in your browser — PNG, JPG, WEBP, GIF</div>
         </div>
-        <span id="sourceName" class="mono" style="font-size:.72rem;color:var(--signal-bright)">demo_portrait.png</span>
+        <span id="sourceName" class="mono" style="font-size:.72rem;color:var(--signal-bright)">Ahtesham Portrait</span>
       </div>
 
       <div class="field-grid">
@@ -887,10 +887,17 @@ footer{border-top:1px solid var(--line);padding:20px 0;text-align:center;color:v
   }
 
   /* ======================== FILE UPLOAD & CONTROLS ======================== */
+  const CUSTOM_IMG_KEY = 'ahtesham_drone_custom_img_v1';
   function handleFile(file) {
     if (!file || !file.type.startsWith('image/')) return;
     const reader = new FileReader();
-    reader.onload = e => loadImageFromSrc(e.target.result, file.name);
+    reader.onload = e => {
+      const dataUrl = e.target.result;
+      try {
+        if (dataUrl.length < 1_800_000) localStorage.setItem(CUSTOM_IMG_KEY, JSON.stringify({ name: file.name, data: dataUrl }));
+      } catch {}
+      loadImageFromSrc(dataUrl, file.name);
+    };
     reader.readAsDataURL(file);
   }
 
@@ -898,7 +905,10 @@ footer{border-top:1px solid var(--line);padding:20px 0;text-align:center;color:v
   safeDom('btnAddImage').onclick = () => safeDom('imgUpload').click();
   safeDom('btnAddHeader').onclick = () => safeDom('imgUpload').click();
   safeDom('cardDropBtn').onclick = () => safeDom('imgUpload').click();
-  safeDom('btnLoadDemo').onclick = () => loadImageFromSrc('./demo_portrait.png', 'demo_portrait.png');
+  safeDom('btnLoadDemo').onclick = () => {
+    try { localStorage.removeItem(CUSTOM_IMG_KEY); } catch {}
+    loadImageFromSrc('./demo_portrait.png?v=2', 'Ahtesham Portrait');
+  };
   safeDom('btnRebuild').onclick = rebuildShow;
 
   ['cfgColor', 'cfgBg'].forEach(id => { safeDom(id).onchange = rebuildShow; });
@@ -994,13 +1004,14 @@ footer{border-top:1px solid var(--line);padding:20px 0;text-align:center;color:v
     requestAnimationFrame(tick);
   }
 
-  loadImageFromSrc('./demo_portrait.png', 'demo_portrait.png').catch(() => {
-    // Fallback procedural demo portrait if offline
-    const fb = document.createElement('canvas'); fb.width = 160; fb.height = 160;
-    const fc = fb.getContext('2d'); fc.fillStyle = '#000'; fc.fillRect(0, 0, 160, 160);
-    fc.fillStyle = '#ffcf99'; fc.beginPath(); fc.arc(80, 62, 34, 0, Math.PI * 2); fc.fill();
-    fc.fillRect(46, 102, 68, 52);
-    loadImageFromSrc(fb.toDataURL(), 'built_in_demo.png');
+  let startSrc = './demo_portrait.png?v=2', startName = 'Ahtesham Portrait';
+  try {
+    const saved = JSON.parse(localStorage.getItem(CUSTOM_IMG_KEY) || 'null');
+    if (saved && saved.data) { startSrc = saved.data; startName = saved.name || 'Custom Image'; }
+  } catch {}
+  loadImageFromSrc(startSrc, startName).catch(() => {
+    // Fallback to default portrait if saved custom data fails
+    loadImageFromSrc('./demo_portrait.png?v=2', 'Ahtesham Portrait').catch(() => {});
   });
   requestAnimationFrame(tick);
 })();
