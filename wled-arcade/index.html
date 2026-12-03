@@ -10,8 +10,8 @@
   })();
 </script>
 
-<title>WLED LED Arcade — Fullscreen 6×150 Strip Games (Color Sort Tubes, Pac-Man, Tetris) — Ahtesham Tech</title>
-<meta name="description" content="Play Color Sort (Glass Test Tubes), Pac-Man, Tetris, Space Shooter, Cyber Racer, Neon Snake, Brick Breaker, and Simon Memory on stock WLED ESP32 by IP address.">
+<title>WLED LED Arcade — Play Games on Your LED Lights — Ahtesham Tech</title>
+<meta name="description" content="Connect your WLED ESP32 by IP address and play Glass-Tube Color Sort, Pac-Man, Tetris, Space Shooter, Cyber Racer, Snake, Breaker, and Memory Match on your WS2812B LED strips.">
 
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/site-icon.png">
@@ -22,7 +22,6 @@
 <style>
 :root{
   --bg:#f8fafc;
-  --bg-soft:#ffffff;
   --panel:#ffffff;
   --panel-2:#f1f5f9;
   --line:#e2e8f0;
@@ -34,18 +33,17 @@
   --live:#10b981;
   --amber:#f59e0b;
   --danger:#ef4444;
-  --header-bg:rgba(248,250,252,.88);
-  --radius:14px;
-  --maxw:1360px;
+  --header-bg:rgba(248,250,252,.9);
+  --radius:16px;
+  --maxw:1160px;
 }
 
 [data-theme="dark"]{
-  --bg:#050811;
-  --bg-soft:#0b1120;
-  --panel:#101829;
+  --bg:#060a14;
+  --panel:#0f172a;
   --panel-2:#172238;
   --line:#24334f;
-  --ink:#f1f5f9;
+  --ink:#f8fafc;
   --mute:#94a3b8;
   --signal:#3b82f6;
   --signal-bright:#60a5fa;
@@ -53,43 +51,39 @@
   --live:#10b981;
   --amber:#fbbf24;
   --danger:#f87171;
-  --header-bg:rgba(5,8,17,.9);
+  --header-bg:rgba(6,10,20,.9);
 }
 
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{
   font-family:'Inter',system-ui,sans-serif;
-  background:var(--bg);
-  color:var(--ink);
-  line-height:1.45;
-  overflow-x:hidden;
+  background:var(--bg);color:var(--ink);
+  line-height:1.45;overflow-x:hidden;
 }
 
-.wrap{max-width:var(--maxw);margin:0 auto;padding:0 16px}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 14px}
 .mono{font-family:'IBM Plex Mono',monospace}
 h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif;letter-spacing:-0.02em}
 .hidden{display:none!important}
 
-/* Android App hides website chrome cleanly */
 body.in-android-app header.site-header,
 body.in-android-app footer,
 body.in-android-app .web-only{display:none!important}
-body.in-android-app .arcade-hero{padding-top:12px}
 
-/* Site Header */
+/* Header */
 header.site-header{
-  position:sticky;top:0;z-index:100;
+  position:sticky;top:0;z-index:90;
   background:var(--header-bg);backdrop-filter:blur(14px);
   border-bottom:1px solid var(--line);
 }
-nav.site-nav{display:flex;align-items:center;justify-content:space-between;gap:14px;height:62px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.02rem}
-.brand img{height:28px;width:auto}
+nav.site-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;height:60px}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1rem}
+.brand img{height:26px;width:auto}
 [data-theme="dark"] .brand-logo-light{display:none}
 [data-theme="light"] .brand-logo-dark{display:none}
 .brand span span{color:var(--signal-bright)}
-.nav-links{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.nav-links a{color:var(--mute);text-decoration:none;font-size:.9rem;font-weight:500}
+.nav-links{display:flex;align-items:center;gap:16px}
+.nav-links a{color:var(--mute);text-decoration:none;font-size:.88rem;font-weight:500}
 .nav-links a:hover,.nav-links a.active{color:var(--signal-bright)}
 .nav-right{display:flex;align-items:center;gap:8px}
 .icon-btn{
@@ -98,237 +92,226 @@ nav.site-nav{display:flex;align-items:center;justify-content:space-between;gap:1
 }
 [data-theme="dark"] .icon-moon{display:none}
 [data-theme="light"] .icon-sun{display:none}
-@media(max-width:920px){.nav-links{display:none}}
+@media(max-width:860px){.nav-links{display:none}}
 
-/* Top Bar */
-.arcade-hero{padding:18px 0 12px}
-.hero-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
-.eyebrow{
-  display:inline-flex;align-items:center;gap:6px;
-  font-family:'IBM Plex Mono',monospace;font-size:.73rem;font-weight:600;
-  color:var(--signal-bright);background:var(--signal-soft);
-  padding:4px 10px;border-radius:999px;margin-bottom:6px;
-}
-.hero-top h1{font-size:clamp(1.35rem,2.6vw,2rem);line-height:1.12}
-.hero-top p{color:var(--mute);font-size:.88rem;max-width:680px;margin-top:4px}
-
-.conn-bar{
-  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
-  padding:11px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
-}
-.conn-inputs{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.input-group{display:flex;align-items:center;gap:6px;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:3px 9px}
-.input-group label{font-size:.74rem;color:var(--mute);font-family:'IBM Plex Mono',monospace;white-space:nowrap}
-.input-group input,.input-group select{
-  background:transparent;border:none;outline:none;color:var(--ink);
-  font-family:'IBM Plex Mono',monospace;font-size:.85rem;padding:4px 2px;
-}
-.input-group input.ip-in{width:130px}
-
+/* Buttons & Inputs */
 .btn{
   border:1px solid var(--line);background:var(--panel-2);color:var(--ink);
-  font-family:'Inter',sans-serif;font-size:.84rem;font-weight:600;
-  padding:8px 13px;border-radius:10px;cursor:pointer;
+  font-family:'Inter',sans-serif;font-size:.85rem;font-weight:600;
+  padding:9px 14px;border-radius:11px;cursor:pointer;
   display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;
-  transition:transform .1s,border-color .15s,background .15s;user-select:none;
+  transition:transform .1s,border-color .15s,background .15s;user-select:none;white-space:nowrap;
 }
 .btn:hover{border-color:var(--signal-bright)}
-.btn:active{transform:scale(.97)}
+.btn:active{transform:scale(.96)}
 .btn-primary{background:var(--signal);border-color:var(--signal);color:#fff}
 .btn-live{background:rgba(16,185,129,.16);border-color:rgba(16,185,129,.45);color:var(--live)}
 .btn-amber{background:rgba(245,158,11,.16);border-color:rgba(245,158,11,.45);color:var(--amber)}
 .btn-danger{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.42);color:var(--danger)}
-.btn-sm{padding:6px 10px;font-size:.77rem;border-radius:8px}
+.btn-sm{padding:6px 11px;font-size:.79rem;border-radius:9px}
 
-.status-pills{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
-.pill{
-  font-family:'IBM Plex Mono',monospace;font-size:.74rem;
-  padding:4px 9px;border-radius:999px;border:1px solid var(--line);
-  background:var(--panel-2);color:var(--mute);display:inline-flex;align-items:center;gap:6px;
+/* Step 1 Top Connection Card */
+.app-top{padding:14px 0 10px;display:flex;flex-direction:column;gap:10px}
+.title-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.title-row h1{font-size:clamp(1.25rem,2.4vw,1.7rem)}
+.title-row p{color:var(--mute);font-size:.86rem}
+
+.connect-card{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
 }
-.dot{width:7px;height:7px;border-radius:50%;background:var(--mute)}
-.pill.ok{border-color:rgba(16,185,129,.45);color:var(--live);background:rgba(16,185,129,.1)}
-.pill.ok .dot{background:var(--live);box-shadow:0 0 8px var(--live)}
-.pill.warn{border-color:rgba(245,158,11,.45);color:var(--amber);background:rgba(245,158,11,.1)}
-.pill.warn .dot{background:var(--amber)}
+.connect-left{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1 1 auto}
+.ip-box{
+  display:flex;align-items:center;gap:8px;background:var(--panel-2);
+  border:1px solid var(--line);border-radius:11px;padding:4px 10px;
+}
+.ip-box span{font-size:.76rem;color:var(--mute);font-weight:600}
+.ip-box input{
+  background:transparent;border:none;outline:none;color:var(--ink);
+  font-family:'IBM Plex Mono',monospace;font-size:.9rem;width:132px;padding:4px 0;
+}
+.bri-box{
+  display:flex;align-items:center;gap:7px;background:var(--panel-2);
+  border:1px solid var(--line);border-radius:11px;padding:6px 10px;font-size:.78rem;color:var(--mute);
+}
+.connect-right{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 
-.notice-banner{
-  margin-top:10px;padding:10px 13px;border-radius:12px;font-size:.83rem;
-  border:1px solid rgba(59,130,246,.35);background:var(--signal-soft);
+.status-badge{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;
+  font-size:.76rem;font-weight:600;border:1px solid var(--line);background:var(--panel-2);color:var(--mute);
+}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mute)}
+.status-badge.ok{border-color:rgba(16,185,129,.45);color:var(--live);background:rgba(16,185,129,.1)}
+.status-badge.ok .dot{background:var(--live);box-shadow:0 0 8px var(--live)}
+.status-badge.warn{border-color:rgba(245,158,11,.45);color:var(--amber);background:rgba(245,158,11,.1)}
+.status-badge.warn .dot{background:var(--amber)}
+
+.help-banner{
+  background:var(--signal-soft);border:1px solid rgba(59,130,246,.35);
+  border-radius:12px;padding:10px 14px;font-size:.83rem;
   display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
 }
 
-/* Main Workspace */
-.workspace{
-  display:grid;grid-template-columns:1.55fr 1fr;gap:16px;padding:10px 0 36px;align-items:start;
-}
-@media(max-width:1100px){.workspace{grid-template-columns:1fr}}
-
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px}
-.config-drawer.collapsed-drawer{display:none}
-
-/* FULLSCREEN ARCADE STAGE */
-.stage-card.is-fullscreen{
-  position:fixed!important;inset:0!important;z-index:9999!important;
-  width:100vw!important;height:100dvh!important;max-width:none!important;
-  border-radius:0!important;border:none!important;margin:0!important;
-  padding:12px 14px!important;overflow-y:auto!important;
-  display:flex;flex-direction:column;gap:10px;
-  background:#04070f!important;
-}
-.stage-card.is-fullscreen .canvas-shell{flex:0 0 auto}
-.stage-card.is-fullscreen #tubeStageWrap{flex:1 1 auto}
-.stage-card.is-fullscreen .controls-deck{margin-top:auto}
-
-/* Game Tabs */
-.game-tabs{
-  display:flex;gap:7px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;
+/* Step 2 Game Selector Strip */
+.game-carousel{
+  display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;
   scrollbar-width:thin;
 }
-.game-tab{
-  flex:0 0 auto;padding:7px 12px;border-radius:10px;border:1px solid var(--line);
-  background:var(--panel-2);color:var(--mute);font-size:.81rem;font-weight:600;cursor:pointer;white-space:nowrap;
+.game-pill{
+  flex:0 0 auto;background:var(--panel);border:1px solid var(--line);border-radius:13px;
+  padding:9px 13px;cursor:pointer;display:flex;align-items:center;gap:9px;
+  color:var(--ink);text-align:left;transition:all .15s;min-width:136px;
 }
-.game-tab.active{background:var(--signal);border-color:var(--signal);color:#fff;box-shadow:0 6px 16px -6px rgba(59,130,246,.7)}
+.game-pill:hover{border-color:var(--signal-bright);transform:translateY(-1px)}
+.game-pill.active{
+  background:var(--signal);border-color:var(--signal);color:#fff;
+  box-shadow:0 8px 20px -8px rgba(59,130,246,.75);
+}
+.game-pill .g-ico{font-size:1.35rem;line-height:1}
+.game-pill .g-txt{display:flex;flex-direction:column}
+.game-pill .g-name{font-weight:700;font-size:.84rem;line-height:1.15}
+.game-pill .g-sub{font-size:.7rem;opacity:.78;margin-top:2px}
 
-/* HUD */
+/* Step 3 Centered Main Stage */
+.stage-card{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px;display:flex;flex-direction:column;gap:11px;margin-bottom:28px;
+}
+.stage-card.is-fullscreen{
+  position:fixed!important;inset:0!important;z-index:9999!important;
+  width:100vw!important;height:100dvh!important;margin:0!important;
+  border-radius:0!important;border:none!important;padding:12px!important;
+  overflow-y:auto!important;background:#04070f!important;
+}
+
 .hud-bar{
-  display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;
-  background:var(--panel-2);border:1px solid var(--line);border-radius:12px;
-  padding:8px 12px;margin-bottom:10px;
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+  background:var(--panel-2);border:1px solid var(--line);border-radius:13px;padding:10px 13px;
 }
-.hud-stats{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
-.stat-box{display:flex;flex-direction:column}
-.stat-box span.lbl{font-size:.66rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-family:'IBM Plex Mono',monospace}
-.stat-box strong{font-family:'IBM Plex Mono',monospace;font-size:.98rem;color:var(--ink)}
-.hud-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.hud-left{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.stat-chip{display:flex;flex-direction:column}
+.stat-chip span{font-size:.66rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);font-weight:600}
+.stat-chip strong{font-family:'Space Grotesk',sans-serif;font-size:1.05rem;color:var(--ink)}
+.how-tip{
+  font-size:.83rem;color:var(--mute);background:rgba(59,130,246,.08);
+  border-left:3px solid var(--signal-bright);padding:6px 11px;border-radius:6px;
+}
+.hud-right{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 
-/* GLASS TEST TUBES STAGE (Color Sort & Memory) */
+/* Upright Glass Tubes Stage */
 .tube-stage-wrap{
-  background:radial-gradient(circle at 50% 0%, rgba(56,189,248,.08), #040812 75%);
-  border:1px solid var(--line);border-radius:14px;
-  padding:14px 10px 16px;margin-bottom:10px;
+  background:radial-gradient(circle at 50% 0%, rgba(56,189,248,.1), #040812 80%);
+  border:1px solid var(--line);border-radius:14px;padding:14px 10px 16px;
 }
-.tube-stage-top{
+.tube-stage-header{
   display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;
-  margin-bottom:12px;font-family:'IBM Plex Mono',monospace;font-size:.76rem;color:#94a3b8;
+  margin-bottom:10px;font-size:.82rem;color:#cbd5e1;
+}
+.tube-step-badge{
+  background:rgba(34,211,238,.14);color:#22d3ee;border:1px solid rgba(34,211,238,.35);
+  padding:3px 10px;border-radius:999px;font-weight:600;font-size:.78rem;
 }
 .tube-rack{
-  display:flex;justify-content:center;align-items:flex-end;gap:clamp(10px,2.4vw,24px);
-  flex-wrap:wrap;min-height:195px;padding:12px 4px 4px;
+  display:flex;justify-content:center;align-items:flex-end;gap:clamp(10px,2.5vw,26px);
+  flex-wrap:wrap;min-height:200px;padding:16px 4px 4px;
 }
 .glass-tube-btn{
   background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;
-  transition:transform .2s cubic-bezier(.22,1,.36,1);padding:2px;
+  transition:transform .2s cubic-bezier(.22,1,.36,1);padding:2px;position:relative;
 }
 .glass-tube-btn:hover{transform:translateY(-4px)}
-.glass-tube-btn.selected{transform:translateY(-16px) scale(1.04)}
+.glass-tube-btn.selected{transform:translateY(-18px) scale(1.05)}
 .glass-tube-btn.pouring-src{transform:translateY(-18px) rotate(14deg)}
 .glass-tube-btn.pouring-dst{transform:translateY(-6px) scale(1.03)}
 
+.pour-tag{
+  position:absolute;top:-22px;background:#10b981;color:#fff;font-size:.66rem;font-weight:700;
+  padding:2px 7px;border-radius:999px;letter-spacing:.04em;box-shadow:0 4px 10px rgba(16,185,129,.5);
+}
+
 .glass-body{
-  position:relative;
-  width:clamp(44px,8.5vw,64px);
-  height:clamp(150px,26vw,210px);
-  border-radius:8px 8px 30px 30px;
-  border:2.5px solid rgba(203,213,225,.38);
-  background:linear-gradient(90deg, rgba(255,255,255,.11) 0%, rgba(255,255,255,.02) 32%, rgba(2,6,23,.45) 100%);
-  box-shadow:inset 3px 0 8px rgba(255,255,255,.14), inset -4px 0 10px rgba(0,0,0,.45), 0 10px 24px rgba(0,0,0,.45);
-  padding:14px 4px 7px;
-  display:flex;flex-direction:column-reverse;gap:3px;
-  overflow:visible;
+  position:relative;width:clamp(46px,9vw,66px);height:clamp(155px,27vw,215px);
+  border-radius:8px 8px 30px 30px;border:2.5px solid rgba(203,213,225,.42);
+  background:linear-gradient(90deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,.02) 32%, rgba(2,6,23,.48) 100%);
+  box-shadow:inset 3px 0 8px rgba(255,255,255,.15), inset -4px 0 10px rgba(0,0,0,.45), 0 10px 24px rgba(0,0,0,.45);
+  padding:14px 4px 7px;display:flex;flex-direction:column-reverse;gap:3px;
 }
-.glass-tube-btn.selected .glass-body{
-  border-color:#22d3ee;
-  box-shadow:0 0 22px rgba(34,211,238,.55), inset 3px 0 10px rgba(34,211,238,.25);
-}
-.glass-tube-btn.done .glass-body{
-  border-color:#10b981;
-  box-shadow:0 0 20px rgba(16,185,129,.45), inset 0 0 12px rgba(16,185,129,.18);
-}
-.glass-tube-btn.flash-lit .glass-body{
-  border-color:#fff;
-  box-shadow:0 0 28px rgba(255,255,255,.85);
-}
-/* Flared glass rim at top */
+.glass-tube-btn.selected .glass-body{border-color:#22d3ee;box-shadow:0 0 24px rgba(34,211,238,.6)}
+.glass-tube-btn.valid-target .glass-body{border-color:#10b981;box-shadow:0 0 18px rgba(16,185,129,.45)}
+.glass-tube-btn.done .glass-body{border-color:#10b981;box-shadow:0 0 20px rgba(16,185,129,.4)}
+.glass-tube-btn.flash-lit .glass-body{border-color:#fff;box-shadow:0 0 30px #fff}
 .glass-body::before{
   content:'';position:absolute;top:-5px;left:-6px;right:-6px;height:8px;
-  border-radius:999px;border:2px solid rgba(226,232,240,.52);
-  background:rgba(255,255,255,.08);
+  border-radius:999px;border:2px solid rgba(226,232,240,.54);background:rgba(255,255,255,.08);
 }
-/* Vertical specular highlight along left glass wall */
 .glass-body::after{
-  content:'';position:absolute;top:10px;bottom:16px;left:5px;width:4px;
-  border-radius:999px;background:linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,.04));
-  pointer-events:none;
+  content:'';position:absolute;top:10px;bottom:16px;left:5px;width:4px;border-radius:999px;
+  background:linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,.04));pointer-events:none;
 }
 .liquid-layer{
   width:100%;height:23%;border-radius:4px;position:relative;
-  transition:transform .2s, opacity .2s;
   box-shadow:inset 0 4px 6px rgba(255,255,255,.28), inset 0 -4px 6px rgba(0,0,0,.3);
 }
 .liquid-layer:first-child{border-bottom-left-radius:22px;border-bottom-right-radius:22px}
 .liquid-layer.top-wave::after{
-  content:'';position:absolute;top:-2px;left:2px;right:2px;height:4px;border-radius:50%;
-  background:rgba(255,255,255,.45);
+  content:'';position:absolute;top:-2px;left:2px;right:2px;height:4px;border-radius:50%;background:rgba(255,255,255,.45);
 }
-.tube-lbl{
-  font-family:'IBM Plex Mono',monospace;font-size:.76rem;color:#cbd5e1;font-weight:600;
-}
+.tube-lbl{font-size:.76rem;color:#e2e8f0;font-weight:600}
 
-/* LED Canvas Mirror */
-.canvas-shell{
-  background:#02040a;border:1px solid var(--line);border-radius:14px;
-  padding:10px;position:relative;overflow:hidden;
-}
-.canvas-meta{
-  display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
-  margin-bottom:6px;font-family:'IBM Plex Mono',monospace;font-size:.72rem;color:#94a3b8;
-}
+/* LED Strip Output Mirror */
+.canvas-shell{background:#02040a;border:1px solid var(--line);border-radius:14px;padding:10px}
+.canvas-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;font-size:.76rem;color:#94a3b8}
 canvas#ledCanvas{width:100%;height:auto;display:block;border-radius:8px;background:#03060f;cursor:pointer;touch-action:none}
 
-/* Touch Controls */
-.controls-deck{
-  margin-top:10px;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:11px;
-}
+/* Touch Controls Deck */
+.controls-deck{background:var(--panel-2);border:1px solid var(--line);border-radius:13px;padding:12px}
 .dpad-layout{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
-.dpad{display:grid;grid-template-columns:56px 56px 56px;grid-template-rows:46px 46px;gap:6px}
+.dpad{display:grid;grid-template-columns:60px 60px 60px;grid-template-rows:48px 48px;gap:6px}
 .dpad button{
-  background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--ink);
-  font-size:1.15rem;font-weight:700;cursor:pointer;user-select:none;
+  background:var(--panel);border:1px solid var(--line);border-radius:11px;color:var(--ink);
+  font-size:1.18rem;font-weight:700;cursor:pointer;user-select:none;
 }
 .dpad button:active{background:var(--signal);color:#fff}
 .dpad .empty{visibility:hidden}
 .action-cluster{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 
-/* Config Panel */
-.cfg-tabs{display:flex;gap:6px;margin-bottom:12px;border-bottom:1px solid var(--line);padding-bottom:8px}
-.cfg-tab{flex:1;padding:7px 8px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--mute);font-size:.79rem;font-weight:600;cursor:pointer}
-.cfg-tab.active{background:var(--panel-2);border-color:var(--line);color:var(--signal-bright)}
+/* Clean Slide-Over Settings Drawer Modal */
+.drawer-backdrop{
+  position:fixed;inset:0;z-index:200;background:rgba(2,6,23,.68);
+  backdrop-filter:blur(4px);display:flex;justify-content:flex-end;
+}
+.drawer-panel{
+  width:min(480px,100vw);height:100dvh;background:var(--panel);border-left:1px solid var(--line);
+  padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;
+}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.cfg-tabs{display:flex;gap:6px}
+.cfg-tab{flex:1;padding:8px;border-radius:9px;border:1px solid var(--line);background:var(--panel-2);color:var(--mute);font-size:.8rem;font-weight:600;cursor:pointer}
+.cfg-tab.active{background:var(--signal);border-color:var(--signal);color:#fff}
 .cfg-pane{display:none}
 .cfg-pane.active{display:block}
+.helper-box{background:var(--panel-2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-size:.8rem;color:var(--mute);margin-bottom:10px}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px}
-@media(max-width:500px){.form-grid{grid-template-columns:1fr}}
+@media(max-width:440px){.form-grid{grid-template-columns:1fr}}
 .field{display:flex;flex-direction:column;gap:4px}
-.field label{font-size:.73rem;color:var(--mute);font-family:'IBM Plex Mono',monospace}
-.field input,.field select{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:7px 9px;font-size:.84rem;font-family:'IBM Plex Mono',monospace}
+.field label{font-size:.75rem;color:var(--mute);font-weight:600}
+.field input,.field select{background:var(--panel-2);border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:8px 10px;font-size:.85rem}
 
 .seg-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin-top:8px}
 table.seg-table{width:100%;border-collapse:collapse;font-size:.78rem;font-family:'IBM Plex Mono',monospace}
 table.seg-table th,table.seg-table td{padding:6px 7px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
-table.seg-table th{background:var(--panel-2);color:var(--mute);font-weight:600}
-table.seg-table input[type=number]{width:60px;background:var(--panel-2);border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:4px 6px;font-family:'IBM Plex Mono',monospace}
+table.seg-table th{background:var(--panel-2);color:var(--mute)}
+table.seg-table input[type=number]{width:60px;background:var(--panel-2);border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:4px 6px}
 
-.fps-box{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:11px;margin-bottom:10px;font-size:.82rem}
 .fps-meter{height:8px;border-radius:999px;background:#0b1220;overflow:hidden;margin:7px 0}
 .fps-meter>div{height:100%;background:linear-gradient(90deg,#3b82f6,#10b981);transition:width .25s}
 .warn-chip{display:inline-block;padding:2px 6px;border-radius:6px;font-size:.7rem;font-family:'IBM Plex Mono',monospace}
 .warn-chip.ok{background:rgba(16,185,129,.15);color:var(--live)}
 .warn-chip.caution{background:rgba(245,158,11,.18);color:var(--amber)}
 .warn-chip.bad{background:rgba(239,68,68,.18);color:var(--danger)}
-.log-box{margin-top:10px;background:#050912;border:1px solid var(--line);border-radius:10px;padding:9px;font-family:'IBM Plex Mono',monospace;font-size:.73rem;color:#cbd5e1;max-height:115px;overflow-y:auto}
+.log-box{background:#050912;border:1px solid var(--line);border-radius:10px;padding:9px;font-family:'IBM Plex Mono',monospace;font-size:.73rem;color:#cbd5e1;max-height:130px;overflow-y:auto}
 
-footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:var(--mute);font-size:.84rem}
+footer{border-top:1px solid var(--line);padding:20px 0;text-align:center;color:var(--mute);font-size:.83rem}
 </style>
 </head>
 <body>
@@ -351,9 +334,9 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
         <a href="/contact/">Contact</a>
       </div>
       <div class="nav-right">
-        <a href="/flasher/downloads/Ahtesham_WLED_Arcade.apk" download class="btn btn-sm btn-live">Android APK</a>
-        <a href="/flasher/downloads/WLED_Arcade_Bridge.zip" download class="btn btn-sm btn-primary">PC 60FPS Bridge</a>
-        <button id="themeBtn" class="icon-btn" title="Toggle theme" aria-label="Toggle theme">
+        <a href="/flasher/downloads/Ahtesham_WLED_Arcade.apk" download class="btn btn-sm btn-live">Android App</a>
+        <a href="/flasher/downloads/WLED_Arcade_Bridge.zip" download class="btn btn-sm btn-primary">PC Bridge</a>
+        <button id="themeBtn" class="icon-btn" title="Light / Dark Theme" aria-label="Toggle theme">
           <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
           <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
@@ -363,209 +346,252 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
 </header>
 
 <main class="wrap">
-  <section class="arcade-hero">
-    <div class="hero-top web-only">
+  <section class="app-top">
+    <div class="title-row web-only">
       <div>
-        <div class="eyebrow">ZERO EXTRA FIRMWARE • STOCK WLED IP CONTROLLER • 8 MULTI-LEVEL GAMES</div>
-        <h1>WLED LED Strip Arcade</h1>
-        <p>Play Glass-Tube <strong>Color Sort</strong>, <strong>Pac-Man</strong>, <strong>Tetris</strong>, <strong>Space Shooter</strong>, <strong>Cyber Racer</strong>, <strong>Neon Snake</strong>, <strong>Brick Breaker</strong> &amp; <strong>Simon Memory</strong> across your 6×150 WS2812B segments.</p>
+        <h1>WLED LED Arcade</h1>
+        <p>Connect your WLED lights by IP address and play 8 games directly on your LED strips.</p>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <a href="/flasher/downloads/Ahtesham_WLED_Arcade.apk" download class="btn btn-live">Get Standalone Android App (.apk)</a>
-      </div>
+      <a href="/flasher/downloads/Ahtesham_WLED_Arcade.apk" download class="btn btn-live btn-sm">Download Android App (.apk)</a>
     </div>
 
-    <div class="conn-bar">
-      <div class="conn-inputs">
-        <div class="input-group">
-          <label for="wledIp">WLED IP</label>
-          <input id="wledIp" class="ip-in" type="text" value="192.168.1.50" placeholder="192.168.1.50">
+    <!-- Step 1: Simple Connection Strip -->
+    <div class="connect-card">
+      <div class="connect-left">
+        <div class="ip-box">
+          <span>WLED IP</span>
+          <input id="wledIp" type="text" value="192.168.1.50" placeholder="e.g. 192.168.1.50">
         </div>
-        <button id="btnConnectWled" class="btn btn-primary btn-sm">Connect</button>
-        <button id="btnScanLan" class="btn btn-sm">Scan LAN</button>
-        <div class="input-group">
-          <label for="briSlider">BRI</label>
-          <input id="briSlider" type="range" min="15" max="255" value="190" style="width:78px">
-          <span id="briVal" class="mono" style="font-size:.78rem;min-width:26px">190</span>
+        <button id="btnConnectWled" class="btn btn-primary">Connect Lights</button>
+        <button id="btnScanLan" class="btn">Find Lights</button>
+        <div class="bri-box">
+          <span>Brightness</span>
+          <input id="briSlider" type="range" min="15" max="255" value="190" style="width:76px">
+          <strong id="briPct" style="min-width:34px;color:var(--ink)">75%</strong>
         </div>
-        <label style="display:inline-flex;align-items:center;gap:5px;font-size:.82rem;cursor:pointer">
-          <input id="chkLiveStream" type="checkbox" checked> Live LEDs
+        <label style="display:inline-flex;align-items:center;gap:5px;font-size:.82rem;font-weight:600;cursor:pointer">
+          <input id="chkLiveStream" type="checkbox" checked> Send to LEDs
         </label>
       </div>
 
-      <div class="status-pills">
-        <span id="pillBridge" class="pill warn"><span class="dot"></span>Checking...</span>
-        <span id="pillWled" class="pill"><span class="dot"></span>Preview</span>
-        <span id="pillFps" class="pill"><span class="dot"></span>0 FPS</span>
-        <button id="btnToggleDrawer" class="btn btn-sm">Setup / GPIOs</button>
-        <button id="btnReleaseWled" class="btn btn-sm btn-danger">Stop LEDs</button>
+      <div class="connect-right">
+        <span id="pillStatus" class="status-badge warn"><span class="dot"></span>Demo Preview</span>
+        <span id="pillFps" class="status-badge"><span class="dot"></span>0 FPS</span>
+        <button id="btnOpenSettings" class="btn btn-sm">⚙ LEDs &amp; GPIO Setup</button>
+        <button id="btnReleaseWled" class="btn btn-sm btn-danger">Stop Game</button>
       </div>
     </div>
 
-    <div id="bridgeNotice" class="notice-banner hidden web-only">
+    <div id="bridgeNotice" class="help-banner hidden web-only">
       <div>
-        <strong>Direct Mode Without Extra Setup:</strong> Install the standalone <strong>Android App (.apk)</strong> (60 FPS UDP built-in, zero PC needed) OR run local <code>Run_WLED_Arcade.bat</code> on PC.
+        <strong>Playing from a browser on HTTPS?</strong> Install the <strong>Android App (.apk)</strong> to play directly on Wi-Fi with zero setup, or run <code>Run_WLED_Arcade.bat</code> on Windows for 60 FPS LED streaming.
       </div>
       <div style="display:flex;gap:7px;flex-wrap:wrap">
-        <a href="/flasher/downloads/Ahtesham_WLED_Arcade.apk" download class="btn btn-sm btn-live">Download Android APK</a>
-        <a href="/flasher/downloads/WLED_Arcade_Bridge.zip" download class="btn btn-sm btn-primary">Download PC Bridge (.zip)</a>
-        <button id="btnRetryBridge" class="btn btn-sm">Retry Bridge</button>
+        <a href="/flasher/downloads/Ahtesham_WLED_Arcade.apk" download class="btn btn-sm btn-live">Get Android App</a>
+        <a href="/flasher/downloads/WLED_Arcade_Bridge.zip" download class="btn btn-sm btn-primary">Get PC Bridge</a>
+        <button id="btnRetryBridge" class="btn btn-sm">Check PC Bridge</button>
       </div>
     </div>
 
-    <div id="scanResults" class="notice-banner hidden" style="margin-top:8px"></div>
+    <div id="scanResults" class="help-banner hidden"></div>
   </section>
 
-  <section class="workspace" id="workspaceGrid">
-    <!-- Game Stage -->
-    <div class="card stage-card" id="stageCard">
-      <div class="game-tabs" id="gameTabs">
-        <button class="game-tab active" data-game="colorsort">Color Sort Tubes</button>
-        <button class="game-tab" data-game="pacman">Pac-Man</button>
-        <button class="game-tab" data-game="tetris">Tetris</button>
-        <button class="game-tab" data-game="invaders">Space Shooter</button>
-        <button class="game-tab" data-game="racer">Cyber Racer</button>
-        <button class="game-tab" data-game="snake">Neon Snake</button>
-        <button class="game-tab" data-game="breaker">Breaker &amp; Pong</button>
-        <button class="game-tab" data-game="memory">Memory Tubes</button>
-        <button class="game-tab" data-game="align">Strip Test</button>
-      </div>
+  <!-- Step 2: Visual Game Selector -->
+  <div class="game-carousel" id="gameTabs">
+    <button class="game-pill active" data-game="colorsort">
+      <span class="g-ico">🧪</span>
+      <span class="g-txt"><span class="g-name">Color Sort</span><span class="g-sub">Glass Tubes • Levels</span></span>
+    </button>
+    <button class="game-pill" data-game="pacman">
+      <span class="g-ico">🟡</span>
+      <span class="g-txt"><span class="g-name">Pac-Man</span><span class="g-sub">5 Maze Levels</span></span>
+    </button>
+    <button class="game-pill" data-game="tetris">
+      <span class="g-ico">🧱</span>
+      <span class="g-txt"><span class="g-name">Tetris</span><span class="g-sub">Stack &amp; Clear Lines</span></span>
+    </button>
+    <button class="game-pill" data-game="invaders">
+      <span class="g-ico">🚀</span>
+      <span class="g-txt"><span class="g-name">Space Shooter</span><span class="g-sub">Aliens &amp; Bosses</span></span>
+    </button>
+    <button class="game-pill" data-game="racer">
+      <span class="g-ico">🏎️</span>
+      <span class="g-txt"><span class="g-name">Cyber Racer</span><span class="g-sub">6-Lane Dodge</span></span>
+    </button>
+    <button class="game-pill" data-game="snake">
+      <span class="g-ico">🐍</span>
+      <span class="g-txt"><span class="g-name">Neon Snake</span><span class="g-sub">Eat Fruit &amp; Grow</span></span>
+    </button>
+    <button class="game-pill" data-game="breaker">
+      <span class="g-ico">🏓</span>
+      <span class="g-txt"><span class="g-name">Breaker &amp; Pong</span><span class="g-sub">Smash &amp; Duel</span></span>
+    </button>
+    <button class="game-pill" data-game="memory">
+      <span class="g-ico">🎵</span>
+      <span class="g-txt"><span class="g-name">Memory Match</span><span class="g-sub">Repeat Light Pattern</span></span>
+    </button>
+    <button class="game-pill" data-game="align">
+      <span class="g-ico">💡</span>
+      <span class="g-txt"><span class="g-name">Strip Test</span><span class="g-sub">Check LED Order</span></span>
+    </button>
+  </div>
 
-      <div class="hud-bar">
-        <div class="hud-stats">
-          <div class="stat-box"><span class="lbl">LEVEL / SCORE</span><strong id="hudPrimary">Level 1</strong></div>
-          <div class="stat-box"><span class="lbl">STATUS</span><strong id="hudSecondary">Ready</strong></div>
-          <div class="stat-box"><span class="lbl">CONTROLS</span><strong id="hudKeys" style="font-size:.79rem;color:var(--signal-bright)">Tap Tubes</strong></div>
-        </div>
-        <div class="hud-actions">
-          <button id="btnPauseGame" class="btn btn-sm">Pause</button>
-          <button id="btnRestartGame" class="btn btn-sm btn-primary">New Game</button>
-          <button id="btnSound" class="btn btn-sm">SFX: ON</button>
-          <button id="btnFullscreen" class="btn btn-sm btn-amber">Fullscreen</button>
-        </div>
+  <!-- Step 3: Clean Full-Width Play Stage -->
+  <section class="stage-card" id="stageCard">
+    <div class="hud-bar">
+      <div class="hud-left">
+        <div class="stat-chip"><span>PROGRESS</span><strong id="hudPrimary">Level 1</strong></div>
+        <div class="stat-chip"><span>GAME STATE</span><strong id="hudSecondary">Ready</strong></div>
       </div>
-
-      <!-- Visual Glass Tubes Rack (shown automatically for Color Sort & Simon Memory) -->
-      <div id="tubeStageWrap" class="tube-stage-wrap">
-        <div class="tube-stage-top">
-          <span id="tubeStageTitle">GLASS TEST TUBES (TAP TO POUR • MIRRORED TO 6 WLED SEGMENTS)</span>
-          <span id="tubeActionHint" class="mono">Pick a source tube</span>
-        </div>
-        <div class="tube-rack" id="tubeRack"></div>
+      <div class="hud-right">
+        <button id="btnPauseGame" class="btn btn-sm">⏸ Pause</button>
+        <button id="btnRestartGame" class="btn btn-sm btn-primary">⟳ New Game</button>
+        <button id="btnSound" class="btn btn-sm">🔊 Sound On</button>
+        <button id="btnTogglePreview" class="btn btn-sm">👁 LED Bar</button>
+        <button id="btnFullscreen" class="btn btn-sm btn-amber">⛶ Full Screen</button>
       </div>
-
-      <div class="canvas-shell">
-        <div class="canvas-meta">
-          <span id="canvasTitle">LED WALL MIRROR — 6 LINES × 150 LEDs (900 TOTAL)</span>
-          <span id="canvasModeLabel">1:1 Hardware Strip Preview</span>
-        </div>
-        <canvas id="ledCanvas" width="1200" height="280"></canvas>
-      </div>
-
-      <div class="controls-deck" id="controlsDeck"></div>
     </div>
 
-    <!-- Right Configuration Drawer -->
-    <div class="card config-drawer" id="configDrawer">
-      <div class="cfg-tabs" id="cfgTabs">
-        <button class="cfg-tab active" data-cfg="segments">1. Segments (6×150)</button>
-        <button class="cfg-tab" data-cfg="gpio">2. GPIO Pins &amp; Speed</button>
-        <button class="cfg-tab" data-cfg="transport">3. UDP / Protocol</button>
-      </div>
+    <div class="how-tip" id="howTip">Pick a tube to lift it, then tap another tube with the same top color or empty space.</div>
 
-      <div class="cfg-pane active" id="pane-segments">
-        <div class="form-grid">
-          <div class="field"><label for="cfgRows">Lines / Segments</label><input id="cfgRows" type="number" min="1" max="16" value="6"></div>
-          <div class="field"><label for="cfgCols">LEDs per Segment</label><input id="cfgCols" type="number" min="8" max="600" value="150"></div>
-          <div class="field">
-            <label for="cfgWiring">Wiring Order</label>
-            <select id="cfgWiring">
-              <option value="serpentine">Serpentine / Zig-Zag (Alt reversed)</option>
-              <option value="progressive">Progressive (All Left &rarr; Right)</option>
-              <option value="progressive_rev">All Reversed (Right &rarr; Left)</option>
-            </select>
-          </div>
-          <div class="field"><label for="cfgPixelScale">Grid LEDs/Cell</label><input id="cfgPixelScale" type="number" min="1" max="12" value="5"></div>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px">
-          <button id="btnRebuildSegs" class="btn btn-sm">Auto-Build Map</button>
-          <button id="btnFlipOrder" class="btn btn-sm">Flip Top&harr;Bottom</button>
-          <button id="btnPushSegs" class="btn btn-sm btn-live">Push Segments to WLED</button>
-        </div>
-        <div class="seg-table-wrap">
-          <table class="seg-table">
-            <thead><tr><th>Seg</th><th>Start</th><th>Stop</th><th>Len</th><th>Rev</th><th>Test</th></tr></thead>
-            <tbody id="segTableBody"></tbody>
-          </table>
-        </div>
+    <!-- Visual Glass Test Tubes -->
+    <div id="tubeStageWrap" class="tube-stage-wrap">
+      <div class="tube-stage-header">
+        <span id="tubeStageTitle" style="font-weight:600">Glass Test Tubes — Mirrors Directly to Your 6 LED Strips</span>
+        <span id="tubeActionHint" class="tube-step-badge">Tap a tube to pick it up</span>
       </div>
-
-      <div class="cfg-pane" id="pane-gpio">
-        <div class="fps-box">
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <strong>WS2812B Hardware Bus Speed Estimate</strong>
-            <span id="fpsEstLabel" class="mono" style="color:var(--live);font-weight:700">-- FPS</span>
-          </div>
-          <div class="fps-meter"><div id="fpsEstBar" style="width:80%"></div></div>
-          <p id="fpsEstDetail" style="color:var(--mute);font-size:.76rem"></p>
-        </div>
-        <div class="form-grid">
-          <div class="field"><label for="cfgMaxPwr">Max Current (mA)</label><input id="cfgMaxPwr" type="number" min="0" max="60000" value="4000"></div>
-          <div class="field"><label for="cfgTargetFps">WLED Target FPS</label><input id="cfgTargetFps" type="number" min="15" max="120" value="60"></div>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px">
-          <button id="btnPullHw" class="btn btn-sm">Read GPIOs</button>
-          <button id="btnPreset6Gpio" class="btn btn-sm btn-amber">6 Safe GPIOs (16,17,18,19,21,22)</button>
-          <button id="btnPreset1Gpio" class="btn btn-sm">Single Pin (16)</button>
-        </div>
-        <div class="seg-table-wrap">
-          <table class="seg-table">
-            <thead><tr><th>Bus</th><th>GPIO</th><th>Start</th><th>LEDs</th><th>Health</th></tr></thead>
-            <tbody id="gpioTableBody"></tbody>
-          </table>
-        </div>
-        <div style="margin-top:9px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between">
-          <small style="color:var(--mute);font-size:.74rem">Avoid 6-11 (Flash), 34-39 (Input-only), 0/2/12/15.</small>
-          <button id="btnApplyHw" class="btn btn-sm btn-primary">Apply GPIO Config to WLED</button>
-        </div>
-      </div>
-
-      <div class="cfg-pane" id="pane-transport">
-        <div class="form-grid">
-          <div class="field">
-            <label for="cfgProto">Stream Protocol</label>
-            <select id="cfgProto">
-              <option value="auto">Auto (Native/Bridge UDP &rarr; Direct WS)</option>
-              <option value="dnrgb">UDP DNRGB (Port 21324, 60 FPS)</option>
-              <option value="ddp">UDP DDP (Port 4048, Push Sync)</option>
-              <option value="wled_ws">Direct Stock WLED WS (ws://IP/ws)</option>
-              <option value="json">Direct HTTP JSON RLE (/json/state)</option>
-            </select>
-          </div>
-          <div class="field"><label for="cfgStreamFps">Stream Cap FPS</label><input id="cfgStreamFps" type="number" min="5" max="60" value="40"></div>
-          <div class="field"><label for="cfgBridgeUrl">PC Bridge URL</label><input id="cfgBridgeUrl" type="text" value="http://127.0.0.1:18787"></div>
-          <div class="field">
-            <label for="cfgGamma">Color Contrast / Gamma</label>
-            <select id="cfgGamma">
-              <option value="1.0">1.0 — Vibrant Arcade</option>
-              <option value="1.8">1.8 — Balanced</option>
-              <option value="2.2">2.2 — Deep Black</option>
-            </select>
-          </div>
-        </div>
-        <button id="btnResetDefaults" class="btn btn-sm">Reset All Defaults</button>
-      </div>
-
-      <div class="log-box" id="activityLog"></div>
+      <div class="tube-rack" id="tubeRack"></div>
     </div>
+
+    <!-- Live LED Strip Mirror -->
+    <div class="canvas-shell" id="canvasShell">
+      <div class="canvas-meta">
+        <span id="canvasTitle" style="font-weight:600">Live LED Strip Preview — 6 Strips × 150 LEDs (900 Total)</span>
+        <span id="canvasModeLabel">1:1 Hardware Preview</span>
+      </div>
+      <canvas id="ledCanvas" width="1200" height="260"></canvas>
+    </div>
+
+    <!-- Controls Deck -->
+    <div class="controls-deck" id="controlsDeck"></div>
   </section>
 </main>
 
+<!-- Slide-Over Simple Settings Drawer -->
+<div id="settingsBackdrop" class="drawer-backdrop hidden">
+  <div class="drawer-panel">
+    <div class="drawer-head">
+      <h3>LED Strip &amp; WLED Setup</h3>
+      <button id="btnCloseSettings" class="btn btn-sm">✕ Done</button>
+    </div>
+
+    <div class="cfg-tabs" id="cfgTabs">
+      <button class="cfg-tab active" data-cfg="segments">1. Strip Layout</button>
+      <button class="cfg-tab" data-cfg="gpio">2. GPIO Speed</button>
+      <button class="cfg-tab" data-cfg="advanced">3. Advanced</button>
+    </div>
+
+    <div class="cfg-pane active" id="pane-segments">
+      <div class="helper-box">
+        Tell the app how your LED strips are arranged. After changing numbers below, tap <strong>Update Map</strong> and then <strong>Save to WLED</strong>.
+      </div>
+      <div class="form-grid">
+        <div class="field"><label for="cfgRows">Number of Strips (Rows)</label><input id="cfgRows" type="number" min="1" max="16" value="6"></div>
+        <div class="field"><label for="cfgCols">LEDs in Each Strip</label><input id="cfgCols" type="number" min="8" max="600" value="150"></div>
+        <div class="field">
+          <label for="cfgWiring">How Strips Are Wired</label>
+          <select id="cfgWiring">
+            <option value="serpentine">Zig-Zag (Alternating Left/Right)</option>
+            <option value="progressive">All Start on Left Side</option>
+            <option value="progressive_rev">All Start on Right Side</option>
+          </select>
+        </div>
+        <div class="field"><label for="cfgPixelScale">Game Dot Size (LEDs Wide)</label><input id="cfgPixelScale" type="number" min="1" max="12" value="5"></div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px">
+        <button id="btnRebuildSegs" class="btn btn-sm btn-primary">Update Map</button>
+        <button id="btnFlipOrder" class="btn btn-sm">Flip Top&harr;Bottom</button>
+        <button id="btnPushSegs" class="btn btn-sm btn-live">Save Segments to WLED</button>
+      </div>
+      <div class="seg-table-wrap">
+        <table class="seg-table">
+          <thead><tr><th>Strip</th><th>Start</th><th>End</th><th>Length</th><th>Reverse</th></tr></thead>
+          <tbody id="segTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="cfg-pane" id="pane-gpio">
+      <div class="helper-box">
+        Splitting 900 LEDs across <strong>6 ESP32 GPIO pins (150 LEDs each)</strong> prevents lag and unlocks full <strong>60 FPS</strong> animation!
+        <div class="fps-meter"><div id="fpsEstBar" style="width:90%"></div></div>
+        <div style="display:flex;justify-content:space-between;color:var(--ink);font-weight:600">
+          <span>Max Strip Refresh Speed:</span>
+          <span id="fpsEstLabel" style="color:var(--live)">~200 FPS</span>
+        </div>
+        <div id="fpsEstDetail" style="margin-top:4px;font-size:.74rem"></div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px">
+        <button id="btnPullHw" class="btn btn-sm">Read Current Pins</button>
+        <button id="btnPreset6Gpio" class="btn btn-sm btn-amber">Use 6 Fast Pins (16,17,18,19,21,22)</button>
+        <button id="btnPreset1Gpio" class="btn btn-sm">Use 1 Pin Only (16)</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="field"><label for="cfgMaxPwr">Power Limit (mA)</label><input id="cfgMaxPwr" type="number" min="0" max="60000" value="4000"></div>
+        <div class="field"><label for="cfgTargetFps">Target FPS</label><input id="cfgTargetFps" type="number" min="15" max="120" value="60"></div>
+      </div>
+
+      <div class="seg-table-wrap">
+        <table class="seg-table">
+          <thead><tr><th>Line</th><th>ESP32 GPIO</th><th>Start</th><th>LEDs</th><th>Safety</th></tr></thead>
+          <tbody id="gpioTableBody"></tbody>
+        </table>
+      </div>
+
+      <div style="margin-top:10px;display:flex;justify-content:flex-end">
+        <button id="btnApplyHw" class="btn btn-primary">Save GPIO Pins to ESP32</button>
+      </div>
+    </div>
+
+    <div class="cfg-pane" id="pane-advanced">
+      <div class="form-grid">
+        <div class="field">
+          <label for="cfgProto">Connection Mode</label>
+          <select id="cfgProto">
+            <option value="auto">Automatic (Best Speed)</option>
+            <option value="dnrgb">Fast UDP Stream (Port 21324)</option>
+            <option value="ddp">DDP Stream (Port 4048)</option>
+            <option value="wled_ws">Direct WebSocket</option>
+            <option value="json">Compatibility HTTP</option>
+          </select>
+        </div>
+        <div class="field"><label for="cfgStreamFps">Frame Rate Cap (FPS)</label><input id="cfgStreamFps" type="number" min="5" max="60" value="40"></div>
+        <div class="field"><label for="cfgBridgeUrl">PC Bridge Address</label><input id="cfgBridgeUrl" type="text" value="http://127.0.0.1:18787"></div>
+        <div class="field">
+          <label for="cfgGamma">Color Richness</label>
+          <select id="cfgGamma">
+            <option value="1.0">Bright &amp; Vivid</option>
+            <option value="1.8">Balanced</option>
+            <option value="2.2">Deep Rich Contrast</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <button id="btnResetDefaults" class="btn btn-sm btn-danger">Reset App to Defaults</button>
+      </div>
+      <label style="font-size:.76rem;color:var(--mute);display:block;margin-bottom:4px">Connection Log</label>
+      <div class="log-box" id="activityLog"></div>
+    </div>
+  </div>
+</div>
+
 <footer>
   <div class="wrap">
-    Ahtesham Tech — Embedded Systems &amp; Interactive Hardware Studio •
+    Ahtesham Tech — Interactive LED Hardware Studio •
     <a href="/projects/" style="color:var(--signal-bright);text-decoration:none">Projects</a> •
-    <a href="/flasher/" style="color:var(--signal-bright);text-decoration:none">Web Flasher</a>
+    <a href="/flasher/" style="color:var(--signal-bright);text-decoration:none">ESP32 Flasher</a>
   </div>
 </footer>
 
@@ -573,10 +599,9 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
 (() => {
   'use strict';
 
-  const STORAGE_KEY = 'ahtesham_wled_arcade_v2';
+  const STORAGE_KEY = 'ahtesham_wled_arcade_v3';
   const safeDom = id => document.getElementById(id);
   const HAS_ANDROID = () => typeof window.WledNative === 'object' && window.WledNative !== null;
-
   if (HAS_ANDROID()) document.body.classList.add('in-android-app');
 
   function logMsg(msg, level = 'info') {
@@ -593,16 +618,13 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
   }
 
   function defaultState() {
-    const rows = 6, cols = 150;
-    const segs = [];
-    const buses = [];
-    const safePins = [16, 17, 18, 19, 21, 22];
+    const rows = 6, cols = 150, segs = [], buses = [], safePins = [16, 17, 18, 19, 21, 22];
     for (let i = 0; i < rows; i++) {
       segs.push({ id: i, start: i * cols, stop: (i + 1) * cols, reverse: (i % 2 === 1) });
       buses.push({ pin: safePins[i], start: i * cols, len: cols, order: 0, type: 22, rev: false });
     }
     return {
-      wledIp: '192.168.1.50', bri: 190, liveStream: true,
+      wledIp: '192.168.1.50', bri: 190, liveStream: true, showPreview: true,
       rows, cols, wiring: 'serpentine', pixelScale: 5,
       proto: 'auto', streamFps: 40, bridgeUrl: 'http://127.0.0.1:18787', gamma: 1.0,
       maxPwr: 4000, targetFps: 60, soundOn: true, segs, buses, rawHwLed: null, activeGame: 'colorsort'
@@ -618,9 +640,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
     } catch { return defaultState(); }
   })();
 
-  function saveState() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch {}
-  }
+  function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch {} }
 
   /* ======================== RETRO SOUND SYNTH ======================== */
   const SoundFX = (() => {
@@ -631,64 +651,44 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
         if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
         if (ctx.state === 'suspended') ctx.resume();
         const osc = ctx.createOscillator(), gain = ctx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        osc.type = type; osc.frequency.setValueAtTime(freq, ctx.currentTime);
         if (slide) osc.frequency.exponentialRampToValueAtTime(slide, ctx.currentTime + dur);
         gain.gain.setValueAtTime(vol, ctx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(); osc.stop(ctx.currentTime + dur);
+        osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + dur);
       } catch {}
     }
     return {
-      tone,
-      select: () => tone(520, 0.05, 'triangle', 0.06),
-      pour: () => tone(360, 0.16, 'sine', 0.08, 740),
-      eat: () => tone(640, 0.07, 'square', 0.04, 880),
-      shoot: () => tone(920, 0.06, 'sawtooth', 0.04, 240),
-      boom: () => tone(190, 0.16, 'sawtooth', 0.07, 55),
-      power: () => tone(240, 0.14, 'sawtooth', 0.06, 760),
+      tone, select: () => tone(520, 0.05, 'triangle', 0.06), pour: () => tone(360, 0.16, 'sine', 0.08, 740),
+      eat: () => tone(640, 0.07, 'square', 0.04, 880), shoot: () => tone(920, 0.06, 'sawtooth', 0.04, 240),
+      boom: () => tone(190, 0.16, 'sawtooth', 0.07, 55), power: () => tone(240, 0.14, 'sawtooth', 0.06, 760),
       line: () => { tone(440, 0.08, 'square', 0.06); setTimeout(() => tone(680, 0.12, 'square', 0.06), 70); },
       win: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.12, 'triangle', 0.07), i * 95)),
       hurt: () => tone(220, 0.22, 'sawtooth', 0.07, 75)
     };
   })();
 
-  /* ======================== MATRIX MAPPER ======================== */
+  /* ======================== LED STRIP MAPPER ======================== */
   function totalLeds() {
-    let maxIdx = appState.rows * appState.cols;
-    for (const s of appState.segs) if (s.stop > maxIdx) maxIdx = s.stop;
-    return Math.max(1, maxIdx);
+    let m = appState.rows * appState.cols;
+    for (const s of appState.segs) if (s.stop > m) m = s.stop;
+    return Math.max(1, m);
   }
-
-  let simGrid = new Uint8Array(appState.rows * appState.cols * 3);
-  let wledBuffer = new Uint8Array(totalLeds() * 3);
-
+  let simGrid = new Uint8Array(appState.rows * appState.cols * 3), wledBuffer = new Uint8Array(totalLeds() * 3);
   function ensureBuffers() {
-    const l = appState.rows * appState.cols * 3;
-    const p = totalLeds() * 3;
+    const l = appState.rows * appState.cols * 3, p = totalLeds() * 3;
     if (simGrid.length !== l) simGrid = new Uint8Array(l);
     if (wledBuffer.length !== p) wledBuffer = new Uint8Array(p);
   }
-
   function clearFrame() { ensureBuffers(); simGrid.fill(0); wledBuffer.fill(0); }
-
-  function gammaVal(v) {
-    const g = Number(appState.gamma) || 1.0;
-    return g === 1.0 ? v : Math.round(Math.pow(v / 255, g) * 255);
-  }
-
+  function gammaVal(v) { const g = Number(appState.gamma) || 1.0; return g === 1.0 ? v : Math.round(Math.pow(v / 255, g) * 255); }
   function setLed(row, col, r, g, b) {
     if (row < 0 || row >= appState.rows || col < 0 || col >= appState.cols) return;
     ensureBuffers();
-    const sr = Math.max(0, Math.min(255, r | 0));
-    const sg = Math.max(0, Math.min(255, g | 0));
-    const sb = Math.max(0, Math.min(255, b | 0));
+    const sr = Math.max(0, Math.min(255, r | 0)), sg = Math.max(0, Math.min(255, g | 0)), sb = Math.max(0, Math.min(255, b | 0));
     const simIdx = (row * appState.cols + col) * 3;
     simGrid[simIdx] = sr; simGrid[simIdx + 1] = sg; simGrid[simIdx + 2] = sb;
-
-    const seg = appState.segs[row];
-    if (!seg) return;
+    const seg = appState.segs[row]; if (!seg) return;
     const segLen = Math.max(1, seg.stop - seg.start);
     const mappedCol = Math.min(segLen - 1, Math.floor((col / appState.cols) * segLen));
     const physIndex = seg.reverse ? (seg.stop - 1 - mappedCol) : (seg.start + mappedCol);
@@ -699,94 +699,68 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
       wledBuffer[physIndex * 3 + 2] = Math.round(gammaVal(sb) * briScale);
     }
   }
-
   function fillSpan(row, c0, c1, r, g, b) {
     const a = Math.max(0, Math.floor(c0)), z = Math.min(appState.cols - 1, Math.floor(c1));
     for (let c = a; c <= z; c++) setLed(row, c, r, g, b);
   }
-
   function fillLogicalCell(row, gx, rgb) {
     const cw = Math.max(1, appState.pixelScale | 0);
     fillSpan(row, gx * cw, gx * cw + cw - 1, rgb[0], rgb[1], rgb[2]);
   }
-
-  function logicalCols() {
-    return Math.max(4, Math.floor(appState.cols / Math.max(1, appState.pixelScale | 0)));
-  }
-
+  function logicalCols() { return Math.max(4, Math.floor(appState.cols / Math.max(1, appState.pixelScale | 0))); }
   function bytesToBase64(bytes) {
     let bin = '';
-    const chunk = 0x8000;
-    for (let i = 0; i < bytes.length; i += chunk) {
-      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
-    }
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
     return btoa(bin);
   }
 
-  /* ======================== UNIFIED TRANSPORT (ANDROID / BRIDGE / WLED WS / JSON) ======================== */
-  const nativeCallbacks = {};
-  let nativeCbSeq = 1;
+  /* ======================== UNIFIED TRANSPORT ======================== */
+  const nativeCallbacks = {}; let nativeCbSeq = 1;
   window.__wledNativeCallback = (id, status, body, err) => {
-    const cb = nativeCallbacks[id];
-    if (!cb) return;
-    delete nativeCallbacks[id];
-    if (err) cb.reject(new Error(err));
-    else cb.resolve({ status, body });
+    const cb = nativeCallbacks[id]; if (!cb) return; delete nativeCallbacks[id];
+    if (err) cb.reject(new Error(err)); else cb.resolve({ status, body });
   };
 
   const Transport = (() => {
-    let bridgeAlive = false, ws = null, wsReady = false;
-    let wledWs = null, wledWsReady = false;
-    let lastSendMs = 0, frameCount = 0, fpsTimer = performance.now();
-    let jsonBusy = false, wledConnected = false, lastSegSig = [];
+    let bridgeAlive = false, ws = null, wsReady = false, wledWs = null, wledWsReady = false;
+    let lastSendMs = 0, frameCount = 0, fpsTimer = performance.now(), jsonBusy = false, wledConnected = false, lastSegSig = [];
     const enc = new TextEncoder();
 
-    function wsUrl() {
-      return appState.bridgeUrl.replace(/^http/i, 'ws').replace(/\/+$/, '') + '/ws';
-    }
-
     function updateBadges(fpsText = null) {
-      const pb = safeDom('pillBridge'), pw = safeDom('pillWled'), pf = safeDom('pillFps'), notice = safeDom('bridgeNotice');
+      const ps = safeDom('pillStatus'), pf = safeDom('pillFps'), notice = safeDom('bridgeNotice');
       if (HAS_ANDROID()) {
-        pb.className = 'pill ok';
-        pb.innerHTML = `<span class="dot"></span>Android 60 FPS UDP`;
+        ps.className = 'status-badge ok';
+        ps.innerHTML = `<span class="dot"></span>${wledConnected ? `Connected (${appState.wledIp})` : 'Phone App Ready (60 FPS)'}`;
         notice.classList.add('hidden');
       } else if (bridgeAlive) {
-        pb.className = 'pill ok';
-        pb.innerHTML = `<span class="dot"></span>Bridge: ${wsReady ? '60 FPS WS' : 'Online'}`;
+        ps.className = 'status-badge ok';
+        ps.innerHTML = `<span class="dot"></span>${wledConnected ? `Live on ${appState.wledIp}` : 'PC Bridge Ready (60 FPS)'}`;
+        notice.classList.add('hidden');
+      } else if (wledWsReady || wledConnected) {
+        ps.className = 'status-badge ok';
+        ps.innerHTML = `<span class="dot"></span>Live on ${appState.wledIp}`;
         notice.classList.add('hidden');
       } else {
-        pb.className = 'pill warn';
-        pb.innerHTML = `<span class="dot"></span>Bridge: Offline`;
-        if (location.protocol === 'https:' && !wledWsReady) notice.classList.remove('hidden');
+        ps.className = 'status-badge warn';
+        ps.innerHTML = `<span class="dot"></span>Screen Demo Only`;
+        if (location.protocol === 'https:') notice.classList.remove('hidden');
         else notice.classList.add('hidden');
       }
-      pw.className = (wledConnected || wledWsReady) ? 'pill ok' : 'pill';
-      pw.innerHTML = (wledConnected || wledWsReady)
-        ? `<span class="dot"></span>WLED: ${appState.wledIp}`
-        : `<span class="dot"></span>WLED: Ready`;
       if (fpsText !== null) pf.innerHTML = `<span class="dot"></span>${fpsText}`;
     }
 
     async function checkBridge() {
       if (HAS_ANDROID()) { updateBadges(); return true; }
       const candidates = [appState.bridgeUrl.replace(/\/+$/, ''), 'http://127.0.0.1:18787', 'http://127.0.0.1:18788'];
-      const seen = new Set();
-      for (const base of candidates) {
-        if (!base || seen.has(base)) continue;
-        seen.add(base);
+      for (const base of new Set(candidates)) {
+        if (!base) continue;
         try {
-          const ctrl = new AbortController();
-          const tid = setTimeout(() => ctrl.abort(), 850);
-          const res = await fetch(`${base}/health`, { signal: ctrl.signal });
-          clearTimeout(tid);
+          const ctrl = new AbortController(), tid = setTimeout(() => ctrl.abort(), 850);
+          const res = await fetch(`${base}/health`, { signal: ctrl.signal }); clearTimeout(tid);
           if (res.ok) {
             const info = await res.json();
             if (info && info.service === 'ahteshamtech-wled-arcade-bridge') {
-              if (appState.bridgeUrl !== base) {
-                appState.bridgeUrl = base;
-                if (safeDom('cfgBridgeUrl')) safeDom('cfgBridgeUrl').value = base;
-              }
+              appState.bridgeUrl = base; if (safeDom('cfgBridgeUrl')) safeDom('cfgBridgeUrl').value = base;
               bridgeAlive = true; openWs(); updateBadges(); return true;
             }
           }
@@ -798,9 +772,9 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
     function openWs() {
       if (!bridgeAlive || (ws && (ws.readyState === 0 || ws.readyState === 1))) return;
       try {
-        ws = new WebSocket(wsUrl());
+        ws = new WebSocket(appState.bridgeUrl.replace(/^http/i, 'ws').replace(/\/+$/, '') + '/ws');
         ws.binaryType = 'arraybuffer';
-        ws.onopen = () => { wsReady = true; updateBadges(); logMsg('Connected to PC UDP Bridge (60 FPS).', 'ok'); };
+        ws.onopen = () => { wsReady = true; updateBadges(); logMsg('Connected to PC 60 FPS Bridge.', 'ok'); };
         ws.onclose = () => { wsReady = false; updateBadges(); };
         ws.onerror = () => { wsReady = false; updateBadges(); };
       } catch { wsReady = false; }
@@ -808,11 +782,10 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
 
     function openDirectWledWs() {
       const ip = appState.wledIp.trim();
-      if (HAS_ANDROID() || bridgeAlive || !ip) return;
-      if (wledWs && (wledWs.readyState === 0 || wledWs.readyState === 1)) return;
+      if (HAS_ANDROID() || bridgeAlive || !ip || (wledWs && wledWs.readyState <= 1)) return;
       try {
         wledWs = new WebSocket(`ws://${ip}/ws`);
-        wledWs.onopen = () => { wledWsReady = true; lastSegSig = []; updateBadges(); logMsg(`Direct WLED WebSocket connected (ws://${ip}/ws).`, 'ok'); };
+        wledWs.onopen = () => { wledWsReady = true; lastSegSig = []; updateBadges(); };
         wledWs.onclose = () => { wledWsReady = false; updateBadges(); };
         wledWs.onerror = () => { wledWsReady = false; updateBadges(); };
       } catch { wledWsReady = false; }
@@ -827,83 +800,43 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
     }
 
     async function apiGet(wledPath) {
-      const ip = appState.wledIp.trim();
-      if (!ip) throw new Error('Enter WLED IP first');
-      if (HAS_ANDROID()) {
-        const r = await nativeHttp('GET', `http://${ip}${wledPath}`, '');
-        if (r.status >= 400) throw new Error(`WLED HTTP ${r.status}`);
-        return JSON.parse(r.body);
-      }
-      if (bridgeAlive) {
-        const r = await fetch(`${appState.bridgeUrl.replace(/\/+$/, '')}/wled?ip=${encodeURIComponent(ip)}&path=${encodeURIComponent(wledPath)}`);
-        if (!r.ok) throw new Error(`Proxy HTTP ${r.status}`);
-        return await r.json();
-      }
-      const r = await fetch(`http://${ip}${wledPath}`);
-      if (!r.ok) throw new Error(`WLED HTTP ${r.status}`);
-      return await r.json();
+      const ip = appState.wledIp.trim(); if (!ip) throw new Error('Enter WLED IP first');
+      if (HAS_ANDROID()) { const r = await nativeHttp('GET', `http://${ip}${wledPath}`, ''); if (r.status >= 400) throw new Error(`HTTP ${r.status}`); return JSON.parse(r.body); }
+      if (bridgeAlive) { const r = await fetch(`${appState.bridgeUrl.replace(/\/+$/, '')}/wled?ip=${encodeURIComponent(ip)}&path=${encodeURIComponent(wledPath)}`); if (!r.ok) throw new Error(`Proxy ${r.status}`); return await r.json(); }
+      const r = await fetch(`http://${ip}${wledPath}`); if (!r.ok) throw new Error(`WLED ${r.status}`); return await r.json();
     }
 
     async function apiPost(wledPath, payloadObj) {
-      const ip = appState.wledIp.trim();
-      if (!ip) throw new Error('Enter WLED IP first');
+      const ip = appState.wledIp.trim(); if (!ip) throw new Error('Enter WLED IP first');
       const body = JSON.stringify(payloadObj);
-      if (HAS_ANDROID()) {
-        const r = await nativeHttp('POST', `http://${ip}${wledPath}`, body);
-        if (r.status >= 400) throw new Error(`WLED POST ${r.status}`);
-        return JSON.parse(r.body || '{}');
-      }
-      if (bridgeAlive) {
-        const r = await fetch(`${appState.bridgeUrl.replace(/\/+$/, '')}/wled?ip=${encodeURIComponent(ip)}&path=${encodeURIComponent(wledPath)}`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, body
-        });
-        if (!r.ok) throw new Error(`Proxy POST ${r.status}`);
-        return await r.json();
-      }
-      const r = await fetch(`http://${ip}${wledPath}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
-      if (!r.ok) throw new Error(`WLED POST ${r.status}`);
-      return await r.json();
+      if (HAS_ANDROID()) { const r = await nativeHttp('POST', `http://${ip}${wledPath}`, body); if (r.status >= 400) throw new Error(`POST ${r.status}`); return JSON.parse(r.body || '{}'); }
+      if (bridgeAlive) { const r = await fetch(`${appState.bridgeUrl.replace(/\/+$/, '')}/wled?ip=${encodeURIComponent(ip)}&path=${encodeURIComponent(wledPath)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }); if (!r.ok) throw new Error(`Proxy ${r.status}`); return await r.json(); }
+      const r = await fetch(`http://${ip}${wledPath}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }); if (!r.ok) throw new Error(`POST ${r.status}`); return await r.json();
     }
 
     async function discover() {
       if (HAS_ANDROID()) {
-        const r = await new Promise((resolve, reject) => {
-          const id = String(nativeCbSeq++);
-          nativeCallbacks[id] = { resolve, reject };
-          window.WledNative.scanLan(id);
-        });
+        const r = await new Promise((resolve, reject) => { const id = String(nativeCbSeq++); nativeCallbacks[id] = { resolve, reject }; window.WledNative.scanLan(id); });
         return JSON.parse(r.body || '[]');
       }
-      if (!bridgeAlive) {
-        logMsg('LAN scan works inside the Android App or PC Bridge.', 'warn');
-        return [];
-      }
-      const r = await fetch(`${appState.bridgeUrl.replace(/\/+$/, '')}/discover`);
-      const data = await r.json();
-      return data.devices || [];
+      if (!bridgeAlive) { logMsg('Auto-find needs the Android App or PC Bridge running.', 'warn'); return []; }
+      const r = await fetch(`${appState.bridgeUrl.replace(/\/+$/, '')}/discover`); return (await r.json()).devices || [];
     }
 
-    function hexByte(n) { return n.toString(16).padStart(2, '0').toUpperCase(); }
-
+    const hexByte = n => n.toString(16).padStart(2, '0').toUpperCase();
     function buildDirtySegRlePayloads() {
       const changed = [];
       appState.segs.slice(0, appState.rows).forEach((seg, idx) => {
-        const len = Math.max(1, seg.stop - seg.start);
-        const arr = [];
-        let runStart = 0, prevHex = '';
+        const len = Math.max(1, seg.stop - seg.start), arr = []; let runStart = 0, prevHex = '';
         for (let i = 0; i < len; i++) {
-          const physIdx = seg.reverse ? (seg.stop - 1 - i) : (seg.start + i);
-          const p = physIdx * 3;
+          const p = (seg.reverse ? (seg.stop - 1 - i) : (seg.start + i)) * 3;
           const hex = hexByte(wledBuffer[p]) + hexByte(wledBuffer[p + 1]) + hexByte(wledBuffer[p + 2]);
           if (i === 0) prevHex = hex;
           else if (hex !== prevHex) { arr.push(runStart, i, prevHex); runStart = i; prevHex = hex; }
         }
         arr.push(runStart, len, prevHex);
         const clipped = arr.slice(0, 108), sig = clipped.join(',');
-        if (lastSegSig[idx] !== sig) {
-          lastSegSig[idx] = sig;
-          changed.push({ id: seg.id, on: true, bri: 255, i: clipped });
-        }
+        if (lastSegSig[idx] !== sig) { lastSegSig[idx] = sig; changed.push({ id: seg.id, on: true, bri: 255, i: clipped }); }
       });
       return changed;
     }
@@ -911,12 +844,10 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
     function sendDirectWledWsFrame() {
       if (!wledWsReady || !wledWs || wledWs.readyState !== 1) return false;
       if (wledWs.bufferedAmount > 2048) return true;
-      const dirtySegs = buildDirtySegRlePayloads();
-      if (!dirtySegs.length) return true;
+      const dirtySegs = buildDirtySegRlePayloads(); if (!dirtySegs.length) return true;
       let batch = [];
       for (const s of dirtySegs) {
-        const cand = JSON.stringify({ on: true, bri: appState.bri || 190, transition: 0, seg: [...batch, s] });
-        if (cand.length <= 1350) batch.push(s);
+        if (JSON.stringify({ on: true, bri: appState.bri || 190, transition: 0, seg: [...batch, s] }).length <= 1350) batch.push(s);
         else {
           if (batch.length) { wledWs.send(JSON.stringify({ on: true, bri: appState.bri || 190, transition: 0, seg: batch })); batch = []; }
           const single = JSON.stringify({ on: true, bri: appState.bri || 190, transition: 0, seg: [s] });
@@ -929,11 +860,9 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
 
     function sendJsonRleFrame() {
       if (jsonBusy || (!bridgeAlive && !wledConnected && !HAS_ANDROID())) return;
-      const dirtySegs = buildDirtySegRlePayloads();
-      if (!dirtySegs.length) return;
+      const dirtySegs = buildDirtySegRlePayloads(); if (!dirtySegs.length) return;
       jsonBusy = true;
-      apiPost('/json/state', { on: true, bri: appState.bri || 190, transition: 0, seg: dirtySegs })
-        .catch(() => {}).finally(() => { jsonBusy = false; });
+      apiPost('/json/state', { on: true, bri: appState.bri || 190, transition: 0, seg: dirtySegs }).catch(() => {}).finally(() => { jsonBusy = false; });
     }
 
     function pushFrame(nowMs) {
@@ -942,133 +871,108 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
       if (nowMs - lastSendMs < minInterval) return;
       lastSendMs = nowMs;
 
-      const proto = appState.proto;
-      const ip = appState.wledIp.trim();
+      const proto = appState.proto, ip = appState.wledIp.trim();
       const useUdp = (proto === 'dnrgb' || proto === 'ddp' || (proto === 'auto' && (HAS_ANDROID() || bridgeAlive)));
 
       if (useUdp && HAS_ANDROID() && ip) {
         const isDdp = proto === 'ddp';
         window.WledNative.sendUdpFrame(ip, isDdp ? 4048 : 21324, isDdp ? 2 : 1, 2, bytesToBase64(wledBuffer));
       } else if (useUdp && wsReady && ws && ws.readyState === 1 && ip) {
-        const ipBytes = enc.encode(ip);
-        const packet = new Uint8Array(7 + ipBytes.length + wledBuffer.length);
-        const isDdp = proto === 'ddp';
-        const port = isDdp ? 4048 : 21324;
-        packet[0] = isDdp ? 0x02 : 0x01; packet[1] = 2;
-        packet[2] = 0; packet[3] = 0;
-        packet[4] = (port >> 8) & 0xFF; packet[5] = port & 0xFF;
-        packet[6] = ipBytes.length;
+        const ipBytes = enc.encode(ip), packet = new Uint8Array(7 + ipBytes.length + wledBuffer.length);
+        const isDdp = proto === 'ddp', port = isDdp ? 4048 : 21324;
+        packet[0] = isDdp ? 0x02 : 0x01; packet[1] = 2; packet[2] = 0; packet[3] = 0;
+        packet[4] = (port >> 8) & 0xFF; packet[5] = port & 0xFF; packet[6] = ipBytes.length;
         packet.set(ipBytes, 7); packet.set(wledBuffer, 7 + ipBytes.length);
         ws.send(packet.buffer);
       } else if (proto === 'wled_ws' || (proto === 'auto' && wledWsReady)) {
         if (!sendDirectWledWsFrame()) return;
       } else if (proto === 'json' || (proto === 'auto' && wledConnected)) {
         sendJsonRleFrame();
-      } else { return; }
+      } else return;
 
       frameCount++;
-      if (nowMs - fpsTimer >= 1000) {
-        updateBadges(`${Math.round((frameCount * 1000) / (nowMs - fpsTimer))} FPS`);
-        frameCount = 0; fpsTimer = nowMs;
-      }
+      if (nowMs - fpsTimer >= 1000) { updateBadges(`${Math.round((frameCount * 1000) / (nowMs - fpsTimer))} FPS`); frameCount = 0; fpsTimer = nowMs; }
     }
 
     async function releaseWled() {
       const ip = appState.wledIp.trim();
       if (HAS_ANDROID() && ip) window.WledNative.releaseRealtime(ip, 21324);
       else if (wsReady && ws && ws.readyState === 1 && ip) {
-        const ipBytes = enc.encode(ip);
-        const pkt = new Uint8Array(2 + ipBytes.length);
-        pkt[0] = 0x03; pkt[1] = ipBytes.length; pkt.set(ipBytes, 2);
-        ws.send(pkt.buffer);
+        const ipBytes = enc.encode(ip), pkt = new Uint8Array(2 + ipBytes.length);
+        pkt[0] = 0x03; pkt[1] = ipBytes.length; pkt.set(ipBytes, 2); ws.send(pkt.buffer);
       }
       lastSegSig = [];
-      try {
-        await apiPost('/json/state', { live: false, seg: appState.segs.map(s => ({ id: s.id, frz: false })) });
-        logMsg('Released realtime lock — WLED resumed normal presets.', 'ok');
-      } catch (e) { logMsg(`Stop command sent (${e.message}).`, 'warn'); }
+      try { await apiPost('/json/state', { live: false, seg: appState.segs.map(s => ({ id: s.id, frz: false })) }); logMsg('Stopped game — WLED returned to normal mode.', 'ok'); } catch {}
     }
 
-    function setWledConnected(flag) { wledConnected = flag; lastSegSig = []; updateBadges(); }
-    return { checkBridge, openWs, openDirectWledWs, apiGet, apiPost, discover, pushFrame, releaseWled, setWledConnected, updateBadges };
+    return { checkBridge, openDirectWledWs, apiGet, apiPost, discover, pushFrame, releaseWled, setWledConnected: f => { wledConnected = f; lastSegSig = []; updateBadges(); }, updateBadges };
   })();
 
-  /* ======================== LED MIRROR RENDERER ======================== */
-  const canvas = safeDom('ledCanvas');
-  const ctx = canvas.getContext('2d');
-
+  /* ======================== LED MIRROR CANVAS ======================== */
+  const canvas = safeDom('ledCanvas'), ctx = canvas.getContext('2d');
   function renderCanvas() {
-    const rows = appState.rows, cols = appState.cols;
-    const W = canvas.width, H = Math.max(190, Math.min(360, rows * 38 + 38));
+    if (!appState.showPreview) return;
+    const rows = appState.rows, cols = appState.cols, W = canvas.width, H = Math.max(170, Math.min(340, rows * 36 + 34));
     if (canvas.height !== H) canvas.height = H;
     ctx.fillStyle = '#03060f'; ctx.fillRect(0, 0, W, H);
-
-    const padL = 32, padR = 14, padT = 14, padB = 18;
-    const rowStep = (H - padT - padB) / rows, colStep = (W - padL - padR) / cols;
-    const ledR = Math.max(1.7, Math.min(4.8, Math.min(colStep * 0.44, rowStep * 0.25)));
+    const padL = 32, padR = 14, padT = 14, padB = 18, rowStep = (H - padT - padB) / rows, colStep = (W - padL - padR) / cols;
+    const ledR = Math.max(1.6, Math.min(4.8, Math.min(colStep * 0.44, rowStep * 0.25)));
 
     for (let r = 0; r < rows; r++) {
       const cy = padT + (r + 0.5) * rowStep;
       ctx.strokeStyle = 'rgba(148,163,184,0.14)'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(padL, cy); ctx.lineTo(W - padR, cy); ctx.stroke();
-      ctx.fillStyle = '#64748b'; ctx.font = '600 11px "IBM Plex Mono", monospace';
-      ctx.fillText(`S${r + 1}`, 6, cy + 4);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '600 11px "IBM Plex Mono", monospace';
+      ctx.fillText(`L${r + 1}`, 6, cy + 4);
       for (let c = 0; c < cols; c++) {
-        const idx = (r * cols + c) * 3;
-        const R = simGrid[idx], G = simGrid[idx + 1], B = simGrid[idx + 2];
-        const cx = padL + (c + 0.5) * colStep;
-        if (R + G + B < 8) {
-          ctx.fillStyle = '#0d1526';
-          ctx.beginPath(); ctx.arc(cx, cy, ledR * 0.7, 0, Math.PI * 2); ctx.fill();
-        } else {
-          ctx.fillStyle = `rgb(${R},${G},${B})`;
-          ctx.beginPath(); ctx.arc(cx, cy, ledR, 0, Math.PI * 2); ctx.fill();
-        }
+        const idx = (r * cols + c) * 3, R = simGrid[idx], G = simGrid[idx + 1], B = simGrid[idx + 2], cx = padL + (c + 0.5) * colStep;
+        if (R + G + B < 8) { ctx.fillStyle = '#0d1526'; ctx.beginPath(); ctx.arc(cx, cy, ledR * 0.7, 0, Math.PI * 2); ctx.fill(); }
+        else { ctx.fillStyle = `rgb(${R},${G},${B})`; ctx.beginPath(); ctx.arc(cx, cy, ledR, 0, Math.PI * 2); ctx.fill(); }
       }
-    }
-    ctx.fillStyle = '#475569'; ctx.font = '500 10px "IBM Plex Mono", monospace';
-    for (let c = 0; c < cols; c += Math.max(10, Math.floor(cols / 6))) {
-      ctx.fillText(String(c), padL + (c + 0.5) * colStep - 6, H - 4);
     }
   }
 
-  /* ======================== VISUAL GLASS TEST TUBE RENDERER ======================== */
+  /* ======================== VISUAL GLASS TEST TUBES ======================== */
   const TUBE_COLORS = [
-    { name: 'Ruby',    rgb: [255, 28, 48],   grad: 'linear-gradient(180deg,#ff5c72,#dc2626)' },
-    { name: 'Aqua',    rgb: [0, 225, 255],   grad: 'linear-gradient(180deg,#38bdf8,#0284c7)' },
-    { name: 'Emerald', rgb: [35, 255, 90],   grad: 'linear-gradient(180deg,#4ade80,#16a34a)' },
-    { name: 'Gold',    rgb: [255, 195, 0],   grad: 'linear-gradient(180deg,#fde047,#d97706)' },
-    { name: 'Violet',  rgb: [195, 50, 255],  grad: 'linear-gradient(180deg,#c084fc,#9333ea)' },
-    { name: 'Frost',   rgb: [235, 244, 255], grad: 'linear-gradient(180deg,#f8fafc,#94a3b8)' }
+    { name: 'Red', rgb: [255, 28, 48], grad: 'linear-gradient(180deg,#ff5c72,#dc2626)' },
+    { name: 'Blue', rgb: [0, 225, 255], grad: 'linear-gradient(180deg,#38bdf8,#0284c7)' },
+    { name: 'Green', rgb: [35, 255, 90], grad: 'linear-gradient(180deg,#4ade80,#16a34a)' },
+    { name: 'Gold', rgb: [255, 195, 0], grad: 'linear-gradient(180deg,#fde047,#d97706)' },
+    { name: 'Purple', rgb: [195, 50, 255], grad: 'linear-gradient(180deg,#c084fc,#9333ea)' },
+    { name: 'White', rgb: [235, 244, 255], grad: 'linear-gradient(180deg,#f8fafc,#94a3b8)' }
   ];
 
-  function renderGlassTubes(tubes, selectedIdx, flashIdx, pourInfo, onTap) {
-    const rack = safeDom('tubeRack');
-    rack.innerHTML = '';
+  function renderGlassTubes(tubes, selectedIdx, flashIdx, pourInfo, canTargetFn, onTap) {
+    const rack = safeDom('tubeRack'); rack.innerHTML = '';
     tubes.forEach((tube, i) => {
       const done = tube.length === 4 && tube.every(c => c === tube[0]);
+      const validDst = selectedIdx >= 0 && selectedIdx !== i && canTargetFn && canTargetFn(selectedIdx, i);
       const btn = document.createElement('button');
       let cls = 'glass-tube-btn';
       if (selectedIdx === i) cls += ' selected';
+      if (validDst) cls += ' valid-target';
       if (done) cls += ' done';
       if (flashIdx === i) cls += ' flash-lit';
       if (pourInfo && pourInfo.from === i) cls += ' pouring-src';
       if (pourInfo && pourInfo.to === i) cls += ' pouring-dst';
       btn.className = cls;
 
-      const body = document.createElement('div');
-      body.className = 'glass-body';
+      if (validDst) {
+        const tag = document.createElement('span');
+        tag.className = 'pour-tag'; tag.textContent = 'POUR';
+        btn.appendChild(tag);
+      }
+
+      const body = document.createElement('div'); body.className = 'glass-body';
       tube.forEach((cIdx, layerPos) => {
         const layer = document.createElement('div');
         layer.className = 'liquid-layer' + (layerPos === tube.length - 1 ? ' top-wave' : '');
         layer.style.background = TUBE_COLORS[cIdx % TUBE_COLORS.length].grad;
         body.appendChild(layer);
       });
-      const lbl = document.createElement('span');
-      lbl.className = 'tube-lbl';
-      lbl.textContent = done ? `✓ T${i + 1}` : `Tube ${i + 1}`;
-      btn.appendChild(body);
-      btn.appendChild(lbl);
+      const lbl = document.createElement('span'); lbl.className = 'tube-lbl';
+      lbl.textContent = done ? `✓ Strip ${i + 1}` : `Strip ${i + 1}`;
+      btn.appendChild(body); btn.appendChild(lbl);
       btn.onclick = () => onTap(i);
       rack.appendChild(btn);
     });
@@ -1077,11 +981,11 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
   /* ======================== SHARED DPAD ======================== */
   function renderDpadControls(onDir, extraBtns = []) {
     const deck = safeDom('controlsDeck');
-    let extraHtml = extraBtns.map((b, idx) => `<button id="dx_${idx}" class="btn ${b.cls || ''}">${b.label}</button>`).join('');
+    const extraHtml = extraBtns.map((b, idx) => `<button id="dx_${idx}" class="btn ${b.cls || ''}">${b.label}</button>`).join('');
     deck.innerHTML = `<div class="dpad-layout">
       <div class="dpad">
-        <div class="empty"></div><button id="dUp">&uarr;</button><div class="empty"></div>
-        <button id="dLeft">&larr;</button><button id="dDown">&darr;</button><button id="dRight">&rarr;</button>
+        <div class="empty"></div><button id="dUp">▲ Up</button><div class="empty"></div>
+        <button id="dLeft">◀ Left</button><button id="dDown">▼ Down</button><button id="dRight">▶ Right</button>
       </div>
       <div class="action-cluster">${extraHtml}</div>
     </div>`;
@@ -1092,43 +996,31 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
     extraBtns.forEach((b, idx) => { safeDom(`dx_${idx}`).onclick = b.onClick; });
   }
 
-  /* ======================== GAME 1: GLASS-TUBE COLOR SORT (MULTI-LEVEL + SOLVER HINT) ======================== */
+  /* ======================== GAME 1: COLOR SORT TUBES ======================== */
   const ColorSortGame = (() => {
     const CAP = 4;
     let level = 1, tubes = [], selected = -1, history = [], moves = 0, won = false, pourAnim = null;
+    const isSolved = st => st.every(t => t.length === 0 || (t.length === CAP && t.every(c => c === t[0])));
+    const clone = st => st.map(t => t.slice());
 
-    const isSolvedState = state => state.every(t => t.length === 0 || (t.length === CAP && t.every(c => c === t[0])));
-    const cloneTubes = st => st.map(t => t.slice());
-
-    function findHintMove(startState) {
+    function findHintMove(start) {
       const encode = st => st.map(t => t.join(',')).join('|');
-      const queue = [{ st: cloneTubes(startState), first: null }];
-      const seen = new Set([encode(startState)]);
+      const queue = [{ st: clone(start), first: null }], seen = new Set([encode(start)]);
       let visited = 0;
-      while (queue.length && visited < 1800) {
-        const { st, first } = queue.shift();
-        visited++;
-        if (isSolvedState(st)) return first;
+      while (queue.length && visited < 1600) {
+        const { st, first } = queue.shift(); visited++;
+        if (isSolved(st)) return first;
         for (let i = 0; i < st.length; i++) {
-          const src = st[i];
-          if (!src.length) continue;
-          if (src.length === CAP && src.every(c => c === src[0])) continue;
-          const topCol = src[src.length - 1];
+          const src = st[i]; if (!src.length || (src.length === CAP && src.every(c => c === src[0]))) continue;
+          const top = src[src.length - 1];
           for (let j = 0; j < st.length; j++) {
-            if (i === j) continue;
-            const dst = st[j];
-            if (dst.length >= CAP) continue;
-            if (dst.length > 0 && dst[dst.length - 1] !== topCol) continue;
-            if (dst.length === 0 && src.every(c => c === topCol)) continue; // Don't move uniform tube to empty
-            const next = cloneTubes(st);
-            while (next[i].length && next[j].length < CAP && next[i][next[i].length - 1] === topCol) {
-              next[j].push(next[i].pop());
-            }
+            if (i === j) continue; const dst = st[j];
+            if (dst.length >= CAP || (dst.length > 0 && dst[dst.length - 1] !== top)) continue;
+            if (dst.length === 0 && src.every(c => c === top)) continue;
+            const next = clone(st);
+            while (next[i].length && next[j].length < CAP && next[i][next[i].length - 1] === top) next[j].push(next[i].pop());
             const k = encode(next);
-            if (!seen.has(k)) {
-              seen.add(k);
-              queue.push({ st: next, first: first || [i, j] });
-            }
+            if (!seen.has(k)) { seen.add(k); queue.push({ st: next, first: first || [i, j] }); }
           }
         }
       }
@@ -1137,82 +1029,57 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
 
     function generateLevel(lvl) {
       const totalTubes = Math.max(3, appState.rows);
-      // Scale filled colors smoothly with level: Lv1=3, Lv2-3=4, Lv4+=5 (or totalTubes-1)
-      const desiredColors = lvl === 1 ? Math.min(totalTubes - 1, 3) : (lvl <= 3 ? Math.min(totalTubes - 1, 4) : Math.min(totalTubes - 1, 5));
-      const filledCount = Math.max(2, desiredColors);
-
-      for (let attempt = 0; attempt < 40; attempt++) {
-        const pool = [];
-        for (let c = 0; c < filledCount; c++) for (let k = 0; k < CAP; k++) pool.push(c);
-        for (let i = pool.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [pool[i], pool[j]] = [pool[j], pool[i]];
-        }
-        const cand = [];
-        for (let t = 0; t < totalTubes; t++) cand.push(t < filledCount ? pool.slice(t * CAP, (t + 1) * CAP) : []);
-        if (!isSolvedState(cand) && findHintMove(cand)) {
-          tubes = cand; selected = -1; history = []; moves = 0; won = false; pourAnim = null;
-          refreshUi(); return;
-        }
+      const desired = lvl === 1 ? Math.min(totalTubes - 1, 3) : (lvl <= 3 ? Math.min(totalTubes - 1, 4) : Math.min(totalTubes - 1, 5));
+      const filled = Math.max(2, desired);
+      for (let a = 0; a < 40; a++) {
+        const pool = []; for (let c = 0; c < filled; c++) for (let k = 0; k < CAP; k++) pool.push(c);
+        for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+        const cand = Array.from({ length: totalTubes }, (_, t) => t < filled ? pool.slice(t * CAP, (t + 1) * CAP) : []);
+        if (!isSolved(cand) && findHintMove(cand)) { tubes = cand; selected = -1; history = []; moves = 0; won = false; pourAnim = null; refreshUi(); return; }
       }
-      tubes = Array.from({ length: totalTubes }, (_, i) => i < filledCount ? [i % filledCount, (i + 1) % filledCount, i % filledCount, (i + 1) % filledCount] : []);
-      selected = -1; history = []; moves = 0; won = false; pourAnim = null;
-      refreshUi();
+      tubes = Array.from({ length: totalTubes }, (_, i) => i < filled ? [i % filled, (i + 1) % filled, i % filled, (i + 1) % filled] : []);
+      selected = -1; history = []; moves = 0; won = false; pourAnim = null; refreshUi();
     }
 
-    function canPour(srcIdx, dstIdx) {
-      if (srcIdx === dstIdx) return false;
-      const src = tubes[srcIdx], dst = tubes[dstIdx];
+    function canPour(s, d) {
+      if (s === d) return false; const src = tubes[s], dst = tubes[d];
       return src && dst && src.length > 0 && dst.length < CAP && (dst.length === 0 || src[src.length - 1] === dst[dst.length - 1]);
     }
 
     function pickTube(idx) {
       if (won || pourAnim || idx < 0 || idx >= tubes.length) return;
-      if (selected === -1) {
-        if (!tubes[idx].length) { SoundFX.hurt(); return; }
-        selected = idx; SoundFX.select(); refreshUi(); return;
-      }
+      if (selected === -1) { if (!tubes[idx].length) { SoundFX.hurt(); return; } selected = idx; SoundFX.select(); refreshUi(); return; }
       if (selected === idx) { selected = -1; refreshUi(); return; }
       if (!canPour(selected, idx)) { SoundFX.hurt(); selected = -1; refreshUi(); return; }
-
-      history.push(cloneTubes(tubes));
-      const src = tubes[selected], dst = tubes[idx], colorIdx = src[src.length - 1];
-      while (src.length && dst.length < CAP && src[src.length - 1] === colorIdx) dst.push(src.pop());
-      moves++;
-      pourAnim = { from: selected, to: idx, colorIdx, tStart: performance.now() };
+      history.push(clone(tubes));
+      const src = tubes[selected], dst = tubes[idx], col = src[src.length - 1];
+      while (src.length && dst.length < CAP && src[src.length - 1] === col) dst.push(src.pop());
+      moves++; pourAnim = { from: selected, to: idx, colorIdx: col, tStart: performance.now() };
       selected = -1; SoundFX.pour();
-      if (isSolvedState(tubes)) { won = true; setTimeout(() => SoundFX.win(), 240); }
+      if (isSolved(tubes)) { won = true; setTimeout(() => SoundFX.win(), 240); }
       refreshUi();
     }
 
     function refreshUi() {
-      renderGlassTubes(tubes, selected, -1, pourAnim, pickTube);
+      renderGlassTubes(tubes, selected, -1, pourAnim, canPour, pickTube);
       safeDom('tubeActionHint').textContent = won
-        ? 'All Tubes Sorted! Tap Next Level'
-        : (selected >= 0 ? `Tube ${selected + 1} lifted — Tap Target Tube` : `Level ${level} • Tap Source Tube`);
-
+        ? 'Level Complete! Tap Next Level below'
+        : (selected >= 0 ? `Now tap a green POUR tube (or tap Strip ${selected + 1} to put down)` : `Step 1: Tap a tube to pick up its top color`);
       const deck = safeDom('controlsDeck');
       deck.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn btn-sm" id="csUndo">Undo (${history.length})</button>
-          <button class="btn btn-sm btn-amber" id="csHint">Hint Move</button>
-          <button class="btn btn-sm" id="csRetry">Reset Level ${level}</button>
-          ${won ? `<button class="btn btn-sm btn-live" id="csNext">Next Level ${level + 1} &rarr;</button>` : `<button class="btn btn-sm" id="csSkip">Skip to Lv ${level + 1}</button>`}
+          <button class="btn" id="csUndo">↩ Undo (${history.length})</button>
+          <button class="btn btn-amber" id="csHint">💡 Show Hint</button>
+          <button class="btn" id="csRetry">Restart Lv ${level}</button>
+          ${won ? `<button class="btn btn-live" id="csNext">▶ Play Level ${level + 1}</button>` : `<button class="btn btn-sm" id="csSkip">Skip Level</button>`}
         </div>
-        <span class="mono" style="font-size:.74rem;color:var(--mute)">Tap Glass Tubes / Keys 1–${tubes.length} / Z Undo</span>
+        <span class="mono" style="font-size:.75rem;color:var(--mute)">You can also press keys 1–${tubes.length} or Z to undo</span>
       </div>`;
-      safeDom('csUndo').onclick = () => {
-        if (!history.length || pourAnim) return;
-        tubes = history.pop(); moves = Math.max(0, moves - 1); selected = -1; won = false; SoundFX.select(); refreshUi();
-      };
+      safeDom('csUndo').onclick = () => { if (!history.length || pourAnim) return; tubes = history.pop(); moves = Math.max(0, moves - 1); selected = -1; won = false; SoundFX.select(); refreshUi(); };
       safeDom('csRetry').onclick = () => generateLevel(level);
       safeDom('csHint').onclick = () => {
-        const hint = findHintMove(tubes);
-        if (hint) {
-          selected = hint[0]; refreshUi();
-          safeDom('tubeActionHint').textContent = `Hint: Pour Tube ${hint[0] + 1} -> Tube ${hint[1] + 1}`;
-          SoundFX.select();
-        } else logMsg('Try Undo or Reset Level.', 'warn');
+        const h = findHintMove(tubes);
+        if (h) { selected = h[0]; refreshUi(); safeDom('tubeActionHint').textContent = `Hint: Pour Strip ${h[0] + 1} into Strip ${h[1] + 1}`; SoundFX.select(); }
       };
       if (safeDom('csNext')) safeDom('csNext').onclick = () => { level++; generateLevel(level); };
       if (safeDom('csSkip')) safeDom('csSkip').onclick = () => { level++; generateLevel(level); };
@@ -1224,97 +1091,65 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
       const cols = appState.cols, capStart = 4, slotSpan = Math.floor(Math.max(16, cols - 10) / CAP);
       tubes.forEach((tube, r) => {
         const solvedTube = tube.length === CAP && tube.every(c => c === tube[0]);
-        if (selected === r) {
-          const p = Math.round(140 + 115 * Math.sin(now / 110));
-          fillSpan(r, 0, 2, p, 255, 255); fillSpan(r, cols - 4, cols - 1, p, 255, 255);
-        } else if (solvedTube) {
-          fillSpan(r, 0, 2, 20, 255, 110); fillSpan(r, cols - 3, cols - 1, 20, 255, 110);
-        } else {
-          fillSpan(r, 0, 1, 35, 45, 70); fillSpan(r, cols - 2, cols - 1, 25, 32, 50);
-        }
+        if (selected === r) { const p = Math.round(140 + 115 * Math.sin(now / 110)); fillSpan(r, 0, 2, p, 255, 255); fillSpan(r, cols - 4, cols - 1, p, 255, 255); }
+        else if (solvedTube) { fillSpan(r, 0, 2, 20, 255, 110); fillSpan(r, cols - 3, cols - 1, 20, 255, 110); }
+        else { fillSpan(r, 0, 1, 35, 45, 70); fillSpan(r, cols - 2, cols - 1, 25, 32, 50); }
         for (let s = 0; s < CAP; s++) {
           const s0 = capStart + s * slotSpan, s1 = s0 + slotSpan - 3;
           if (s < tube.length) {
             let [R, G, B] = TUBE_COLORS[tube[s] % TUBE_COLORS.length].rgb;
-            if (selected === r && s === tube.length - 1) {
-              const b = 0.65 + 0.35 * Math.sin(now / 95); R *= b; G *= b; B *= b;
-            }
+            if (selected === r && s === tube.length - 1) { const b = 0.65 + 0.35 * Math.sin(now / 95); R *= b; G *= b; B *= b; }
             fillSpan(r, s0, s1, R, G, B);
           } else setLed(r, s0 + Math.floor(slotSpan / 2), 8, 12, 22);
         }
       });
       if (pourAnim) {
-        const prog = Math.min(1, (now - pourAnim.tStart) / 340);
-        const [R, G, B] = TUBE_COLORS[pourAnim.colorIdx % TUBE_COLORS.length].rgb;
-        const pSrc = Math.round((cols - 8) + prog * 7);
-        const pDst = Math.round((cols - 1) - prog * Math.max(8, (CAP - tubes[pourAnim.to].length + 1) * slotSpan * 0.5));
-        fillSpan(pourAnim.from, pSrc - 3, pSrc, R, G, B);
-        fillSpan(pourAnim.to, Math.max(capStart, pDst - 4), Math.min(cols - 1, pDst + 2), 255, 255, 255);
+        const prog = Math.min(1, (now - pourAnim.tStart) / 340), [R, G, B] = TUBE_COLORS[pourAnim.colorIdx % TUBE_COLORS.length].rgb;
+        fillSpan(pourAnim.from, Math.round((cols - 8) + prog * 7) - 3, cols - 1, R, G, B);
+        fillSpan(pourAnim.to, Math.max(capStart, cols - 12 - Math.round(prog * 15)), cols - 1, 255, 255, 255);
       }
-      if (won) {
-        for (let r = 0; r < appState.rows; r++) {
-          const w = Math.floor(((now / 18) + r * 12) % cols);
-          fillSpan(r, Math.max(0, w - 4), Math.min(cols - 1, w + 4), 255, 255, 255);
-        }
-      }
-      safeDom('hudPrimary').textContent = `Level ${level} • ${moves} Moves`;
-      safeDom('hudSecondary').textContent = won ? 'LEVEL CLEARED!' : (selected >= 0 ? `Pouring Tube ${selected + 1}` : 'Glass Tubes Active');
-      safeDom('hudKeys').textContent = `Tap Tubes or 1–${tubes.length}`;
-      safeDom('canvasModeLabel').textContent = `Color Sort Lv ${level}: ${slotSpan - 2} LEDs/layer`;
+      if (won) for (let r = 0; r < appState.rows; r++) { const w = Math.floor(((now / 18) + r * 12) % cols); fillSpan(r, Math.max(0, w - 4), Math.min(cols - 1, w + 4), 255, 255, 255); }
+      safeDom('hudPrimary').textContent = `Level ${level} (${moves} Moves)`;
+      safeDom('hudSecondary').textContent = won ? 'Solved!' : (selected >= 0 ? `Lifted Strip ${selected + 1}` : 'Ready');
+      safeDom('canvasModeLabel').textContent = `Color Sort Level ${level}`;
     }
 
     return {
       usesTubes: true,
-      tubeTitle: 'GLASS TEST TUBES (TAP TO POUR • 1:1 SYNC WITH 6 WLED STRIPS)',
+      howTip: 'Tap any tube to lift its top color, then tap a tube labeled POUR (same top color or empty).',
+      tubeTitle: 'Glass Test Tubes — Each Tube Controls One Physical LED Strip',
       init: () => { if (!tubes.length) generateLevel(level); else refreshUi(); },
       restart: () => generateLevel(level),
-      updateAndDraw,
-      onCanvasClick: pickTube,
-      onKey: e => {
-        if (e.key >= '1' && e.key <= '9') pickTube(Number(e.key) - 1);
-        else if (['z', 'u'].includes(e.key.toLowerCase())) safeDom('csUndo')?.click();
-      }
+      updateAndDraw, onCanvasClick: pickTube,
+      onKey: e => { if (e.key >= '1' && e.key <= '9') pickTube(Number(e.key) - 1); else if (['z', 'u'].includes(e.key.toLowerCase())) safeDom('csUndo')?.click(); }
     };
   })();
 
-  /* ======================== GAME 2: PAC-MAN (5 DISTINCT MAZE LEVELS) ======================== */
+  /* ======================== GAME 2: PAC-MAN ======================== */
   const PacManGame = (() => {
     let score = 0, lives = 3, level = 1, paused = false, gameOver = false;
-    let pac = { r: 2, c: 1, dr: 0, dc: 1, nextDr: 0, nextDc: 1 };
-    let ghosts = [], walls = [], pellets = [], frightUntil = 0, lastTick = 0, ghostTick = 0;
-
+    let pac = { r: 2, c: 1, dr: 0, dc: 1, nextDr: 0, nextDc: 1 }, ghosts = [], walls = [], pellets = [], frightUntil = 0, lastTick = 0, ghostTick = 0;
     function buildMap() {
-      const R = appState.rows, C = logicalCols();
-      walls = Array.from({ length: R }, () => Array(C).fill(false));
-      pellets = Array.from({ length: R }, () => Array(C).fill(0));
-      const pattern = (level - 1) % 5;
-      for (let c = 0; c < C; c++) {
-        for (let r = 0; r < R; r++) {
-          let w = false;
-          if (pattern === 0) w = (c % 5 === 3) && (r === 1 || r === R - 2);
-          else if (pattern === 1) w = ((c % 6 === 2) && (r === 1 || r === R - 2)) || ((c % 6 === 4) && r === Math.floor(R / 2));
-          else if (pattern === 2) w = (c % 4 === 2) && (r % 2 === 1) && c > 2 && c < C - 3;
-          else if (pattern === 3) w = ((c === 5 || c === C - 6) && r !== Math.floor(R / 2)) || ((c % 7 === 0) && r === 2);
-          else w = ((c % 5 === 2) && (r === 0 || r === R - 1)) || ((c % 8 === 4) && (r >= 2 && r <= R - 3));
-          walls[r][c] = w;
-          if (!w) pellets[r][c] = 1;
-        }
+      const R = appState.rows, C = logicalCols(), pat = (level - 1) % 5;
+      walls = Array.from({ length: R }, () => Array(C).fill(false)); pellets = Array.from({ length: R }, () => Array(C).fill(0));
+      for (let c = 0; c < C; c++) for (let r = 0; r < R; r++) {
+        let w = pat === 0 ? ((c % 5 === 3) && (r === 1 || r === R - 2))
+              : pat === 1 ? (((c % 6 === 2) && (r === 1 || r === R - 2)) || ((c % 6 === 4) && r === Math.floor(R / 2)))
+              : pat === 2 ? ((c % 4 === 2) && (r % 2 === 1) && c > 2 && c < C - 3)
+              : pat === 3 ? (((c === 5 || c === C - 6) && r !== Math.floor(R / 2)) || ((c % 7 === 0) && r === 2))
+              : (((c % 5 === 2) && (r === 0 || r === R - 1)) || ((c % 8 === 4) && (r >= 2 && r <= R - 3)));
+        walls[r][c] = w; if (!w) pellets[r][c] = 1;
       }
       pac = { r: Math.floor(R / 2), c: 1, dr: 0, dc: 1, nextDr: 0, nextDc: 1 };
       walls[pac.r][pac.c] = false; pellets[pac.r][pac.c] = 0;
       [[0, 1], [0, C - 2], [R - 1, 1], [R - 1, C - 2]].forEach(([pr, pc]) => { walls[pr][pc] = false; pellets[pr][pc] = 2; });
       const gc = [[255, 30, 50], [255, 110, 210], [0, 230, 255], [255, 155, 0]];
-      ghosts = gc.slice(0, Math.min(4, 2 + Math.floor((level + 1) / 2))).map((rgb, i) => ({
-        r: i % R, c: Math.max(6, C - 3 - i * 3), dr: 0, dc: i % 2 ? -1 : 1, rgb,
-        homeR: i % R, homeC: Math.max(6, C - 3 - i * 3)
-      }));
+      ghosts = gc.slice(0, Math.min(4, 2 + Math.floor((level + 1) / 2))).map((rgb, i) => ({ r: i % R, c: Math.max(6, C - 3 - i * 3), dr: 0, dc: i % 2 ? -1 : 1, rgb, homeR: i % R, homeC: Math.max(6, C - 3 - i * 3) }));
       ghosts.forEach(g => { walls[g.r][g.c] = false; });
     }
-
     function resetGame() { score = 0; lives = 3; level = 1; paused = false; gameOver = false; frightUntil = 0; buildMap(); renderControls(); }
-    function setDir(dr, dc) { pac.nextDr = dr; pac.nextDc = dc; }
-    function renderControls() { renderDpadControls(setDir, [{ label: 'Level Map ' + (((level - 1) % 5) + 1), cls: 'btn-amber', onClick: () => { level++; buildMap(); renderControls(); } }]); }
-
+    const setDir = (dr, dc) => { pac.nextDr = dr; pac.nextDc = dc; };
+    function renderControls() { renderDpadControls(setDir, [{ label: `Switch Maze (${((level - 1) % 5) + 1}/5)`, cls: 'btn-amber', onClick: () => { level++; buildMap(); renderControls(); } }]); }
     function updateAndDraw(now) {
       const R = appState.rows, C = logicalCols();
       if (!paused && !gameOver) {
@@ -1323,40 +1158,35 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
           const ok = (r, c, dr, dc) => !walls[(r + dr + R) % R][(c + dc + C) % C];
           if (ok(pac.r, pac.c, pac.nextDr, pac.nextDc)) { pac.dr = pac.nextDr; pac.dc = pac.nextDc; }
           if (ok(pac.r, pac.c, pac.dr, pac.dc)) { pac.r = (pac.r + pac.dr + R) % R; pac.c = (pac.c + pac.dc + C) % C; }
-          const v = pellets[pac.r][pac.c];
-          if (v === 1) { pellets[pac.r][pac.c] = 0; score += 10; SoundFX.eat(); }
-          else if (v === 2) { pellets[pac.r][pac.c] = 0; score += 50; frightUntil = now + Math.max(3500, 7200 - level * 400); SoundFX.power(); }
+          if (pellets[pac.r][pac.c] === 1) { pellets[pac.r][pac.c] = 0; score += 10; SoundFX.eat(); }
+          else if (pellets[pac.r][pac.c] === 2) { pellets[pac.r][pac.c] = 0; score += 50; frightUntil = now + 7000; SoundFX.power(); }
           if (!pellets.some(row => row.some(x => x > 0))) { level++; SoundFX.win(); buildMap(); renderControls(); }
         }
         if (now - ghostTick > (now < frightUntil ? 290 : Math.max(120, 225 - level * 11))) {
           ghostTick = now;
-          const dirs = [[0, 1], [0, -1], [1, 0], [-1, 0]];
           for (const g of ghosts) {
-            const opts = dirs.filter(([dr, dc]) => !walls[(g.r + dr + R) % R][(g.c + dc + C) % C]);
+            const opts = [[0, 1], [0, -1], [1, 0], [-1, 0]].filter(([dr, dc]) => !walls[(g.r + dr + R) % R][(g.c + dc + C) % C]);
             if (!opts.length) continue;
-            const nonRev = opts.filter(([dr, dc]) => !(dr === -g.dr && dc === -g.dc));
-            const choices = nonRev.length ? nonRev : opts;
-            let pick = choices[Math.floor(Math.random() * choices.length)];
+            const choices = opts.filter(([dr, dc]) => !(dr === -g.dr && dc === -g.dc));
+            const list = choices.length ? choices : opts;
+            let pick = list[Math.floor(Math.random() * list.length)];
             if (Math.random() < 0.6) {
-              choices.sort((a, b) => {
+              list.sort((a, b) => {
                 const da = Math.abs((g.r + a[0] + R) % R - pac.r) + Math.abs((g.c + a[1] + C) % C - pac.c);
                 const db = Math.abs((g.r + b[0] + R) % R - pac.r) + Math.abs((g.c + b[1] + C) % C - pac.c);
                 return now < frightUntil ? db - da : da - db;
               });
-              pick = choices[0];
+              pick = list[0];
             }
             g.dr = pick[0]; g.dc = pick[1]; g.r = (g.r + g.dr + R) % R; g.c = (g.c + g.dc + C) % C;
           }
         }
-        for (const g of ghosts) {
-          if (g.r === pac.r && g.c === pac.c) {
-            if (now < frightUntil) { score += 200; g.r = g.homeR; g.c = g.homeC; SoundFX.line(); }
-            else { lives--; SoundFX.hurt(); if (lives <= 0) gameOver = true; else { pac.r = Math.floor(R / 2); pac.c = 1; } break; }
-          }
+        for (const g of ghosts) if (g.r === pac.r && g.c === pac.c) {
+          if (now < frightUntil) { score += 200; g.r = g.homeR; g.c = g.homeC; SoundFX.line(); }
+          else { lives--; SoundFX.hurt(); if (lives <= 0) gameOver = true; else { pac.r = Math.floor(R / 2); pac.c = 1; } break; }
         }
       }
-      clearFrame();
-      const fright = now < frightUntil, blink = (Math.floor(now / 150) % 2) === 0;
+      clearFrame(); const fright = now < frightUntil, blink = (Math.floor(now / 150) % 2) === 0;
       for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
         if (walls[r][c]) fillLogicalCell(r, c, [16, 48, 165]);
         else if (pellets[r][c] === 1) setLed(r, c * appState.pixelScale + Math.floor(appState.pixelScale / 2), 95, 80, 45);
@@ -1364,26 +1194,18 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
       }
       fillLogicalCell(pac.r, pac.c, gameOver ? [255, 30, 30] : ((Math.floor(now / 110) % 2) ? [255, 230, 0] : [200, 175, 0]));
       ghosts.forEach(g => fillLogicalCell(g.r, g.c, fright ? (blink ? [40, 90, 255] : [210, 230, 255]) : g.rgb));
-      safeDom('hudPrimary').textContent = `Lv ${level} • Score ${score}`;
-      safeDom('hudSecondary').textContent = gameOver ? 'GAME OVER' : (fright ? `POWER! (${lives}♥)` : `Maze ${((level - 1) % 5) + 1} • ${lives}♥`);
-      safeDom('hudKeys').textContent = 'D-Pad / WASD / Arrows';
-      safeDom('canvasModeLabel').textContent = `Pac-Man Lv ${level} (${R}×${C})`;
+      safeDom('hudPrimary').textContent = `Level ${level} • Score ${score}`;
+      safeDom('hudSecondary').textContent = gameOver ? 'Game Over' : (fright ? `Power Mode! (${lives} Lives)` : `${lives} Lives Left`);
+      safeDom('canvasModeLabel').textContent = `Pac-Man Maze ${((level - 1) % 5) + 1}`;
     }
-
     return {
-      init: () => { if (!walls.length) resetGame(); else renderControls(); },
-      restart: resetGame, togglePause: () => (paused = !paused), updateAndDraw,
-      onKey: e => {
-        const k = e.key.toLowerCase();
-        if (k === 'arrowup' || k === 'w') { e.preventDefault(); setDir(-1, 0); }
-        else if (k === 'arrowdown' || k === 's') { e.preventDefault(); setDir(1, 0); }
-        else if (k === 'arrowleft' || k === 'a') { e.preventDefault(); setDir(0, -1); }
-        else if (k === 'arrowright' || k === 'd') { e.preventDefault(); setDir(0, 1); }
-      }
+      howTip: 'Use arrows or swipe on the LED strip bar to eat dots. Grab big flashing gold orbs to chase ghosts!',
+      init: () => { if (!walls.length) resetGame(); else renderControls(); }, restart: resetGame, togglePause: () => (paused = !paused), updateAndDraw,
+      onKey: e => { const k = e.key.toLowerCase(); if (k === 'arrowup' || k === 'w') { e.preventDefault(); setDir(-1, 0); } else if (k === 'arrowdown' || k === 's') { e.preventDefault(); setDir(1, 0); } else if (k === 'arrowleft' || k === 'a') { e.preventDefault(); setDir(0, -1); } else if (k === 'arrowright' || k === 'd') { e.preventDefault(); setDir(0, 1); } }
     };
   })();
 
-  /* ======================== GAME 3: STRIP TETRIS (LEVELS 1..10+) ======================== */
+  /* ======================== GAME 3: TETRIS ======================== */
   const TetrisGame = (() => {
     const SHAPES = [
       { cells: [[0,0],[1,0],[2,0]], rgb: [0, 240, 255] }, { cells: [[0,0],[0,1],[1,0],[1,1]], rgb: [255, 220, 0] },
@@ -1393,56 +1215,33 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
     ];
     let board = [], cur = null, nextIdx = 0, score = 0, lines = 0, level = 1, paused = false, gameOver = false, verticalMode = false, lastDrop = 0, flashUntil = 0;
     const depthLen = () => verticalMode ? Math.min(24, logicalCols()) : logicalCols();
-    const collides = (cells, br, bc) => cells.some(([dr, dc]) => {
-      const r = br + dr, c = bc + dc;
-      return r < 0 || r >= appState.rows || c < 0 || (c < depthLen() && board[c][r] !== null);
-    });
-    function spawn() {
-      const sh = SHAPES[nextIdx]; nextIdx = Math.floor(Math.random() * SHAPES.length);
-      cur = { cells: sh.cells.map(p => p.slice()), rgb: sh.rgb, r: Math.max(0, Math.floor(appState.rows / 2) - 1), c: depthLen() - 2 };
-      if (collides(cur.cells, cur.r, cur.c)) gameOver = true;
-    }
-    function resetGame() {
-      board = Array.from({ length: depthLen() }, () => Array(appState.rows).fill(null));
-      score = 0; lines = 0; level = 1; paused = false; gameOver = false; nextIdx = Math.floor(Math.random() * SHAPES.length);
-      spawn(); renderControls();
-    }
+    const collides = (cells, br, bc) => cells.some(([dr, dc]) => { const r = br + dr, c = bc + dc; return r < 0 || r >= appState.rows || c < 0 || (c < depthLen() && board[c][r] !== null); });
+    function spawn() { const sh = SHAPES[nextIdx]; nextIdx = Math.floor(Math.random() * SHAPES.length); cur = { cells: sh.cells.map(p => p.slice()), rgb: sh.rgb, r: Math.max(0, Math.floor(appState.rows / 2) - 1), c: depthLen() - 2 }; if (collides(cur.cells, cur.r, cur.c)) gameOver = true; }
+    function resetGame() { board = Array.from({ length: depthLen() }, () => Array(appState.rows).fill(null)); score = 0; lines = 0; level = 1; paused = false; gameOver = false; nextIdx = Math.floor(Math.random() * SHAPES.length); spawn(); renderControls(); }
     const moveCur = (dr, dc) => !paused && !gameOver && cur && !collides(cur.cells, cur.r + dr, cur.c + dc) && ((cur.r += dr), (cur.c += dc), true);
     function rotateCur() {
       if (paused || gameOver || !cur) return;
-      const rot = cur.cells.map(([dr, dc]) => [dc, 2 - dr]);
-      const mr = Math.min(...rot.map(x => x[0])), mc = Math.min(...rot.map(x => x[1]));
-      const norm = rot.map(([r, c]) => [r - mr, c - mc]);
+      const rot = cur.cells.map(([dr, dc]) => [dc, 2 - dr]), mr = Math.min(...rot.map(x => x[0])), mc = Math.min(...rot.map(x => x[1])), norm = rot.map(([r, c]) => [r - mr, c - mc]);
       for (const s of [0, -1, 1, -2]) if (!collides(norm, cur.r + s, cur.c)) { cur.cells = norm; cur.r += s; SoundFX.select(); return; }
     }
     function lockCur() {
       const D = depthLen(), R = appState.rows;
-      for (const [dr, dc] of cur.cells) {
-        const r = cur.r + dr, c = cur.c + dc;
-        if (c >= D) { gameOver = true; SoundFX.hurt(); return; }
-        if (c >= 0 && r >= 0 && r < R) board[c][r] = cur.rgb;
-      }
-      let cleared = 0;
-      for (let c = 0; c < D; c++) if (board[c].every(x => x !== null)) { board.splice(c, 1); board.push(Array(R).fill(null)); c--; cleared++; }
-      if (cleared) {
-        lines += cleared; score += cleared * cleared * 100 * level;
-        level = 1 + Math.floor(lines / 5);
-        flashUntil = performance.now() + 180; SoundFX.line();
-      } else SoundFX.select();
+      for (const [dr, dc] of cur.cells) { const r = cur.r + dr, c = cur.c + dc; if (c >= D) { gameOver = true; SoundFX.hurt(); return; } if (c >= 0 && r >= 0 && r < R) board[c][r] = cur.rgb; }
+      let cleared = 0; for (let c = 0; c < D; c++) if (board[c].every(x => x !== null)) { board.splice(c, 1); board.push(Array(R).fill(null)); c--; cleared++; }
+      if (cleared) { lines += cleared; score += cleared * cleared * 100 * level; level = 1 + Math.floor(lines / 5); flashUntil = performance.now() + 180; SoundFX.line(); } else SoundFX.select();
       spawn();
     }
     function hardDrop() { if (!paused && !gameOver && cur) { while (moveCur(0, -1)); lockCur(); } }
     function renderControls() {
       renderDpadControls((dr, dc) => dc < 0 ? hardDrop() : (dc > 0 ? rotateCur() : moveCur(dr, 0)), [
-        { label: 'Rotate', cls: 'btn-primary', onClick: rotateCur },
-        { label: 'Drop', cls: 'btn-amber', onClick: hardDrop },
-        { label: verticalMode ? 'Vertical Pit' : 'Wall R->L', cls: 'btn-sm', onClick: () => { verticalMode = !verticalMode; resetGame(); } }
+        { label: '⟳ Rotate Piece', cls: 'btn-primary', onClick: rotateCur },
+        { label: '⬇ Slam to Left', cls: 'btn-amber', onClick: hardDrop },
+        { label: verticalMode ? 'Layout: Vertical' : 'Layout: Horizontal', cls: 'btn-sm', onClick: () => { verticalMode = !verticalMode; resetGame(); } }
       ]);
     }
     function updateAndDraw(now) {
       if (!paused && !gameOver && now - lastDrop > Math.max(130, 520 - (level - 1) * 45)) { lastDrop = now; if (!moveCur(0, -1)) lockCur(); }
-      clearFrame();
-      const D = depthLen(), R = appState.rows;
+      clearFrame(); const D = depthLen(), R = appState.rows;
       for (let c = 0; c < D; c++) for (let r = 0; r < R; r++) if (board[c][r]) fillLogicalCell(r, c, board[c][r]);
       if (cur && !gameOver) {
         let gc = cur.c; while (!collides(cur.cells, cur.r, gc - 1)) gc--;
@@ -1451,439 +1250,254 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
       }
       for (let r = 0; r < R; r++) setLed(r, 0, 55, 65, 90);
       if (now < flashUntil) for (let r = 0; r < R; r++) fillSpan(r, 0, Math.min(appState.cols - 1, 10), 255, 255, 255);
-      safeDom('hudPrimary').textContent = `Lv ${level} • Score ${score}`;
-      safeDom('hudSecondary').textContent = gameOver ? 'STACK FULL!' : `${lines} Lines • Next ${['I','O','T','S','Z','J','L'][nextIdx]}`;
-      safeDom('hudKeys').textContent = 'Up/Dn Row • Space Rotate • Left Drop';
-      safeDom('canvasModeLabel').textContent = `Tetris Lv ${level}`;
+      safeDom('hudPrimary').textContent = `Level ${level} • Score ${score}`;
+      safeDom('hudSecondary').textContent = gameOver ? 'Stack Full!' : `${lines} Lines Cleared`;
+      safeDom('canvasModeLabel').textContent = `Tetris Level ${level}`;
     }
     return {
-      init: () => { if (!board.length) resetGame(); else renderControls(); },
-      restart: resetGame, togglePause: () => (paused = !paused), updateAndDraw,
-      onKey: e => {
-        const k = e.key.toLowerCase();
-        if (k === 'arrowup' || k === 'w') { e.preventDefault(); moveCur(-1, 0); }
-        else if (k === 'arrowdown' || k === 's') { e.preventDefault(); moveCur(1, 0); }
-        else if (k === 'arrowleft' || k === 'a') { e.preventDefault(); if (!moveCur(0, -1)) lockCur(); }
-        else if (k === 'arrowright' || k === 'd' || k === ' ') rotateCur();
-        else if (k === 'f' || k === 'enter') hardDrop();
-      }
+      howTip: 'Blocks glide from right to left. Move Up/Down, Rotate, and fill an entire vertical 6-strip line to clear it!',
+      init: () => { if (!board.length) resetGame(); else renderControls(); }, restart: resetGame, togglePause: () => (paused = !paused), updateAndDraw,
+      onKey: e => { const k = e.key.toLowerCase(); if (k === 'arrowup' || k === 'w') { e.preventDefault(); moveCur(-1, 0); } else if (k === 'arrowdown' || k === 's') { e.preventDefault(); moveCur(1, 0); } else if (k === 'arrowleft' || k === 'a') { e.preventDefault(); if (!moveCur(0, -1)) lockCur(); } else if (k === 'arrowright' || k === 'd' || k === ' ') rotateCur(); else if (k === 'f' || k === 'enter') hardDrop(); }
     };
   })();
 
-  /* ======================== GAME 4: SPACE SHOOTER (MULTI-WAVE ALIEN & BOSS LEVELS) ======================== */
+  /* ======================== GAME 4: SPACE SHOOTER ======================== */
   const SpaceShooterGame = (() => {
     let shipR = 2, bullets = [], eBullets = [], enemies = [], score = 0, lives = 3, level = 1, paused = false, gameOver = false, lastStep = 0, lastShoot = 0;
-
     function spawnWave() {
-      const R = appState.rows, C = logicalCols();
-      enemies = []; bullets = []; eBullets = [];
-      const isBoss = (level % 3 === 0);
-      if (isBoss) {
-        for (let r = 1; r < R - 1; r++) enemies.push({ r, c: C - 3, hp: 3 + Math.floor(level / 2), boss: true });
-      } else {
+      const R = appState.rows, C = logicalCols(); enemies = []; bullets = []; eBullets = [];
+      if (level % 3 === 0) for (let r = 1; r < R - 1; r++) enemies.push({ r, c: C - 3, hp: 3 + Math.floor(level / 2), boss: true });
+      else {
         const colsCount = Math.min(4, 1 + Math.floor((level + 1) / 2));
-        for (let cc = 0; cc < colsCount; cc++) {
-          for (let r = 0; r < R; r++) {
-            if ((r + cc) % 2 === 0 || level >= 2) enemies.push({ r, c: C - 2 - cc * 2, hp: level >= 4 && cc === 0 ? 2 : 1, boss: false });
-          }
-        }
+        for (let cc = 0; cc < colsCount; cc++) for (let r = 0; r < R; r++) if ((r + cc) % 2 === 0 || level >= 2) enemies.push({ r, c: C - 2 - cc * 2, hp: level >= 4 && cc === 0 ? 2 : 1, boss: false });
       }
     }
     function resetGame() { shipR = Math.floor(appState.rows / 2); score = 0; lives = 3; level = 1; paused = false; gameOver = false; spawnWave(); renderControls(); }
-    function fire() {
-      if (paused || gameOver) return;
-      const now = performance.now();
-      if (now - lastShoot < 170) return;
-      lastShoot = now;
-      bullets.push({ r: shipR, c: 2 });
-      SoundFX.shoot();
-    }
-    function renderControls() {
-      renderDpadControls((dr, dc) => {
-        if (dr) shipR = Math.max(0, Math.min(appState.rows - 1, shipR + dr));
-        if (dc > 0) fire();
-      }, [{ label: 'FIRE LASER [Space]', cls: 'btn-danger', onClick: fire }]);
-    }
+    function fire() { if (paused || gameOver) return; const now = performance.now(); if (now - lastShoot < 160) return; lastShoot = now; bullets.push({ r: shipR, c: 2 }); SoundFX.shoot(); }
+    function renderControls() { renderDpadControls((dr, dc) => { if (dr) shipR = Math.max(0, Math.min(appState.rows - 1, shipR + dr)); if (dc > 0) fire(); }, [{ label: '🔥 FIRE LASER', cls: 'btn-danger', onClick: fire }]); }
     function updateAndDraw(now) {
       const R = appState.rows, C = logicalCols();
       if (!paused && !gameOver && now - lastStep > Math.max(55, 115 - level * 8)) {
-        lastStep = now;
-        bullets.forEach(b => b.c++);
-        bullets = bullets.filter(b => b.c < C);
-        eBullets.forEach(b => b.c--);
-        eBullets = eBullets.filter(b => b.c >= 0);
-
-        // Collisions
+        lastStep = now; bullets.forEach(b => b.c++); bullets = bullets.filter(b => b.c < C); eBullets.forEach(b => b.c--); eBullets = eBullets.filter(b => b.c >= 0);
         for (let bi = bullets.length - 1; bi >= 0; bi--) {
-          const b = bullets[bi];
-          const ei = enemies.findIndex(en => en.r === b.r && Math.abs(en.c - b.c) <= 1);
-          if (ei >= 0) {
-            bullets.splice(bi, 1);
-            enemies[ei].hp--;
-            if (enemies[ei].hp <= 0) { score += enemies[ei].boss ? 150 : 30; enemies.splice(ei, 1); SoundFX.boom(); }
-            else SoundFX.eat();
-          }
+          const b = bullets[bi], ei = enemies.findIndex(en => en.r === b.r && Math.abs(en.c - b.c) <= 1);
+          if (ei >= 0) { bullets.splice(bi, 1); enemies[ei].hp--; if (enemies[ei].hp <= 0) { score += enemies[ei].boss ? 150 : 30; enemies.splice(ei, 1); SoundFX.boom(); } else SoundFX.eat(); }
         }
-        // Enemy step & fire
         if (Math.floor(now / 500) !== Math.floor((now - 100) / 500) && enemies.length) {
-          const advance = Math.random() < 0.45;
-          enemies.forEach(en => {
-            if (advance && en.c > 3) en.c--;
-            if (Math.random() < 0.08 * Math.min(4, level)) eBullets.push({ r: en.r, c: en.c - 1 });
-          });
+          const adv = Math.random() < 0.45;
+          enemies.forEach(en => { if (adv && en.c > 3) en.c--; if (Math.random() < 0.08 * Math.min(4, level)) eBullets.push({ r: en.r, c: en.c - 1 }); });
         }
-        for (let ei = eBullets.length - 1; ei >= 0; ei--) {
-          if (eBullets[ei].c <= 1 && eBullets[ei].r === shipR) {
-            eBullets.splice(ei, 1); lives--; SoundFX.hurt();
-            if (lives <= 0) gameOver = true;
-          }
-        }
+        for (let ei = eBullets.length - 1; ei >= 0; ei--) if (eBullets[ei].c <= 1 && eBullets[ei].r === shipR) { eBullets.splice(ei, 1); lives--; SoundFX.hurt(); if (lives <= 0) gameOver = true; }
         if (enemies.some(en => en.c <= 1)) { lives = 0; gameOver = true; SoundFX.hurt(); }
         if (!enemies.length && !gameOver) { level++; SoundFX.win(); spawnWave(); }
       }
       clearFrame();
       fillLogicalCell(shipR, 1, gameOver ? [255, 30, 30] : [0, 240, 255]);
-      bullets.forEach(b => fillLogicalCell(b.r, b.c, [255, 235, 40]));
-      eBullets.forEach(b => fillLogicalCell(b.r, b.c, [255, 40, 120]));
+      bullets.forEach(b => fillLogicalCell(b.r, b.c, [255, 235, 40])); eBullets.forEach(b => fillLogicalCell(b.r, b.c, [255, 40, 120]));
       enemies.forEach(en => fillLogicalCell(en.r, en.c, en.boss ? [255, 70, 0] : (en.hp > 1 ? [200, 60, 255] : [45, 255, 95])));
       safeDom('hudPrimary').textContent = `Wave ${level} • Score ${score}`;
-      safeDom('hudSecondary').textContent = gameOver ? 'SHIP DESTROYED!' : `${enemies.length} Aliens • ${lives}♥`;
-      safeDom('hudKeys').textContent = 'Up/Down Move • Space/Right Fire';
-      safeDom('canvasModeLabel').textContent = `Space Shooter Wave ${level} (${R}×${C})`;
+      safeDom('hudSecondary').textContent = gameOver ? 'Ship Destroyed' : `${enemies.length} Aliens Left • ${lives} Lives`;
+      safeDom('canvasModeLabel').textContent = `Space Shooter Wave ${level}`;
     }
     return {
-      init: () => { if (!enemies.length && !gameOver) spawnWave(); renderControls(); },
-      restart: resetGame, togglePause: () => (paused = !paused), updateAndDraw,
-      onKey: e => {
-        const k = e.key.toLowerCase();
-        if (k === 'arrowup' || k === 'w') { e.preventDefault(); shipR = Math.max(0, shipR - 1); }
-        else if (k === 'arrowdown' || k === 's') { e.preventDefault(); shipR = Math.min(appState.rows - 1, shipR + 1); }
-        else if (k === ' ' || k === 'arrowright' || k === 'd') { e.preventDefault(); fire(); }
-      }
+      howTip: 'Fly your blue ship Up & Down across the 6 strips and tap Fire Laser to blast incoming green & boss ships!',
+      init: () => { if (!enemies.length && !gameOver) spawnWave(); renderControls(); }, restart: resetGame, togglePause: () => (paused = !paused), updateAndDraw,
+      onKey: e => { const k = e.key.toLowerCase(); if (k === 'arrowup' || k === 'w') { e.preventDefault(); shipR = Math.max(0, shipR - 1); } else if (k === 'arrowdown' || k === 's') { e.preventDefault(); shipR = Math.min(appState.rows - 1, shipR + 1); } else if (k === ' ' || k === 'arrowright' || k === 'd') { e.preventDefault(); fire(); } }
     };
   })();
 
-  /* ======================== GAME 5: CYBER RACER (MULTI-LEVEL HIGHWAY DODGE) ======================== */
+  /* ======================== GAME 5: CYBER RACER ======================== */
   const CyberRacerGame = (() => {
-    let lane = 2, dist = 0, score = 0, level = 1, nitro = false, paused = false, gameOver = false, lastTick = 0;
-    let items = []; // { r, c, type: 'car'|'coin' }
+    let lane = 2, dist = 0, score = 0, level = 1, nitro = false, paused = false, gameOver = false, lastTick = 0, items = [];
     function resetGame() { lane = Math.floor(appState.rows / 2); dist = 0; score = 0; level = 1; items = []; nitro = false; paused = false; gameOver = false; renderControls(); }
-    function renderControls() {
-      renderDpadControls((dr) => { if (dr) lane = Math.max(0, Math.min(appState.rows - 1, lane + dr)); }, [
-        { label: nitro ? 'NITRO: ON' : 'TURBO BOOST [Space]', cls: nitro ? 'btn-live' : 'btn-amber', onClick: () => { nitro = !nitro; renderControls(); } }
-      ]);
-    }
+    function renderControls() { renderDpadControls(dr => { if (dr) lane = Math.max(0, Math.min(appState.rows - 1, lane + dr)); }, [{ label: nitro ? '⚡ TURBO ON' : '⚡ Turbo Boost', cls: nitro ? 'btn-live' : 'btn-amber', onClick: () => { nitro = !nitro; renderControls(); } }]); }
     function updateAndDraw(now) {
-      const R = appState.rows, C = logicalCols();
-      const speedMs = nitro ? 38 : Math.max(42, 105 - level * 10);
+      const R = appState.rows, C = logicalCols(), speedMs = nitro ? 38 : Math.max(42, 105 - level * 10);
       if (!paused && !gameOver && now - lastTick > speedMs) {
-        lastTick = now; dist++;
-        level = 1 + Math.floor(dist / 120);
-        items.forEach(it => it.c--);
-        items = items.filter(it => it.c >= 0);
-        if (Math.random() < Math.min(0.42, 0.16 + level * 0.04)) {
-          const r = Math.floor(Math.random() * R);
-          if (!items.some(x => x.c > C - 3 && x.r === r)) items.push({ r, c: C - 1, type: Math.random() < 0.22 ? 'coin' : 'car' });
-        }
-        for (let i = items.length - 1; i >= 0; i--) {
-          if (items[i].c === 2 && items[i].r === lane) {
-            if (items[i].type === 'coin') { score += 50; items.splice(i, 1); SoundFX.eat(); }
-            else { gameOver = true; SoundFX.boom(); break; }
-          }
+        lastTick = now; dist++; level = 1 + Math.floor(dist / 120); items.forEach(it => it.c--); items = items.filter(it => it.c >= 0);
+        if (Math.random() < Math.min(0.42, 0.16 + level * 0.04)) { const r = Math.floor(Math.random() * R); if (!items.some(x => x.c > C - 3 && x.r === r)) items.push({ r, c: C - 1, type: Math.random() < 0.22 ? 'coin' : 'car' }); }
+        for (let i = items.length - 1; i >= 0; i--) if (items[i].c === 2 && items[i].r === lane) {
+          if (items[i].type === 'coin') { score += 50; items.splice(i, 1); SoundFX.eat(); } else { gameOver = true; SoundFX.boom(); break; }
         }
         score += nitro ? 2 : 1;
       }
-      clearFrame();
-      for (let c = 0; c < C; c += 6) setLed(0, c * appState.pixelScale, 25, 10, 45);
+      clearFrame(); for (let c = 0; c < C; c += 6) setLed(0, c * appState.pixelScale, 25, 10, 45);
       items.forEach(it => fillLogicalCell(it.r, it.c, it.type === 'coin' ? [255, 220, 0] : [255, 35, 85]));
       fillLogicalCell(lane, 2, gameOver ? [255, 255, 255] : (nitro ? [40, 255, 180] : [0, 210, 255]));
       safeDom('hudPrimary').textContent = `Stage ${level} • Score ${score}`;
-      safeDom('hudSecondary').textContent = gameOver ? 'CRASHED! Tap New Game' : (nitro ? 'TURBO SPEED!' : `${dist}m Driven`);
-      safeDom('hudKeys').textContent = 'Up/Down Lane • Space Nitro';
+      safeDom('hudSecondary').textContent = gameOver ? 'Crashed!' : (nitro ? 'Turbo Speed!' : `${dist}m Driven`);
       safeDom('canvasModeLabel').textContent = `Cyber Racer Stage ${level}`;
     }
     return {
+      howTip: 'Switch lanes Up & Down to dodge red oncoming cars and collect gold coins for +50 points!',
       init: renderControls, restart: resetGame, togglePause: () => (paused = !paused), updateAndDraw,
-      onKey: e => {
-        const k = e.key.toLowerCase();
-        if (k === 'arrowup' || k === 'w') { e.preventDefault(); lane = Math.max(0, lane - 1); }
-        else if (k === 'arrowdown' || k === 's') { e.preventDefault(); lane = Math.min(appState.rows - 1, lane + 1); }
-        else if (k === ' ') { e.preventDefault(); nitro = !nitro; renderControls(); }
-      }
+      onKey: e => { const k = e.key.toLowerCase(); if (k === 'arrowup' || k === 'w') { e.preventDefault(); lane = Math.max(0, lane - 1); } else if (k === 'arrowdown' || k === 's') { e.preventDefault(); lane = Math.min(appState.rows - 1, lane + 1); } else if (k === ' ') { e.preventDefault(); nitro = !nitro; renderControls(); } }
     };
   })();
 
-  /* ======================== GAME 6: NEON SNAKE (OBSTACLES PER LEVEL) ======================== */
+  /* ======================== GAME 6: NEON SNAKE ======================== */
   const SnakeGame = (() => {
     let body = [], dir = [0, 1], nextDir = [0, 1], food = [0, 0], obstacles = [], score = 0, apples = 0, level = 1, paused = false, gameOver = false, lastStep = 0, wrapWalls = true;
     function rebuildObstacles() {
-      obstacles = [];
-      const R = appState.rows, C = logicalCols();
-      if (level >= 2) {
-        const count = Math.min(6, level);
-        for (let k = 0; k < count; k++) {
-          const or = (k * 2 + 1) % R, oc = Math.floor(((k + 1) * C) / (count + 1));
-          if (!body.some(([r, c]) => r === or && Math.abs(c - oc) < 3)) obstacles.push([or, oc]);
-        }
-      }
+      obstacles = []; const R = appState.rows, C = logicalCols();
+      if (level >= 2) for (let k = 0; k < Math.min(6, level); k++) { const or = (k * 2 + 1) % R, oc = Math.floor(((k + 1) * C) / (Math.min(6, level) + 1)); if (!body.some(([r, c]) => r === or && Math.abs(c - oc) < 3)) obstacles.push([or, oc]); }
     }
-    function placeFood() {
-      const R = appState.rows, C = logicalCols();
-      for (let t = 0; t < 200; t++) {
-        const r = Math.floor(Math.random() * R), c = Math.floor(Math.random() * C);
-        if (!body.some(([br, bc]) => br === r && bc === c) && !obstacles.some(([or, oc]) => or === r && oc === c)) { food = [r, c]; return; }
-      }
-    }
-    function resetGame() {
-      const mr = Math.floor(appState.rows / 2);
-      body = [[mr, 5], [mr, 4], [mr, 3]]; dir = [0, 1]; nextDir = [0, 1];
-      score = 0; apples = 0; level = 1; paused = false; gameOver = false; rebuildObstacles(); placeFood(); renderControls();
-    }
+    function placeFood() { const R = appState.rows, C = logicalCols(); for (let t = 0; t < 200; t++) { const r = Math.floor(Math.random() * R), c = Math.floor(Math.random() * C); if (!body.some(([br, bc]) => br === r && bc === c) && !obstacles.some(([or, oc]) => or === r && oc === c)) { food = [r, c]; return; } } }
+    function resetGame() { const mr = Math.floor(appState.rows / 2); body = [[mr, 5], [mr, 4], [mr, 3]]; dir = [0, 1]; nextDir = [0, 1]; score = 0; apples = 0; level = 1; paused = false; gameOver = false; rebuildObstacles(); placeFood(); renderControls(); }
     function setDir(dr, dc) { if (!(dr === -dir[0] && dc === -dir[1])) nextDir = [dr, dc]; }
-    function renderControls() {
-      renderDpadControls(setDir, [{ label: wrapWalls ? 'Wrap: ON' : 'Solid Walls', cls: 'btn-amber', onClick: () => { wrapWalls = !wrapWalls; renderControls(); } }]);
-    }
+    function renderControls() { renderDpadControls(setDir, [{ label: wrapWalls ? 'Edges: Wrap Around' : 'Edges: Solid Wall', cls: 'btn-amber', onClick: () => { wrapWalls = !wrapWalls; renderControls(); } }]); }
     function updateAndDraw(now) {
       const R = appState.rows, C = logicalCols();
       if (!paused && !gameOver && now - lastStep > Math.max(70, 165 - level * 14 - body.length)) {
-        lastStep = now; dir = nextDir;
-        let nr = body[0][0] + dir[0], nc = body[0][1] + dir[1];
-        if (wrapWalls) { nr = (nr + R) % R; nc = (nc + C) % C; }
-        else if (nr < 0 || nr >= R || nc < 0 || nc >= C) { gameOver = true; SoundFX.hurt(); }
-        if (!gameOver && (body.some(([r, c]) => r === nr && c === nc) || obstacles.some(([r, c]) => r === nr && c === nc))) {
-          gameOver = true; SoundFX.hurt();
-        }
-        if (!gameOver) {
-          body.unshift([nr, nc]);
-          if (nr === food[0] && nc === food[1]) {
-            apples++; score += 10 * level; SoundFX.eat();
-            if (apples % 5 === 0) { level++; SoundFX.win(); rebuildObstacles(); }
-            placeFood();
-          } else body.pop();
-        }
+        lastStep = now; dir = nextDir; let nr = body[0][0] + dir[0], nc = body[0][1] + dir[1];
+        if (wrapWalls) { nr = (nr + R) % R; nc = (nc + C) % C; } else if (nr < 0 || nr >= R || nc < 0 || nc >= C) { gameOver = true; SoundFX.hurt(); }
+        if (!gameOver && (body.some(([r, c]) => r === nr && c === nc) || obstacles.some(([r, c]) => r === nr && c === nc))) { gameOver = true; SoundFX.hurt(); }
+        if (!gameOver) { body.unshift([nr, nc]); if (nr === food[0] && nc === food[1]) { apples++; score += 10 * level; SoundFX.eat(); if (apples % 5 === 0) { level++; SoundFX.win(); rebuildObstacles(); } placeFood(); } else body.pop(); }
       }
-      clearFrame();
-      obstacles.forEach(([r, c]) => fillLogicalCell(r, c, [255, 90, 0]));
-      const p = 0.6 + 0.4 * Math.sin(now / 120);
-      fillLogicalCell(food[0], food[1], [Math.round(255 * p), 25, 70]);
-      body.forEach(([r, c], i) => {
-        if (i === 0) fillLogicalCell(r, c, gameOver ? [255, 40, 40] : [220, 255, 120]);
-        else { const f = Math.max(0.25, 1 - i / (body.length + 2)); fillLogicalCell(r, c, [0, Math.round(255 * f), Math.round(145 * f)]); }
-      });
-      safeDom('hudPrimary').textContent = `Lv ${level} • Score ${score}`;
-      safeDom('hudSecondary').textContent = gameOver ? 'CRASHED!' : `Len ${body.length} • ${obstacles.length} Obstacles`;
-      safeDom('hudKeys').textContent = 'D-Pad / Arrows / WASD';
-      safeDom('canvasModeLabel').textContent = `Neon Snake Lv ${level}`;
+      clearFrame(); obstacles.forEach(([r, c]) => fillLogicalCell(r, c, [255, 90, 0]));
+      const p = 0.6 + 0.4 * Math.sin(now / 120); fillLogicalCell(food[0], food[1], [Math.round(255 * p), 25, 70]);
+      body.forEach(([r, c], i) => { if (i === 0) fillLogicalCell(r, c, gameOver ? [255, 40, 40] : [220, 255, 120]); else { const f = Math.max(0.25, 1 - i / (body.length + 2)); fillLogicalCell(r, c, [0, Math.round(255 * f), Math.round(145 * f)]); } });
+      safeDom('hudPrimary').textContent = `Level ${level} • Score ${score}`;
+      safeDom('hudSecondary').textContent = gameOver ? 'Crashed!' : `Length ${body.length}`;
+      safeDom('canvasModeLabel').textContent = `Neon Snake Level ${level}`;
     }
     return {
-      init: () => { if (!body.length) resetGame(); else renderControls(); },
-      restart: resetGame, togglePause: () => (paused = !paused), updateAndDraw,
-      onKey: e => {
-        const k = e.key.toLowerCase();
-        if (k === 'arrowup' || k === 'w') { e.preventDefault(); setDir(-1, 0); }
-        else if (k === 'arrowdown' || k === 's') { e.preventDefault(); setDir(1, 0); }
-        else if (k === 'arrowleft' || k === 'a') { e.preventDefault(); setDir(0, -1); }
-        else if (k === 'arrowright' || k === 'd') { e.preventDefault(); setDir(0, 1); }
-      }
+      howTip: 'Steer the green snake toward the pulsing pink fruit. Every 5 fruits advances a faster level!',
+      init: () => { if (!body.length) resetGame(); else renderControls(); }, restart: resetGame, togglePause: () => (paused = !paused), updateAndDraw,
+      onKey: e => { const k = e.key.toLowerCase(); if (k === 'arrowup' || k === 'w') { e.preventDefault(); setDir(-1, 0); } else if (k === 'arrowdown' || k === 's') { e.preventDefault(); setDir(1, 0); } else if (k === 'arrowleft' || k === 'a') { e.preventDefault(); setDir(0, -1); } else if (k === 'arrowright' || k === 'd') { e.preventDefault(); setDir(0, 1); } }
     };
   })();
 
-  /* ======================== GAME 7: BRICK BREAKER & PONG (MULTI-LEVEL) ======================== */
+  /* ======================== GAME 7: BRICK BREAKER & PONG ======================== */
   const BreakerPongGame = (() => {
     let mode = 'breaker', paddleR = 2, aiR = 2, ball = { r: 2.5, c: 6, dr: 0.16, dc: 0.72 }, bricks = [], level = 1, score = 0, aiScore = 0, paused = false, gameOver = false, lastTick = 0;
     function buildBricks() {
-      const R = appState.rows, C = logicalCols(), pal = [[255,40,90],[255,150,0],[255,230,0],[40,255,110],[0,210,255],[180,60,255]];
-      bricks = [];
+      const R = appState.rows, C = logicalCols(), pal = [[255,40,90],[255,150,0],[255,230,0],[40,255,110],[0,210,255],[180,60,255]]; bricks = [];
       const startC = Math.max(8, C - 8);
-      for (let c = startC; c < C; c++) for (let r = 0; r < R; r++) {
-        if (level % 2 === 0 && (r + c) % 2 === 1) continue;
-        bricks.push({ r, c, hp: (level >= 2 && c === startC) ? 2 : 1, rgb: pal[(c - startC) % pal.length] });
-      }
+      for (let c = startC; c < C; c++) for (let r = 0; r < R; r++) { if (level % 2 === 0 && (r + c) % 2 === 1) continue; bricks.push({ r, c, hp: (level >= 2 && c === startC) ? 2 : 1, rgb: pal[(c - startC) % pal.length] }); }
     }
-    function resetGame() {
-      paddleR = Math.max(0, Math.floor(appState.rows / 2) - 1); aiR = paddleR;
-      ball = { r: appState.rows / 2, c: 5, dr: 0.16, dc: 0.72 }; score = 0; aiScore = 0; level = 1; paused = false; gameOver = false;
-      buildBricks(); renderControls();
-    }
+    function resetGame() { paddleR = Math.max(0, Math.floor(appState.rows / 2) - 1); aiR = paddleR; ball = { r: appState.rows / 2, c: 5, dr: 0.16, dc: 0.72 }; score = 0; aiScore = 0; level = 1; paused = false; gameOver = false; buildBricks(); renderControls(); }
     const movePaddle = d => { paddleR = Math.max(0, Math.min(Math.max(0, appState.rows - 2), paddleR + d)); };
-    function renderControls() {
-      renderDpadControls((dr) => movePaddle(dr), [{ label: mode === 'breaker' ? 'Mode: Pong AI' : 'Mode: Breaker', cls: 'btn-amber', onClick: () => { mode = mode === 'breaker' ? 'pong' : 'breaker'; resetGame(); } }]);
-    }
+    function renderControls() { renderDpadControls(dr => movePaddle(dr), [{ label: mode === 'breaker' ? 'Switch to AI Pong' : 'Switch to Bricks', cls: 'btn-amber', onClick: () => { mode = mode === 'breaker' ? 'pong' : 'breaker'; resetGame(); } }]); }
     function updateAndDraw(now) {
       const R = appState.rows, C = logicalCols();
       if (!paused && !gameOver && now - lastTick > Math.max(24, 38 - level * 2)) {
         lastTick = now; ball.r += ball.dr; ball.c += ball.dc;
-        if (ball.r <= 0) { ball.r = 0; ball.dr = Math.abs(ball.dr); SoundFX.select(); }
-        if (ball.r >= R - 1) { ball.r = R - 1; ball.dr = -Math.abs(ball.dr); SoundFX.select(); }
+        if (ball.r <= 0) { ball.r = 0; ball.dr = Math.abs(ball.dr); SoundFX.select(); } if (ball.r >= R - 1) { ball.r = R - 1; ball.dr = -Math.abs(ball.dr); SoundFX.select(); }
         const br = Math.round(ball.r), bc = Math.round(ball.c);
         if (ball.dc < 0 && bc <= 1) {
           if (br >= paddleR && br <= paddleR + 1) { ball.dc = Math.abs(ball.dc); ball.dr = (ball.r - (paddleR + 0.5)) * 0.25; SoundFX.eat(); }
-          else if (ball.c < 0) {
-            if (mode === 'pong') { aiScore++; ball = { r: R / 2, c: C / 2, dr: 0.16, dc: 0.72 }; SoundFX.hurt(); }
-            else { gameOver = true; SoundFX.hurt(); }
-          }
+          else if (ball.c < 0) { if (mode === 'pong') { aiScore++; ball = { r: R / 2, c: C / 2, dr: 0.16, dc: 0.72 }; SoundFX.hurt(); } else { gameOver = true; SoundFX.hurt(); } }
         }
         if (mode === 'pong') {
-          if (aiR + 0.5 < ball.r && Math.random() < 0.75) aiR = Math.min(R - 2, aiR + 0.22);
-          if (aiR + 0.5 > ball.r && Math.random() < 0.75) aiR = Math.max(0, aiR - 0.22);
-          if (ball.dc > 0 && bc >= C - 2) {
-            if (br >= Math.floor(aiR) && br <= Math.floor(aiR) + 1) { ball.dc = -Math.abs(ball.dc); SoundFX.eat(); }
-            else if (ball.c >= C) { score++; ball = { r: R / 2, c: C / 2, dr: -0.16, dc: -0.72 }; SoundFX.line(); }
-          }
+          if (aiR + 0.5 < ball.r && Math.random() < 0.75) aiR = Math.min(R - 2, aiR + 0.22); if (aiR + 0.5 > ball.r && Math.random() < 0.75) aiR = Math.max(0, aiR - 0.22);
+          if (ball.dc > 0 && bc >= C - 2) { if (br >= Math.floor(aiR) && br <= Math.floor(aiR) + 1) { ball.dc = -Math.abs(ball.dc); SoundFX.eat(); } else if (ball.c >= C) { score++; ball = { r: R / 2, c: C / 2, dr: -0.16, dc: -0.72 }; SoundFX.line(); } }
         } else {
           const hit = bricks.findIndex(b => b.r === br && b.c === bc);
-          if (hit >= 0) {
-            ball.dc = -ball.dc; bricks[hit].hp--;
-            if (bricks[hit].hp <= 0) { bricks.splice(hit, 1); score += 25; SoundFX.line(); } else SoundFX.eat();
-            if (!bricks.length) { level++; SoundFX.win(); buildBricks(); ball = { r: R / 2, c: 5, dr: 0.18, dc: 0.75 }; }
-          } else if (ball.c >= C - 1) { ball.c = C - 1; ball.dc = -Math.abs(ball.dc); }
+          if (hit >= 0) { ball.dc = -ball.dc; bricks[hit].hp--; if (bricks[hit].hp <= 0) { bricks.splice(hit, 1); score += 25; SoundFX.line(); } else SoundFX.eat(); if (!bricks.length) { level++; SoundFX.win(); buildBricks(); ball = { r: R / 2, c: 5, dr: 0.18, dc: 0.75 }; } }
+          else if (ball.c >= C - 1) { ball.c = C - 1; ball.dc = -Math.abs(ball.dc); }
         }
       }
-      clearFrame();
-      fillLogicalCell(paddleR, 1, [0, 235, 255]); fillLogicalCell(Math.min(R - 1, paddleR + 1), 1, [0, 235, 255]);
-      if (mode === 'pong') {
-        const ar = Math.round(aiR);
-        fillLogicalCell(ar, C - 2, [255, 65, 160]); fillLogicalCell(Math.min(R - 1, ar + 1), C - 2, [255, 65, 160]);
-        for (let r = 0; r < R; r += 2) fillLogicalCell(r, Math.floor(C / 2), [30, 42, 70]);
-      } else bricks.forEach(b => fillLogicalCell(b.r, b.c, b.hp > 1 ? [245, 245, 255] : b.rgb));
+      clearFrame(); fillLogicalCell(paddleR, 1, [0, 235, 255]); fillLogicalCell(Math.min(R - 1, paddleR + 1), 1, [0, 235, 255]);
+      if (mode === 'pong') { const ar = Math.round(aiR); fillLogicalCell(ar, C - 2, [255, 65, 160]); fillLogicalCell(Math.min(R - 1, ar + 1), C - 2, [255, 65, 160]); for (let r = 0; r < R; r += 2) fillLogicalCell(r, Math.floor(C / 2), [30, 42, 70]); }
+      else bricks.forEach(b => fillLogicalCell(b.r, b.c, b.hp > 1 ? [245, 245, 255] : b.rgb));
       const bx = Math.max(0, Math.min(appState.cols - 2, Math.round((ball.c / C) * appState.cols)));
       fillSpan(Math.max(0, Math.min(R - 1, Math.round(ball.r))), bx, bx + 2, 255, 255, 255);
-      safeDom('hudPrimary').textContent = mode === 'pong' ? `You ${score} — AI ${aiScore}` : `Lv ${level} • Score ${score}`;
-      safeDom('hudSecondary').textContent = gameOver ? 'MISSED BALL!' : (mode === 'pong' ? 'Pong AI' : `${bricks.length} Bricks Left`);
-      safeDom('hudKeys').textContent = 'Up / Down';
-      safeDom('canvasModeLabel').textContent = `${mode === 'pong' ? 'Pong' : 'Breaker'} Lv ${level}`;
+      safeDom('hudPrimary').textContent = mode === 'pong' ? `You ${score} — AI ${aiScore}` : `Level ${level} • Score ${score}`;
+      safeDom('hudSecondary').textContent = gameOver ? 'Missed Ball!' : (mode === 'pong' ? 'Pong AI Match' : `${bricks.length} Bricks Left`);
+      safeDom('canvasModeLabel').textContent = `${mode === 'pong' ? 'Pong' : 'Breaker'} Level ${level}`;
     }
     return {
-      init: () => { if (!bricks.length && mode === 'breaker') resetGame(); else renderControls(); },
-      restart: resetGame, togglePause: () => (paused = !paused), updateAndDraw,
-      onKey: e => {
-        const k = e.key.toLowerCase();
-        if (k === 'arrowup' || k === 'w') { e.preventDefault(); movePaddle(-1); }
-        else if (k === 'arrowdown' || k === 's') { e.preventDefault(); movePaddle(1); }
-      }
+      howTip: 'Slide the blue paddle Up & Down on the left to bounce the white ball into bricks (or duel the AI in Pong).',
+      init: () => { if (!bricks.length && mode === 'breaker') resetGame(); else renderControls(); }, restart: resetGame, togglePause: () => (paused = !paused), updateAndDraw,
+      onKey: e => { const k = e.key.toLowerCase(); if (k === 'arrowup' || k === 'w') { e.preventDefault(); movePaddle(-1); } else if (k === 'arrowdown' || k === 's') { e.preventDefault(); movePaddle(1); } }
     };
   })();
 
-  /* ======================== GAME 8: SIMON MEMORY TUBES (MULTI-LEVEL PATTERN MATCH) ======================== */
+  /* ======================== GAME 8: MEMORY TUBES ======================== */
   const MemoryTubesGame = (() => {
     const NOTES = [262, 330, 392, 440, 523, 659];
     let seq = [], userIdx = 0, level = 1, showing = false, activeFlash = -1, failed = false, stepTimer = 0;
-
-    function startLevel(reset = false) {
-      if (reset) { level = 1; seq = []; }
-      while (seq.length < level + 2) seq.push(Math.floor(Math.random() * Math.max(2, appState.rows)));
-      userIdx = 0; showing = true; failed = false; activeFlash = -1;
-      playSequence();
-    }
+    function startLevel(reset = false) { if (reset) { level = 1; seq = []; } while (seq.length < level + 2) seq.push(Math.floor(Math.random() * Math.max(2, appState.rows))); userIdx = 0; showing = true; failed = false; activeFlash = -1; playSequence(); }
     function playSequence() {
-      let i = 0; showing = true; activeFlash = -1; refreshTubes();
-      clearInterval(stepTimer);
+      let i = 0; showing = true; activeFlash = -1; refreshTubes(); clearInterval(stepTimer);
       stepTimer = setInterval(() => {
-        if (i >= seq.length) {
-          clearInterval(stepTimer); activeFlash = -1; showing = false;
-          safeDom('tubeActionHint').textContent = `Your Turn! Tap ${seq.length} tubes in order (${userIdx}/${seq.length})`;
-          refreshTubes(); return;
-        }
-        activeFlash = seq[i];
-        SoundFX.tone(NOTES[activeFlash % NOTES.length], 0.22, 'triangle', 0.08);
-        refreshTubes();
-        setTimeout(() => { activeFlash = -1; refreshTubes(); }, 320);
-        i++;
+        if (i >= seq.length) { clearInterval(stepTimer); activeFlash = -1; showing = false; safeDom('tubeActionHint').textContent = `Your Turn! Tap ${seq.length} tubes in the exact order`; refreshTubes(); return; }
+        activeFlash = seq[i]; SoundFX.tone(NOTES[activeFlash % NOTES.length], 0.22, 'triangle', 0.08); refreshTubes();
+        setTimeout(() => { activeFlash = -1; refreshTubes(); }, 320); i++;
       }, 540);
     }
     function tapTube(idx) {
-      if (showing || failed) return;
-      activeFlash = idx;
-      SoundFX.tone(NOTES[idx % NOTES.length], 0.16, 'triangle', 0.08);
+      if (showing || failed) return; activeFlash = idx; SoundFX.tone(NOTES[idx % NOTES.length], 0.16, 'triangle', 0.08);
       setTimeout(() => { activeFlash = -1; refreshTubes(); }, 180);
       if (idx === seq[userIdx]) {
         userIdx++;
-        if (userIdx >= seq.length) {
-          showing = true; level++; SoundFX.win();
-          safeDom('tubeActionHint').textContent = `Awesome! Preparing Level ${level}...`;
-          setTimeout(() => startLevel(false), 750);
-        } else {
-          safeDom('tubeActionHint').textContent = `Good! Next (${userIdx}/${seq.length})`;
-        }
-      } else {
-        failed = true; SoundFX.hurt();
-        safeDom('tubeActionHint').textContent = `Wrong Tube! Reached Level ${level}. Tap New Game.`;
-      }
+        if (userIdx >= seq.length) { showing = true; level++; SoundFX.win(); safeDom('tubeActionHint').textContent = `Great! Starting Level ${level}...`; setTimeout(() => startLevel(false), 750); }
+        else safeDom('tubeActionHint').textContent = `Correct! Next tube (${userIdx}/${seq.length})`;
+      } else { failed = true; SoundFX.hurt(); safeDom('tubeActionHint').textContent = `Oops! Wrong tube. Tap New Game to try again.`; }
       refreshTubes();
     }
     function refreshTubes() {
-      const displayTubes = Array.from({ length: Math.max(2, appState.rows) }, (_, i) => [i % 6, i % 6, i % 6, i % 6]);
-      renderGlassTubes(displayTubes, -1, activeFlash, null, tapTube);
-      safeDom('controlsDeck').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-        <button class="btn btn-sm btn-amber" id="memReplay">Replay Sequence</button>
-        <span class="mono" style="font-size:.76rem;color:var(--mute)">Keys 1–${displayTubes.length} or Tap Tubes</span>
-      </div>`;
+      const display = Array.from({ length: Math.max(2, appState.rows) }, (_, i) => [i % 6, i % 6, i % 6, i % 6]);
+      renderGlassTubes(display, -1, activeFlash, null, null, tapTube);
+      safeDom('controlsDeck').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><button class="btn btn-amber" id="memReplay">🔁 Replay Pattern</button><span style="font-size:.8rem;color:var(--mute)">Tap the glass tubes in the same order they flashed</span></div>`;
       safeDom('memReplay').onclick = () => { if (!failed) playSequence(); };
     }
     function updateAndDraw() {
-      clearFrame();
-      const C = appState.cols;
+      clearFrame(); const C = appState.cols;
       for (let r = 0; r < appState.rows; r++) {
         const [R, G, B] = TUBE_COLORS[r % TUBE_COLORS.length].rgb;
-        if (activeFlash === r) fillSpan(r, 0, C - 1, R, G, B);
-        else fillSpan(r, 0, C - 1, Math.round(R * 0.08), Math.round(G * 0.08), Math.round(B * 0.08));
+        if (activeFlash === r) fillSpan(r, 0, C - 1, R, G, B); else fillSpan(r, 0, C - 1, Math.round(R * 0.08), Math.round(G * 0.08), Math.round(B * 0.08));
       }
-      safeDom('hudPrimary').textContent = `Level ${level} • Seq ${seq.length}`;
-      safeDom('hudSecondary').textContent = failed ? 'GAME OVER' : (showing ? 'Watch Pattern...' : `Repeat (${userIdx}/${seq.length})`);
-      safeDom('hudKeys').textContent = 'Tap Glowing Tube Order';
-      safeDom('canvasModeLabel').textContent = `Simon Memory Lv ${level}`;
+      safeDom('hudPrimary').textContent = `Level ${level} (${seq.length} Steps)`;
+      safeDom('hudSecondary').textContent = failed ? 'Wrong Pattern!' : (showing ? 'Watch Carefully...' : `Your Turn (${userIdx}/${seq.length})`);
+      safeDom('canvasModeLabel').textContent = `Memory Match Level ${level}`;
     }
     return {
-      usesTubes: true,
-      tubeTitle: 'SIMON MEMORY TUBES (WATCH FLASHES ON STRIPS & REPEAT)',
-      init: () => { if (!seq.length) startLevel(true); else refreshTubes(); },
-      restart: () => startLevel(true),
-      updateAndDraw, onCanvasClick: tapTube,
+      usesTubes: true, howTip: 'Watch the strips & glass tubes flash one by one, then tap them back in the exact same order!',
+      tubeTitle: 'Memory Tubes — Watch & Repeat the Glowing Pattern',
+      init: () => { if (!seq.length) startLevel(true); else refreshTubes(); }, restart: () => startLevel(true), updateAndDraw, onCanvasClick: tapTube,
       onKey: e => { if (e.key >= '1' && e.key <= '9') tapTube(Number(e.key) - 1); }
     };
   })();
 
-  /* ======================== GAME 9: STRIP TEST & SOLID COLOR ======================== */
+  /* ======================== GAME 9: STRIP TEST ======================== */
   const AlignTestGame = (() => {
     let subMode = 'align', solidRgb = [255, 255, 255];
     const rowCols = [[255,40,40],[255,150,0],[245,235,0],[40,255,80],[0,220,255],[200,50,255]];
     function renderControls() {
       const deck = safeDom('controlsDeck');
-      deck.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:7px;align-items:center">
-        <button class="btn btn-sm ${subMode === 'align' ? 'btn-primary' : ''}" id="atAlign">Row Order + Direction Comet</button>
-        <button class="btn btn-sm" data-solid="255,255,255">White</button>
-        <button class="btn btn-sm" data-solid="255,20,20">Red</button>
-        <button class="btn btn-sm" data-solid="20,255,40">Green</button>
-        <button class="btn btn-sm" data-solid="20,90,255">Blue</button>
-        <button class="btn btn-sm" data-solid="0,0,0">All Black / Off</button>
+      deck.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+        <button class="btn ${subMode === 'align' ? 'btn-primary' : ''}" id="atAlign">🌈 Check Strip Order &amp; Direction</button>
+        <button class="btn" data-solid="255,255,255">⚪ All White</button>
+        <button class="btn" data-solid="255,20,20">🔴 All Red</button>
+        <button class="btn" data-solid="20,255,40">🟢 All Green</button>
+        <button class="btn" data-solid="20,90,255">🔵 All Blue</button>
+        <button class="btn" data-solid="0,0,0">⚫ All Off</button>
       </div>`;
       safeDom('atAlign').onclick = () => { subMode = 'align'; renderControls(); };
-      deck.querySelectorAll('[data-solid]').forEach(b => {
-        b.onclick = () => { subMode = 'solid'; solidRgb = b.dataset.solid.split(',').map(Number); renderControls(); };
-      });
+      deck.querySelectorAll('[data-solid]').forEach(b => { b.onclick = () => { subMode = 'solid'; solidRgb = b.dataset.solid.split(',').map(Number); renderControls(); }; });
     }
     function updateAndDraw(now) {
-      clearFrame();
-      const R = appState.rows, C = appState.cols;
+      clearFrame(); const R = appState.rows, C = appState.cols;
       if (subMode === 'solid') {
         for (let r = 0; r < R; r++) fillSpan(r, 0, C - 1, solidRgb[0], solidRgb[1], solidRgb[2]);
-        safeDom('hudPrimary').textContent = `Solid RGB(${solidRgb.join(',')})`;
-        safeDom('hudSecondary').textContent = 'Hardware Light Verification';
+        safeDom('hudPrimary').textContent = 'Solid Color Test'; safeDom('hudSecondary').textContent = `RGB (${solidRgb.join(', ')})`;
       } else {
         const comet = Math.floor((now / 14) % C);
         for (let r = 0; r < R; r++) {
           const [cr, cg, cb] = rowCols[r % rowCols.length];
-          fillSpan(r, 0, Math.min(C - 1, 10), cr, cg, cb);
-          fillSpan(r, 12, C - 1, Math.round(cr * 0.22), Math.round(cg * 0.22), Math.round(cb * 0.22));
+          fillSpan(r, 0, Math.min(C - 1, 10), cr, cg, cb); fillSpan(r, 12, C - 1, Math.round(cr * 0.22), Math.round(cg * 0.22), Math.round(cb * 0.22));
           fillSpan(r, Math.max(0, comet - 3), Math.min(C - 1, comet + 2), 255, 255, 255);
         }
-        safeDom('hudPrimary').textContent = `${R} Segments × ${C} LEDs`;
-        safeDom('hudSecondary').textContent = 'White comet runs LED 0 -> End';
+        safeDom('hudPrimary').textContent = `${R} Strips × ${C} LEDs`; safeDom('hudSecondary').textContent = 'White dots should all travel the same direction!';
       }
-      safeDom('hudKeys').textContent = 'Check Serpentine direction!';
-      safeDom('canvasModeLabel').textContent = subMode === 'align' ? 'S1=Red .. S6=Violet + Comet' : 'Solid Color Fill';
+      safeDom('canvasModeLabel').textContent = subMode === 'align' ? 'Strip Test Running' : 'Solid Test Color';
     }
-    return { init: renderControls, restart: renderControls, updateAndDraw, onKey: () => {} };
+    return {
+      howTip: 'Use this before gaming: make sure all 6 white moving dots travel the same direction across your wall. If odd rows go backwards, switch Zig-Zag in Setup!',
+      init: renderControls, restart: renderControls, updateAndDraw, onKey: () => {}
+    };
   })();
 
   const GAMES = {
@@ -1892,154 +1506,124 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
     breaker: BreakerPongGame, memory: MemoryTubesGame, align: AlignTestGame
   };
 
-  /* ======================== SEGMENTS & GPIO CONFIGURATOR ======================== */
+  /* ======================== SETTINGS DRAWER ======================== */
   function rebuildSegments() {
     const rows = Math.max(1, Math.min(16, Number(safeDom('cfgRows').value) || 6));
     const cols = Math.max(8, Math.min(600, Number(safeDom('cfgCols').value) || 150));
     const wiring = safeDom('cfgWiring').value;
     appState.rows = rows; appState.cols = cols; appState.wiring = wiring;
     appState.pixelScale = Math.max(1, Math.min(12, Number(safeDom('cfgPixelScale').value) || 5));
-    appState.segs = Array.from({ length: rows }, (_, i) => ({
-      id: i, start: i * cols, stop: (i + 1) * cols,
-      reverse: wiring === 'serpentine' ? (i % 2 === 1) : (wiring === 'progressive_rev')
-    }));
-    ensureBuffers(); renderSegmentTable(); renderGpioTable(); saveState();
-    switchGame(appState.activeGame);
-    logMsg(`Rebuilt ${rows} segments × ${cols} LEDs (${wiring}).`, 'ok');
+    appState.segs = Array.from({ length: rows }, (_, i) => ({ id: i, start: i * cols, stop: (i + 1) * cols, reverse: wiring === 'serpentine' ? (i % 2 === 1) : (wiring === 'progressive_rev') }));
+    ensureBuffers(); renderSegmentTable(); renderGpioTable(); saveState(); switchGame(appState.activeGame);
+    logMsg(`Updated map: ${rows} strips × ${cols} LEDs.`, 'ok');
   }
 
   function renderSegmentTable() {
     const tb = safeDom('segTableBody'); tb.innerHTML = '';
     appState.segs.forEach((seg, idx) => {
       const tr = document.createElement('tr');
-      tr.innerHTML = `<td>#${seg.id}</td>
-        <td><input type="number" min="0" value="${seg.start}" data-f="start" data-i="${idx}"></td>
-        <td><input type="number" min="1" value="${seg.stop}" data-f="stop" data-i="${idx}"></td>
-        <td>${Math.max(0, seg.stop - seg.start)}</td>
-        <td><input type="checkbox" ${seg.reverse ? 'checked' : ''} data-f="rev" data-i="${idx}"></td>
-        <td><button class="btn btn-sm" data-flash="${idx}">Test</button></td>`;
+      tr.innerHTML = `<td>Strip ${seg.id + 1}</td><td><input type="number" min="0" value="${seg.start}" data-f="start" data-i="${idx}"></td><td><input type="number" min="1" value="${seg.stop}" data-f="stop" data-i="${idx}"></td><td>${Math.max(0, seg.stop - seg.start)}</td><td><input type="checkbox" ${seg.reverse ? 'checked' : ''} data-f="rev" data-i="${idx}"></td>`;
       tb.appendChild(tr);
     });
     tb.querySelectorAll('input').forEach(el => {
       el.onchange = () => {
         const i = Number(el.dataset.i);
-        if (el.dataset.f === 'rev') appState.segs[i].reverse = el.checked;
-        else appState.segs[i][el.dataset.f] = Math.max(0, Number(el.value) || 0);
+        if (el.dataset.f === 'rev') appState.segs[i].reverse = el.checked; else appState.segs[i][el.dataset.f] = Math.max(0, Number(el.value) || 0);
         ensureBuffers(); renderSegmentTable(); saveState();
       };
-    });
-    tb.querySelectorAll('[data-flash]').forEach(btn => {
-      btn.onclick = () => switchGame('align');
     });
   }
 
   function pinStatus(pin) {
     const p = Number(pin);
-    if (p >= 6 && p <= 11) return ['bad', 'Flash SPI'];
+    if (p >= 6 && p <= 11) return ['bad', 'Flash Pin (Do Not Use)'];
     if (p >= 34 && p <= 39) return ['bad', 'Input Only'];
-    if ([0, 2, 12, 15].includes(p)) return ['caution', 'Strapping'];
+    if ([0, 2, 12, 15].includes(p)) return ['caution', 'Boot Pin'];
     if (p < 0 || p > 48) return ['bad', 'Invalid'];
-    return ['ok', 'Safe Out'];
+    return ['ok', 'Good Output Pin'];
   }
 
   function renderGpioTable() {
-    const tb = safeDom('gpioTableBody'); tb.innerHTML = '';
-    let maxBusLen = 0;
+    const tb = safeDom('gpioTableBody'); tb.innerHTML = ''; let maxBusLen = 0;
     appState.buses.forEach((bus, idx) => {
       if (bus.len > maxBusLen) maxBusLen = bus.len;
-      const [cls, txt] = pinStatus(bus.pin);
-      const tr = document.createElement('tr');
-      tr.innerHTML = `<td>Bus ${idx}</td>
-        <td><input type="number" min="0" max="48" value="${bus.pin}" data-gf="pin" data-gi="${idx}"></td>
-        <td><input type="number" min="0" value="${bus.start}" data-gf="start" data-gi="${idx}"></td>
-        <td><input type="number" min="1" value="${bus.len}" data-gf="len" data-gi="${idx}"></td>
-        <td><span class="warn-chip ${cls}">${txt}</span></td>`;
+      const [cls, txt] = pinStatus(bus.pin), tr = document.createElement('tr');
+      tr.innerHTML = `<td>Line ${idx + 1}</td><td><input type="number" min="0" max="48" value="${bus.pin}" data-gf="pin" data-gi="${idx}"></td><td><input type="number" min="0" value="${bus.start}" data-gf="start" data-gi="${idx}"></td><td><input type="number" min="1" value="${bus.len}" data-gf="len" data-gi="${idx}"></td><td><span class="warn-chip ${cls}">${txt}</span></td>`;
       tb.appendChild(tr);
     });
-    tb.querySelectorAll('input').forEach(el => {
-      el.onchange = () => { appState.buses[Number(el.dataset.gi)][el.dataset.gf] = Math.max(0, Number(el.value) || 0); renderGpioTable(); saveState(); };
-    });
+    tb.querySelectorAll('input').forEach(el => { el.onchange = () => { appState.buses[Number(el.dataset.gi)][el.dataset.gf] = Math.max(0, Number(el.value) || 0); renderGpioTable(); saveState(); }; });
     const wireUs = Math.max(350, maxBusLen * 30 + 300), estFps = Math.min(250, Math.round(1_000_000 / wireUs));
-    safeDom('fpsEstLabel').textContent = `~${estFps} FPS Max`;
+    safeDom('fpsEstLabel').textContent = `~${estFps} FPS`;
     safeDom('fpsEstBar').style.width = `${Math.min(100, Math.round((estFps / 120) * 100))}%`;
-    safeDom('fpsEstDetail').textContent = `Longest chain: ${maxBusLen} LEDs (~${(wireUs / 1000).toFixed(1)} ms). Split across 6 GPIOs for ~200+ FPS hardware refresh!`;
+    safeDom('fpsEstDetail').textContent = maxBusLen > 350 ? `Warning: ${maxBusLen} LEDs on 1 pin limits speed to ~${estFps} FPS. Use 6 pins for instant 60 FPS!` : `Great! ${maxBusLen} LEDs per pin supports full 60+ FPS speed.`;
   }
 
   async function connectAndPullWled() {
     appState.wledIp = safeDom('wledIp').value.trim(); saveState();
-    logMsg(`Connecting to WLED at ${appState.wledIp}...`);
+    logMsg(`Connecting to ${appState.wledIp}...`);
     try {
-      const [info, state, cfg] = await Promise.all([
-        Transport.apiGet('/json/info'), Transport.apiGet('/json/state'), Transport.apiGet('/json/cfg').catch(() => null)
-      ]);
+      const [info, state, cfg] = await Promise.all([Transport.apiGet('/json/info'), Transport.apiGet('/json/state'), Transport.apiGet('/json/cfg').catch(() => null)]);
       Transport.setWledConnected(true);
-      logMsg(`Connected: ${info.name || 'WLED'} v${info.ver || '?'} (${info.leds?.count || '?'} LEDs)`, 'ok');
+      logMsg(`Connected to ${info.name || 'WLED'} (${info.leds?.count || '?'} LEDs).`, 'ok');
       if (Array.isArray(state.seg) && state.seg.length > 0) {
-        const activeSegs = state.seg.filter(s => (s.stop || 0) > (s.start || 0));
-        if (activeSegs.length > 0) {
-          appState.segs = activeSegs.map((s, idx) => ({ id: s.id ?? idx, start: s.start ?? 0, stop: s.stop ?? 150, reverse: Boolean(s.rev) }));
-          appState.rows = appState.segs.length;
-          appState.cols = Math.max(8, appState.segs[0].stop - appState.segs[0].start);
+        const active = state.seg.filter(s => (s.stop || 0) > (s.start || 0));
+        if (active.length > 0) {
+          appState.segs = active.map((s, idx) => ({ id: s.id ?? idx, start: s.start ?? 0, stop: s.stop ?? 150, reverse: Boolean(s.rev) }));
+          appState.rows = appState.segs.length; appState.cols = Math.max(8, appState.segs[0].stop - appState.segs[0].start);
           safeDom('cfgRows').value = appState.rows; safeDom('cfgCols').value = appState.cols;
         }
       }
-      if (cfg && cfg.hw && cfg.hw.led) {
+      if (cfg?.hw?.led) {
         appState.rawHwLed = cfg.hw.led;
         if (typeof cfg.hw.led.maxpwr === 'number') { appState.maxPwr = cfg.hw.led.maxpwr; safeDom('cfgMaxPwr').value = appState.maxPwr; }
         if (typeof cfg.hw.led.fps === 'number') { appState.targetFps = cfg.hw.led.fps; safeDom('cfgTargetFps').value = appState.targetFps; }
         if (Array.isArray(cfg.hw.led.ins) && cfg.hw.led.ins.length > 0) {
-          appState.buses = cfg.hw.led.ins.map(b => ({
-            pin: Array.isArray(b.pin) && b.pin.length ? b.pin[0] : 16, start: b.start ?? 0, len: b.len ?? 150,
-            order: b.order ?? 0, type: b.type ?? 22, rev: Boolean(b.rev)
-          }));
+          appState.buses = cfg.hw.led.ins.map(b => ({ pin: Array.isArray(b.pin) && b.pin.length ? b.pin[0] : 16, start: b.start ?? 0, len: b.len ?? 150, order: b.order ?? 0, type: b.type ?? 22, rev: Boolean(b.rev) }));
         }
       }
-      ensureBuffers(); renderSegmentTable(); renderGpioTable(); saveState(); Transport.openDirectWledWs();
-      switchGame(appState.activeGame);
+      ensureBuffers(); renderSegmentTable(); renderGpioTable(); saveState(); Transport.openDirectWledWs(); switchGame(appState.activeGame);
     } catch (e) {
       Transport.setWledConnected(false); Transport.openDirectWledWs();
-      logMsg(`Connect failed: ${e.message}. Use Android App or PC Bridge for LAN UDP.`, 'err');
-    }
-  }
-
-  /* ======================== FULLSCREEN & LIFECYCLE ======================== */
-  function toggleFullscreen() {
-    const stage = safeDom('stageCard');
-    const willBeFs = !stage.classList.contains('is-fullscreen');
-    stage.classList.toggle('is-fullscreen', willBeFs);
-    safeDom('btnFullscreen').textContent = willBeFs ? 'Exit Full' : 'Fullscreen';
-    if (HAS_ANDROID()) {
-      window.WledNative.setFullscreen(willBeFs);
-    } else if (willBeFs && stage.requestFullscreen) {
-      stage.requestFullscreen().catch(() => {});
-    } else if (!willBeFs && document.fullscreenElement) {
-      document.exitFullscreen().catch(() => {});
+      logMsg(`Could not reach WLED at ${appState.wledIp}: ${e.message}`, 'err');
     }
   }
 
   function switchGame(name) {
-    appState.activeGame = GAMES[name] ? name : 'colorsort';
-    saveState();
-    document.querySelectorAll('#gameTabs .game-tab').forEach(b => b.classList.toggle('active', b.dataset.game === appState.activeGame));
-    safeDom('canvasTitle').textContent = `LED WALL MIRROR — ${appState.rows} LINES × ${appState.cols} LEDs (${totalLeds()} TOTAL)`;
+    appState.activeGame = GAMES[name] ? name : 'colorsort'; saveState();
+    document.querySelectorAll('#gameTabs .game-pill').forEach(b => b.classList.toggle('active', b.dataset.game === appState.activeGame));
     const g = GAMES[appState.activeGame];
+    safeDom('howTip').textContent = g.howTip || '';
     safeDom('tubeStageWrap').classList.toggle('hidden', !g.usesTubes);
     if (g.tubeTitle) safeDom('tubeStageTitle').textContent = g.tubeTitle;
-    safeDom('btnPauseGame').textContent = 'Pause';
+    safeDom('canvasTitle').textContent = `Live LED Strip Preview — ${appState.rows} Strips × ${appState.cols} LEDs (${totalLeds()} Total)`;
+    safeDom('btnPauseGame').textContent = '⏸ Pause';
     g.init();
   }
 
+  function toggleFullscreen() {
+    const stage = safeDom('stageCard'), fs = !stage.classList.contains('is-fullscreen');
+    stage.classList.toggle('is-fullscreen', fs);
+    safeDom('btnFullscreen').textContent = fs ? '✕ Exit Full Screen' : '⛶ Full Screen';
+    if (HAS_ANDROID()) window.WledNative.setFullscreen(fs);
+    else if (fs && stage.requestFullscreen) stage.requestFullscreen().catch(() => {});
+    else if (!fs && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  }
+
+  function updateBriUi() {
+    safeDom('briSlider').value = appState.bri;
+    safeDom('briPct').textContent = `${Math.round((appState.bri / 255) * 100)}%`;
+  }
+
   function hydrateInputs() {
-    safeDom('wledIp').value = appState.wledIp;
-    safeDom('briSlider').value = appState.bri; safeDom('briVal').textContent = appState.bri;
+    safeDom('wledIp').value = appState.wledIp; updateBriUi();
     safeDom('chkLiveStream').checked = appState.liveStream;
+    safeDom('canvasShell').classList.toggle('hidden', !appState.showPreview);
     safeDom('cfgRows').value = appState.rows; safeDom('cfgCols').value = appState.cols;
     safeDom('cfgWiring').value = appState.wiring; safeDom('cfgPixelScale').value = appState.pixelScale;
     safeDom('cfgMaxPwr').value = appState.maxPwr; safeDom('cfgTargetFps').value = appState.targetFps;
     safeDom('cfgProto').value = appState.proto; safeDom('cfgStreamFps').value = appState.streamFps;
     safeDom('cfgBridgeUrl').value = appState.bridgeUrl; safeDom('cfgGamma').value = String(appState.gamma);
-    safeDom('btnSound').textContent = `SFX: ${appState.soundOn ? 'ON' : 'OFF'}`;
-    if (window.innerWidth <= 1100 || HAS_ANDROID()) safeDom('configDrawer').classList.add('collapsed-drawer');
+    safeDom('btnSound').textContent = appState.soundOn ? '🔊 Sound On' : '🔇 Muted';
   }
 
   function bindEvents() {
@@ -2047,43 +1631,38 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
       const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', next); localStorage.setItem('theme', next);
     };
-    safeDom('btnToggleDrawer').onclick = () => {
-      const d = safeDom('configDrawer');
-      d.classList.toggle('collapsed-drawer');
-      if (!d.classList.contains('collapsed-drawer')) d.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    };
+    safeDom('btnOpenSettings').onclick = () => safeDom('settingsBackdrop').classList.remove('hidden');
+    safeDom('btnCloseSettings').onclick = () => safeDom('settingsBackdrop').classList.add('hidden');
+    safeDom('settingsBackdrop').onclick = e => { if (e.target.id === 'settingsBackdrop') safeDom('settingsBackdrop').classList.add('hidden'); };
+    safeDom('btnTogglePreview').onclick = () => { appState.showPreview = !appState.showPreview; safeDom('canvasShell').classList.toggle('hidden', !appState.showPreview); saveState(); };
+
     safeDom('btnFullscreen').onclick = toggleFullscreen;
     document.addEventListener('fullscreenchange', () => {
-      if (!document.fullscreenElement && !HAS_ANDROID()) {
-        safeDom('stageCard').classList.remove('is-fullscreen');
-        safeDom('btnFullscreen').textContent = 'Fullscreen';
-      }
+      if (!document.fullscreenElement && !HAS_ANDROID()) { safeDom('stageCard').classList.remove('is-fullscreen'); safeDom('btnFullscreen').textContent = '⛶ Full Screen'; }
     });
 
     safeDom('wledIp').onchange = () => { appState.wledIp = safeDom('wledIp').value.trim(); saveState(); };
-    safeDom('briSlider').oninput = () => { appState.bri = Number(safeDom('briSlider').value); safeDom('briVal').textContent = appState.bri; saveState(); };
+    safeDom('briSlider').oninput = () => { appState.bri = Number(safeDom('briSlider').value); updateBriUi(); saveState(); };
     safeDom('chkLiveStream').onchange = () => { appState.liveStream = safeDom('chkLiveStream').checked; saveState(); };
-
     safeDom('btnConnectWled').onclick = connectAndPullWled;
     safeDom('btnRetryBridge').onclick = () => Transport.checkBridge();
     safeDom('btnReleaseWled').onclick = () => Transport.releaseWled();
 
     safeDom('btnScanLan').onclick = async () => {
       const box = safeDom('scanResults'); box.classList.remove('hidden');
-      box.textContent = 'Scanning Wi-Fi for stock WLED ESP32 devices...';
+      box.textContent = 'Searching your Wi-Fi for WLED controllers...';
       const list = await Transport.discover();
-      if (!list.length) { box.textContent = 'No WLED devices answered on LAN.'; return; }
-      box.innerHTML = '<strong>Found WLED:</strong> ';
+      if (!list.length) { box.textContent = 'No WLED lights found. Make sure your phone/PC is on the same Wi-Fi as WLED.'; return; }
+      box.innerHTML = '<strong>Found Lights:</strong> ';
       list.forEach(dev => {
-        const b = document.createElement('button');
-        b.className = 'btn btn-sm btn-primary';
+        const b = document.createElement('button'); b.className = 'btn btn-sm btn-primary';
         b.textContent = `${dev.name || 'WLED'} (${dev.ip})`;
         b.onclick = () => { safeDom('wledIp').value = dev.ip; appState.wledIp = dev.ip; box.classList.add('hidden'); connectAndPullWled(); };
         box.appendChild(b);
       });
     };
 
-    document.querySelectorAll('#gameTabs .game-tab').forEach(btn => { btn.onclick = () => switchGame(btn.dataset.game); });
+    document.querySelectorAll('#gameTabs .game-pill').forEach(btn => { btn.onclick = () => switchGame(btn.dataset.game); });
     document.querySelectorAll('#cfgTabs .cfg-tab').forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll('#cfgTabs .cfg-tab').forEach(b => b.classList.remove('active'));
@@ -2092,48 +1671,35 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
       };
     });
 
-    safeDom('btnPauseGame').onclick = () => {
-      const g = GAMES[appState.activeGame];
-      if (g.togglePause) safeDom('btnPauseGame').textContent = g.togglePause() ? 'Resume' : 'Pause';
-    };
-    safeDom('btnRestartGame').onclick = () => { safeDom('btnPauseGame').textContent = 'Pause'; GAMES[appState.activeGame].restart(); };
-    safeDom('btnSound').onclick = () => { appState.soundOn = !appState.soundOn; safeDom('btnSound').textContent = `SFX: ${appState.soundOn ? 'ON' : 'OFF'}`; saveState(); };
+    safeDom('btnPauseGame').onclick = () => { const g = GAMES[appState.activeGame]; if (g.togglePause) safeDom('btnPauseGame').textContent = g.togglePause() ? '▶ Resume' : '⏸ Pause'; };
+    safeDom('btnRestartGame').onclick = () => { safeDom('btnPauseGame').textContent = '⏸ Pause'; GAMES[appState.activeGame].restart(); };
+    safeDom('btnSound').onclick = () => { appState.soundOn = !appState.soundOn; safeDom('btnSound').textContent = appState.soundOn ? '🔊 Sound On' : '🔇 Muted'; saveState(); };
 
     safeDom('btnRebuildSegs').onclick = rebuildSegments;
     safeDom('cfgPixelScale').onchange = () => { appState.pixelScale = Math.max(1, Math.min(12, Number(safeDom('cfgPixelScale').value) || 5)); saveState(); GAMES[appState.activeGame].init(); };
     safeDom('btnFlipOrder').onclick = () => { appState.segs.reverse(); appState.segs.forEach((s, i) => { s.id = i; }); renderSegmentTable(); saveState(); };
     safeDom('btnPushSegs').onclick = async () => {
-      try {
-        await Transport.apiPost('/json/state', { on: true, bri: appState.bri, seg: appState.segs.map(s => ({ id: s.id, start: s.start, stop: s.stop, rev: s.reverse, on: true, bri: 255 })) });
-        logMsg(`Pushed ${appState.segs.length} segments to WLED.`, 'ok');
-      } catch (e) { logMsg(`Push failed: ${e.message}`, 'err'); }
+      try { await Transport.apiPost('/json/state', { on: true, bri: appState.bri, seg: appState.segs.map(s => ({ id: s.id, start: s.start, stop: s.stop, rev: s.reverse, on: true, bri: 255 })) }); logMsg('Saved segments to WLED!', 'ok'); } catch (e) { logMsg(`Save failed: ${e.message}`, 'err'); }
     };
 
     safeDom('btnPullHw').onclick = connectAndPullWled;
     safeDom('btnPreset6Gpio').onclick = () => {
       const pins = [16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32, 33];
-      appState.buses = Array.from({ length: appState.rows }, (_, i) => ({
-        pin: pins[i % pins.length], start: i * appState.cols, len: appState.cols, order: 0, type: 22, rev: false
-      }));
+      appState.buses = Array.from({ length: appState.rows }, (_, i) => ({ pin: pins[i % pins.length], start: i * appState.cols, len: appState.cols, order: 0, type: 22, rev: false }));
       renderGpioTable(); saveState();
     };
     safeDom('btnPreset1Gpio').onclick = () => { appState.buses = [{ pin: 16, start: 0, len: appState.rows * appState.cols, order: 0, type: 22, rev: false }]; renderGpioTable(); saveState(); };
     safeDom('btnApplyHw').onclick = async () => {
       const total = appState.buses.reduce((m, b) => Math.max(m, b.start + b.len), 0);
       const ins = appState.buses.map(b => ({ start: b.start, len: b.len, pin: [b.pin], order: b.order ?? 0, rev: Boolean(b.rev), skip: 0, type: b.type ?? 22, ref: false, rgbwm: 0, freq: 0 }));
-      try {
-        await Transport.apiPost('/json/cfg', { hw: { led: Object.assign({}, appState.rawHwLed || {}, { total, maxpwr: Number(safeDom('cfgMaxPwr').value) || 4000, fps: Number(safeDom('cfgTargetFps').value) || 60, prl: ins.length > 1, ins }) }, rb: false });
-        logMsg(`Applied ${ins.length} GPIO buses (${total} LEDs) to WLED!`, 'ok');
-      } catch (e) { logMsg(`GPIO apply failed: ${e.message}`, 'err'); }
+      try { await Transport.apiPost('/json/cfg', { hw: { led: Object.assign({}, appState.rawHwLed || {}, { total, maxpwr: Number(safeDom('cfgMaxPwr').value) || 4000, fps: Number(safeDom('cfgTargetFps').value) || 60, prl: ins.length > 1, ins }) }, rb: false }); logMsg('Saved GPIO pins to WLED!', 'ok'); } catch (e) { logMsg(`Save failed: ${e.message}`, 'err'); }
     };
 
     safeDom('cfgProto').onchange = () => { appState.proto = safeDom('cfgProto').value; saveState(); };
     safeDom('cfgStreamFps').onchange = () => { appState.streamFps = Number(safeDom('cfgStreamFps').value) || 40; saveState(); };
     safeDom('cfgBridgeUrl').onchange = () => { appState.bridgeUrl = safeDom('cfgBridgeUrl').value.trim(); saveState(); Transport.checkBridge(); };
     safeDom('cfgGamma').onchange = () => { appState.gamma = Number(safeDom('cfgGamma').value) || 1.0; saveState(); };
-    safeDom('btnResetDefaults').onclick = () => {
-      localStorage.removeItem(STORAGE_KEY); appState = defaultState(); hydrateInputs(); renderSegmentTable(); renderGpioTable(); switchGame('colorsort');
-    };
+    safeDom('btnResetDefaults').onclick = () => { localStorage.removeItem(STORAGE_KEY); appState = defaultState(); hydrateInputs(); renderSegmentTable(); renderGpioTable(); switchGame('colorsort'); };
 
     let touchStart = null;
     canvas.addEventListener('pointerdown', e => {
@@ -2147,13 +1713,10 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
       const dx = e.clientX - touchStart.x, dy = e.clientY - touchStart.y; touchStart = null;
       if (Math.hypot(dx, dy) < 24) return;
       const key = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'ArrowRight' : 'ArrowLeft') : (dy > 0 ? 'ArrowDown' : 'ArrowUp');
-      if (GAMES[appState.activeGame].onKey) GAMES[appState.activeGame].onKey({ key, preventDefault() {} });
+      GAMES[appState.activeGame]?.onKey?.({ key, preventDefault() {} });
     });
 
-    window.addEventListener('keydown', e => {
-      if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
-      GAMES[appState.activeGame]?.onKey?.(e);
-    });
+    window.addEventListener('keydown', e => { if (!['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) GAMES[appState.activeGame]?.onKey?.(e); });
     window.addEventListener('beforeunload', () => { if (appState.liveStream) Transport.releaseWled(); });
   }
 
@@ -2168,7 +1731,6 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
   switchGame(appState.activeGame);
   Transport.checkBridge();
   if (!HAS_ANDROID()) setInterval(() => Transport.checkBridge(), 5000);
-  logMsg('WLED Arcade v2 loaded: 8 multi-level games ready.', 'ok');
   requestAnimationFrame(frameLoop);
 })();
 </script>
