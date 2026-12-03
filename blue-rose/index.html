@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Blue Rose Point-Lines — 3D WebGL Botanical Art | Ahtesham Tech</title>
-<meta name="description" content="Interactive 3D WebGL point-cloud and luminous silk-line Blue Rose bouquet by Ahtesham Tech — blooms organically from bottom to top.">
+<meta name="description" content="Interactive 3D WebGL Blue Rose Point-Lines sculpture by Ahtesham Tech — pre-rendered GPU warmup, smooth 360 rotation & zoom, bottom-to-top growth reveal, and zero-UI fullscreen.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/site-icon.png">
 <style>
@@ -19,69 +19,124 @@
   }
   canvas#gl{
     position:fixed;inset:0;width:100%;height:100%;display:block;
-    background:#000000;
+    background:#000000;cursor:grab;
   }
+  canvas#gl.dragging{cursor:grabbing}
+
+  /* Smooth Pre-Render Overlay (prevents freeze & warms GPU before frame 1) */
+  #prerenderOverlay{
+    position:fixed;inset:0;z-index:50;
+    background:#000000;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+    padding:24px;
+    transition:opacity .45s ease,visibility .45s ease;
+  }
+  #prerenderOverlay.ready{opacity:0;visibility:hidden;pointer-events:none}
+  .pre-orb{
+    width:52px;height:52px;border-radius:50%;
+    border:2px solid rgba(56,189,248,0.18);
+    border-top-color:#38bdf8;
+    border-right-color:#60a5fa;
+    animation:spin .9s linear infinite;
+    box-shadow:0 0 26px rgba(56,189,248,0.28);
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .pre-title{font-size:.95rem;font-weight:600;letter-spacing:.03em;color:#e0f2fe}
+  .pre-sub{font-size:.76rem;color:#7dd3fc;opacity:.85;font-family:ui-monospace,monospace}
+  .pre-bar{
+    width:min(260px,72vw);height:5px;border-radius:999px;
+    background:rgba(30,58,138,0.35);overflow:hidden;
+    border:1px solid rgba(96,165,250,0.2);
+  }
+  .pre-fill{
+    height:100%;width:0%;border-radius:999px;
+    background:linear-gradient(90deg,#2563eb,#38bdf8,#bae6fd);
+    transition:width .12s ease;
+  }
+
+  /* Brief interactive gesture hint that fades after startup */
+  .gesture-hint{
+    position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:18;
+    padding:6px 14px;border-radius:999px;
+    background:rgba(4,10,24,0.68);border:1px solid rgba(96,165,250,0.22);
+    backdrop-filter:blur(8px);
+    color:#bfdbfe;font-size:.73rem;letter-spacing:.02em;white-space:nowrap;
+    pointer-events:none;
+    transition:opacity .5s ease,transform .5s ease;
+  }
+  .gesture-hint.hidden{opacity:0;transform:translate(-50%,-8px)}
 
   /* Minimal floating HUD: fades on idle and vanishes 100% in Fullscreen */
   .hud-bar{
     position:fixed;left:16px;right:16px;bottom:16px;z-index:20;
-    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
     pointer-events:none;
     transition:opacity .45s ease,transform .45s ease;
   }
   .hud-pill{
     pointer-events:auto;
-    display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;
-    padding:7px 11px;border-radius:999px;
-    background:rgba(4,10,24,0.68);
+    display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;
+    padding:7px 10px;border-radius:999px;
+    background:rgba(4,10,24,0.72);
     border:1px solid rgba(96,165,250,0.22);
     backdrop-filter:blur(10px);
     box-shadow:0 8px 28px rgba(0,0,0,0.65);
   }
   .hud-title{
-    font-size:.78rem;font-weight:600;letter-spacing:.04em;
+    font-size:.76rem;font-weight:600;letter-spacing:.03em;
     color:#bfdbfe;padding:0 6px;display:inline-flex;align-items:center;gap:6px;
   }
   .hud-dot{
     width:7px;height:7px;border-radius:50%;
     background:#38bdf8;box-shadow:0 0 10px #38bdf8;
   }
-  .hud-btn{
+  .hud-btn,.hud-select{
     appearance:none;border:1px solid rgba(148,163,184,0.22);
-    background:rgba(15,23,42,0.75);color:#e2e8f0;
-    font-size:.76rem;font-weight:500;line-height:1;
-    padding:7px 11px;border-radius:999px;cursor:pointer;
+    background:rgba(15,23,42,0.8);color:#e2e8f0;
+    font-size:.74rem;font-weight:500;line-height:1;
+    padding:7px 10px;border-radius:999px;cursor:pointer;
     text-decoration:none;display:inline-flex;align-items:center;gap:5px;
     transition:border-color .15s,background .15s,color .15s;
   }
-  .hud-btn:hover{
+  .hud-btn:hover,.hud-select:hover{
     border-color:rgba(96,165,250,0.65);
-    background:rgba(30,58,138,0.45);
+    background:rgba(30,58,138,0.48);
     color:#ffffff;
+  }
+  .hud-btn.active{
+    background:rgba(37,99,235,0.42);
+    border-color:rgba(96,165,250,0.85);
+    color:#e0f2fe;
   }
   .hud-btn.accent{
     border-color:rgba(56,189,248,0.45);
     color:#bae6fd;
   }
 
-  body.ui-idle .hud-bar{opacity:0;transform:translateY(6px)}
-  body.ui-idle{cursor:none}
+  body.ui-idle .hud-bar,
+  body.ui-idle .gesture-hint{opacity:0;transform:translateY(6px)}
+  body.ui-idle .gesture-hint{transform:translate(-50%,-8px)}
+  body.ui-idle canvas#gl{cursor:none}
 
-  /* Fullscreen: completely hide every control, overlay, and cursor */
+  /* Fullscreen: completely hide every control, hint, overlay, and cursor */
   :fullscreen .hud-bar,
   :-webkit-full-screen .hud-bar,
-  body.is-fs .hud-bar{
+  body.is-fs .hud-bar,
+  :fullscreen .gesture-hint,
+  :-webkit-full-screen .gesture-hint,
+  body.is-fs .gesture-hint{
     display:none!important;
     opacity:0!important;
     pointer-events:none!important;
   }
-  :fullscreen,:-webkit-full-screen,body.is-fs{
+  :fullscreen,:-webkit-full-screen,body.is-fs,
+  body.is-fs canvas#gl{
     cursor:none!important;
     background:#000000!important;
   }
 
-  @media (max-width:640px){
-    .hud-bar{left:10px;right:10px;bottom:10px;justify-content:center}
+  @media (max-width:780px){
+    .hud-bar{left:8px;right:8px;bottom:8px;flex-direction:column;gap:6px}
     .hud-hide-sm{display:none}
   }
 </style>
@@ -89,34 +144,65 @@
 <body>
 <canvas id="gl"></canvas>
 
+<div id="prerenderOverlay">
+  <div class="pre-orb"></div>
+  <div class="pre-title">Pre-Rendering Blue Rose Point-Lines</div>
+  <div class="pre-bar"><div class="pre-fill" id="preFill"></div></div>
+  <div class="pre-sub" id="preStatus">Preparing geometry… 0%</div>
+</div>
+
+<div class="gesture-hint" id="gestureHint">
+  Drag to rotate 360° &bull; Scroll / Pinch to zoom &bull; Double-click for Fullscreen
+</div>
+
 <div class="hud-bar" id="hudBar">
   <div class="hud-pill">
     <a class="hud-btn" href="/projects/" title="Back to Ahtesham Tech Projects">&larr; Projects</a>
     <span class="hud-title hud-hide-sm"><span class="hud-dot"></span>Blue Rose Point-Lines</span>
+    <select class="hud-select" id="selQuality" title="Pre-render quality preset">
+      <option value="smooth" selected>⚡ Smooth (60 FPS)</option>
+      <option value="eco">📱 Eco (Mobile Lite)</option>
+      <option value="ultra">✨ Ultra Detail</option>
+    </select>
   </div>
   <div class="hud-pill">
-    <button class="hud-btn" id="btnGrow" type="button" title="Press G to replay bottom-to-top bloom growth">&#10022; Regrow</button>
-    <button class="hud-btn" id="btnPause" type="button" title="Space to Pause / Play">&#9208; Pause</button>
-    <button class="hud-btn" id="btnReset" type="button" title="Press R to reset angle">&#8634; Reset</button>
+    <button class="hud-btn" id="btnGrow" type="button" title="Press G to replay bottom-to-top growth">&#10022; Regrow</button>
+    <button class="hud-btn active" id="btnRotate" type="button" title="Press O to toggle 360° auto-rotation">&#10227; Rotate: On</button>
+    <button class="hud-btn" id="btnPause" type="button" title="Press Space to Pause / Play">&#9208; Pause</button>
+    <button class="hud-btn" id="btnReset" type="button" title="Press R to reset angle &amp; zoom">&#8634; Reset</button>
     <button class="hud-btn accent" id="btnFS" type="button" title="Press F or double-click canvas">&#9974; Fullscreen</button>
   </div>
 </div>
 
 <script>
-// Blue Rose Point-Lines — 3D WebGL Botanical Art with Bottom-to-Top Organic Growing Reveal
+// Blue Rose Point-Lines — Async Pre-Rendered 3D WebGL Botanical Art
+// Features: Chunked pre-render + GPU shader warmup, adaptive FPS scaling, full 360° drag/pinch orbit + zoom,
+// continuous turntable auto-rotate toggle, bottom-to-top organic growing reveal, and zero-UI fullscreen.
 
 const TAU = Math.PI * 2;
-const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5)); // ~137.508 deg phyllotaxis
-const GROW_DURATION = 7.8; // seconds for bottom-to-top root -> stems -> leaves -> roses bloom sequence
+const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+const GROW_DURATION = 7.6;
+
+const QUALITY_PRESETS = {
+  eco:    { rosePts: 28000, rosePetals: 22, bowPts: 17000, bowPetals: 18, budPetals: 11, budPts: 950,  leafMain: 1500, leafSide: 800,  stemPts: 1800, hairMult: 0.45, connMax: 2400, dust: 80,  maxDpr: 1.25, psBoost: 1.22 },
+  smooth: { rosePts: 42000, rosePetals: 28, bowPts: 25000, bowPetals: 22, budPetals: 12, budPts: 1250, leafMain: 2200, leafSide: 1150, stemPts: 2500, hairMult: 0.65, connMax: 3600, dust: 110, maxDpr: 1.50, psBoost: 1.12 },
+  ultra:  { rosePts: 72000, rosePetals: 32, bowPts: 48000, bowPetals: 24, budPetals: 13, budPts: 1650, leafMain: 3200, leafSide: 1700, stemPts: 3800, hairMult: 1.00, connMax: 6200, dust: 140, maxDpr: 2.00, psBoost: 1.00 },
+};
 
 const cv = document.getElementById('gl');
-const gl = cv.getContext('webgl', { antialias: true, alpha: false, preserveDrawingBuffer: true });
+const gl = cv.getContext('webgl', { antialias: true, alpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
 if (!gl) {
   document.body.innerHTML = '<div style="color:#93c5fd;padding:32px;text-align:center">WebGL is required to render Blue Rose Point-Lines.</div>';
   throw new Error('WebGL unsupported');
 }
 
+const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+let currentPresetKey = (isTouchDevice && Math.min(innerWidth, innerHeight) < 620) ? 'eco' : 'smooth';
+const selQuality = document.getElementById('selQuality');
+selQuality.value = currentPresetKey;
+
 let _s = 20261203;
+function resetSeed() { _s = 20261203; }
 function rand() { _s = (_s * 1664525 + 1013904223) >>> 0; return _s / 4294967296; }
 const rnd = (a, b) => a + rand() * (b - a);
 const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
@@ -124,12 +210,12 @@ const smooth = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 
 const mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 const norm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const LIGHT = norm([-0.36, 0.58, 0.73]);
+// Balanced overhead light so full 360-degree rotation remains richly shaded on all sides
+const LIGHT = norm([-0.24, 0.76, 0.60]);
 const yNorm = y => clamp((y + 2.55) / 4.35, 0, 1);
 
 const PTS = [], HAIR = [], CONN = [];
 const surfSamples = [];
-// 16 floats per vertex: pos(3), col(3), vec(3), sf(2), heart/anchor(3), grow(start, span)(2)
 function put(arr, p, c, v, seed, flag, heart, gStart, gSpan) {
   arr.push(
     p[0], p[1], p[2],
@@ -161,7 +247,6 @@ function frame(center, axis) {
   };
 }
 
-// Blue Rose botanical palette + serrated leaf/sepal/thorn tones
 const C = {
   abyss:     [0.03, 0.08, 0.34],
   royal:     [0.06, 0.28, 0.86],
@@ -180,7 +265,7 @@ const C = {
 };
 
 function rosePetalSurface(o) {
-  const N = 84;
+  const N = 72;
   const R = new Float32Array(N + 1);
   const Zt = new Float32Array(N + 1);
   const PH = new Float32Array(N + 1);
@@ -240,11 +325,11 @@ function addRosePetal(fr, center, o, mode, nPts, nHair, layer, bloomStart) {
     const Pu = S.pos(u + e, v), Pv = S.pos(u, v + e);
     let nl = norm(cross([Pu[0] - P[0], Pu[1] - P[1], Pu[2] - P[2]], [Pv[0] - P[0], Pv[1] - P[1], Pv[2] - P[2]]));
     const ni = S.inner(u);
-    if (nl[0] * ni[0] + nl[1] * ni[1] + nl[2] * ni[2] < 0) nl = [-nl[0], -nl[1], -nl[2]];
+    const frontFace = (nl[0] * ni[0] + nl[1] * ni[1] + nl[2] * ni[2]) >= 0;
+    if (!frontFace) nl = [-nl[0], -nl[1], -nl[2]];
     let n = fr.dir(nl);
     const W = fr.pt(P);
-    const front = n[2] >= 0;
-    if (!front) n = [-n[0], -n[1], -n[2]];
+    if (n[2] < 0) n = [-n[0], -n[1], -n[2]];
 
     let c;
     if (mode === 'sepal') {
@@ -256,7 +341,7 @@ function addRosePetal(fr, center, o, mode, nPts, nHair, layer, bloomStart) {
       c = mix3(C.violet, C.duskBlue, 0.25 + 0.75 * coreMix);
       c = mix3(c, C.duskEdge, Math.max(smooth(0.76, 1.0, u) * 0.75, smooth(0.82, 1.0, av) * 0.65));
       if (u < 0.22) c = mix3(C.petalBase, c, smooth(0.0, 0.22, u));
-    } else if (front) {
+    } else {
       const innerDepth = smooth(0.0, 0.85, layer);
       const heartShade = mix3(C.abyss, C.violet, 0.35 * (1 - innerDepth));
       const bodyBlue = mix3(heartShade, C.royal, smooth(0.10, 0.58, u) * (0.58 + 0.42 * innerDepth));
@@ -267,20 +352,14 @@ function addRosePetal(fr, center, o, mode, nPts, nHair, layer, bloomStart) {
       c = mix3(c, C.ice, rimAmt * (0.60 + 0.40 * innerDepth));
       if (u > 0.91) c = mix3(c, C.frost, smooth(0.91, 1.0, u) * (0.42 + 0.36 * innerDepth));
       if (u < 0.20) c = mix3(C.abyss, c, smooth(0.02, 0.20, u));
-    } else {
-      c = mix3(C.violet, C.royal, smooth(0.15, 0.85, u) * 0.7);
-      if (u < 0.22 && layer > 0.72) c = mix3(C.petalBase, c, smooth(0.05, 0.22, u));
-      c = mix3(c, C.ice, smooth(0.80, 1.0, u) * 0.78);
     }
 
     const diff = Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
     const rimLift = smooth(0.55, 0.98, u) * 0.35;
-    let sh = (0.34 + 0.78 * diff + rimLift) * (0.46 + 0.54 * smooth(0, 0.28, u)) * (0.85 + 0.28 * rand());
+    let sh = (0.42 + 0.68 * diff + rimLift) * (0.48 + 0.52 * smooth(0, 0.28, u)) * (0.85 + 0.28 * rand());
     if (rand() < 0.045) sh *= 1.48;
     c = [Math.min(1, c[0] * sh), Math.min(1, c[1] * sh), Math.min(1, c[2] * sh)];
 
-    // Bottom-to-top inside petal: grows from petal claw base (u=0) up to curled tip (u=1)
-    // Plus gentle tier choreography: outer cradle opens slightly before inner heart rises, blended with height
     const tierDelay = mode === 'sepal' ? 0 : (0.09 * (1 - layer));
     const gStart = clamp(bloomStart + u * 0.11 + tierDelay + yNorm(W[1]) * 0.05, 0.02, 0.88);
     const gSpan = mode === 'sepal' ? 0.14 : 0.18;
@@ -303,7 +382,6 @@ function addRosePetal(fr, center, o, mode, nPts, nHair, layer, bloomStart) {
     const seed = rand();
     const gStart = clamp(bloomStart + u * 0.11 + (mode === 'sepal' ? 0.02 : 0.11) + yNorm(W[1]) * 0.05, 0.05, 0.90);
     const gSpan = 0.16;
-    // Both endpoints share identical center, gStart, gSpan so edge hair grows smoothly outward from petal
     put(HAIR, W, base, V, seed, 0, center, gStart, gSpan);
     put(HAIR, W, tip, V, seed, 1, center, gStart, gSpan);
   }
@@ -316,7 +394,7 @@ function addRoseCenterStamens(fr, center, L, bloomStart) {
     const rad = L * rnd(0.03, 0.11);
     const zBase = L * rnd(0.04, 0.16);
     const ca = Math.cos(a), sa = Math.sin(a);
-    for (let k = 0; k < 28; k++) {
+    for (let k = 0; k < 24; k++) {
       const t = rand();
       const r = rad * (0.4 + 0.8 * t);
       const z = zBase + t * L * 0.16;
@@ -327,20 +405,23 @@ function addRoseCenterStamens(fr, center, L, bloomStart) {
   }
 }
 
-function addSepalsAndCalyx(fr, center, L, petalCount = 5, calyxStart) {
-  for (let i = 0; i < 2200; i++) {
+function addSepalsAndCalyx(fr, center, L, petalCount, calyxStart, hairMult) {
+  const calyxPts = Math.round(1400 + 800 * hairMult);
+  for (let i = 0; i < calyxPts; i++) {
     const s = rand(), th = rnd(0, TAU);
     const rad = L * 0.165 * Math.pow(Math.sin(Math.PI * clamp(s * 0.82 + 0.08, 0.05, 0.95)), 0.75);
     const z = -L * 0.24 * (1 - s) + L * 0.03;
     const p = fr.pt([rad * Math.cos(th), rad * Math.sin(th), z]);
     const n = fr.dir(norm([Math.cos(th), Math.sin(th), 0.2]));
     const diff = Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
-    const sh = (0.30 + 0.75 * diff) * rnd(0.82, 1.15);
+    const sh = (0.36 + 0.72 * diff) * rnd(0.82, 1.15);
     const col = mix3(C.sepalD, C.sepalL, smooth(0.15, 0.85, s) * 0.8);
     put(PTS, p, [Math.min(1, col[0] * sh), Math.min(1, col[1] * sh), Math.min(1, col[2] * sh)], [0, 0, 0], rand(), 0, center, clamp(calyxStart + s * 0.08, 0.02, 0.85), 0.14);
     if (i % 24 === 0) surfSamples.push(p);
   }
   const baseAz = rnd(0, TAU);
+  const sepPts = Math.round(520 + 330 * hairMult);
+  const sepHair = Math.max(12, Math.round(32 * hairMult));
   for (let s = 0; s < petalCount; s++) {
     const az = baseAz + s * TAU / petalCount + rnd(-0.12, 0.12);
     addRosePetal(fr, center, {
@@ -348,25 +429,24 @@ function addSepalsAndCalyx(fr, center, L, petalCount = 5, calyxStart) {
       phi0: rnd(1.75, 2.05), a1: rnd(0.28, 0.55), a2: rnd(0.10, 0.30),
       lip: rnd(0.15, 0.35), lipEdge: 0.03, tw: rnd(-0.30, 0.30), bend: rnd(-0.06, 0.06),
       k: 0.18, ruf: 0.06, fr: 10, ph: rnd(0, TAU), notch: 0,
-    }, 'sepal', 850, 32, 1.0, calyxStart + 0.04);
+    }, 'sepal', sepPts, sepHair, 1.0, calyxStart + 0.04);
   }
 }
 
-function addRose(center, axis, L, opts = {}) {
+function addRose(center, axis, L, opts, cfg) {
   const fr = frame(center, axis);
   const base = rnd(0, TAU);
   const bow = !!opts.bow;
-  const totalPetals = opts.petals || (bow ? 24 : 32);
-  const ptsBudget = opts.totalPts || (bow ? 48000 : 72000);
-  const hairBudget = opts.totalHair || (bow ? 1800 : 2800);
+  const totalPetals = bow ? cfg.bowPetals : cfg.rosePetals;
+  const ptsBudget = bow ? cfg.bowPts : cfg.rosePts;
+  const hairBudget = Math.round((bow ? 1800 : 2800) * cfg.hairMult);
   const mode = bow ? 'bow' : 'rose';
 
-  // Bottom roses start blooming sooner than upper roses!
   const yB = yNorm(center[1]);
   const calyxStart = 0.22 + yB * 0.30;
   const bloomStart = 0.28 + yB * 0.32;
 
-  addSepalsAndCalyx(fr, center, L * 0.85, 5, calyxStart);
+  addSepalsAndCalyx(fr, center, L * 0.85, 5, calyxStart, cfg.hairMult);
   if (!bow) addRoseCenterStamens(fr, center, L * 0.75, bloomStart);
 
   for (let m = 0; m < totalPetals; m++) {
@@ -400,33 +480,37 @@ function addRose(center, axis, L, opts = {}) {
   }
 }
 
-function addRoseBud(center, axis, L) {
+function addRoseBud(center, axis, L, cfg) {
   const fr = frame(center, axis);
   const base = rnd(0, TAU);
   const yB = yNorm(center[1]);
   const calyxStart = 0.26 + yB * 0.32;
   const bloomStart = 0.34 + yB * 0.32;
 
-  for (let i = 0; i < 2400; i++) {
+  const cupPts = Math.round(1400 + 1000 * cfg.hairMult);
+  for (let i = 0; i < cupPts; i++) {
     const s = rand(), th = rnd(0, TAU);
     const rad = L * 0.24 * Math.pow(Math.sin(Math.PI * clamp(s * 0.88 + 0.06, 0.05, 0.94)), 0.72);
     const z = -L * 0.12 + s * L * 0.46;
     const p = fr.pt([rad * Math.cos(th), rad * Math.sin(th), z]);
     const n = fr.dir(norm([Math.cos(th), Math.sin(th), 0.18]));
-    const sh = (0.30 + 0.78 * Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2])) * rnd(0.85, 1.15);
+    const sh = (0.36 + 0.72 * Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2])) * rnd(0.85, 1.15);
     const c = mix3(C.sepalD, C.sepalL, smooth(0.1, 0.9, s));
     put(PTS, p, [Math.min(1, c[0] * sh), Math.min(1, c[1] * sh), Math.min(1, c[2] * sh)], [0, 0, 0], rand(), 0, center, clamp(calyxStart + s * 0.08, 0.05, 0.88), 0.15);
     if (i % 18 === 0) surfSamples.push(p);
   }
+  const sepPts = Math.round(600 + 350 * cfg.hairMult);
+  const sepHair = Math.max(18, Math.round(55 * cfg.hairMult));
   for (let s = 0; s < 5; s++) {
     const az = base + s * TAU / 5 + rnd(-0.1, 0.1);
     addRosePetal(fr, center, {
       L: L * rnd(0.74, 0.86), W: L * 0.16, az, r0: L * 0.18, z0: L * 0.12,
       phi0: rnd(0.18, 0.38), a1: -0.25, a2: 0.65, lip: 0.42, lipEdge: 0.04,
       tw: rnd(-0.2, 0.2), bend: 0, k: 0.36, ruf: 0.06, fr: 8, ph: rnd(0, TAU), notch: 0,
-    }, 'sepal', 950, 55, 1.0, calyxStart + 0.04);
+    }, 'sepal', sepPts, sepHair, 1.0, calyxStart + 0.04);
   }
-  const nBudPetals = 13;
+  const nBudPetals = cfg.budPetals;
+  const budHair = Math.max(25, Math.round(80 * cfg.hairMult));
   for (let m = 0; m < nBudPetals; m++) {
     const layer = m / (nBudPetals - 1);
     const az = base + m * GOLDEN_ANGLE + rnd(-0.08, 0.08);
@@ -438,7 +522,7 @@ function addRoseBud(center, axis, L) {
       lip: 0.08 + 0.26 * Math.pow(layer, 1.5), lipEdge: 0.05 * layer,
       tw: 0.48 - 0.18 * layer, bend: 0.12, k: 0.56, ruf: 0.03,
       fr: 10, ph: rnd(0, TAU), notch: 0.04,
-    }, 'rose', 1650, 80, layer * 0.65, bloomStart);
+    }, 'rose', cfg.budPts, budHair, layer * 0.65, bloomStart);
   }
 }
 
@@ -462,7 +546,7 @@ function addRoseLeaflet(fr, sprigOrigin, leafStart, az, L, r0, z0, nPts, nHair) 
     if (av < 0.055) c = mix3(c, C.leafL, 0.55);
     else if (Math.abs(Math.sin(u * 26.0 - av * 11.0)) > 0.94) c = mix3(c, C.leafL, 0.35);
     const diff = Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
-    const sh = (0.34 + 0.78 * diff) * rnd(0.84, 1.14);
+    const sh = (0.38 + 0.74 * diff) * rnd(0.84, 1.14);
     put(PTS, W, [Math.min(1, c[0] * sh), Math.min(1, c[1] * sh), Math.min(1, c[2] * sh)], [0, 0, 0], rand(), 0, sprigOrigin, clamp(leafStart + u * 0.14, 0.05, 0.86), 0.16);
     if (i % 18 === 0) surfSamples.push(W);
   }
@@ -478,29 +562,28 @@ function addRoseLeaflet(fr, sprigOrigin, leafStart, az, L, r0, z0, nPts, nHair) 
   }
 }
 
-function addRoseLeafSprig(origin, axis, az, L, customStart) {
+function addRoseLeafSprig(origin, axis, az, L, customStart, cfg) {
   const fr = frame(origin, axis);
-  // Synchronize leaf sprouting directly with parent stem arrival time
   const leafStart = customStart !== undefined ? customStart : (0.09 + yNorm(origin[1]) * 0.34);
-  addRoseLeaflet(fr, origin, leafStart, az, L * 0.68, L * 0.14, 0, 3200, 95);
-  addRoseLeaflet(fr, origin, leafStart + 0.03, az + 0.62, L * 0.45, L * 0.04, 0, 1700, 55);
-  addRoseLeaflet(fr, origin, leafStart + 0.03, az - 0.62, L * 0.45, L * 0.04, 0, 1700, 55);
+  const hM = Math.max(20, Math.round(95 * cfg.hairMult));
+  const hS = Math.max(12, Math.round(55 * cfg.hairMult));
+  addRoseLeaflet(fr, origin, leafStart, az, L * 0.68, L * 0.14, 0, cfg.leafMain, hM);
+  addRoseLeaflet(fr, origin, leafStart + 0.03, az + 0.62, L * 0.45, L * 0.04, 0, cfg.leafSide, hS);
+  addRoseLeaflet(fr, origin, leafStart + 0.03, az - 0.62, L * 0.45, L * 0.04, 0, cfg.leafSide, hS);
 }
 
-function addStemAndThorns(a, ctrl, b, rad, withThorns = true) {
-  // Stems shoot upward smoothly from bottom root b (t=1 -> stemUp=0) to top head a (t=0 -> stemUp=1)
+function addStemAndThorns(a, ctrl, b, rad, stemPts) {
   const headReachT = 0.24 + yNorm(a[1]) * 0.28;
-  for (let i = 0; i < 3800; i++) {
+  for (let i = 0; i < stemPts; i++) {
     const t = rand(), m = 1 - t, th = rnd(0, TAU);
     const stemUp = 1 - t;
     const c = [0, 1, 2].map(q => m * m * a[q] + 2 * m * t * ctrl[q] + t * t * b[q]);
     const n = [Math.cos(th), 0, Math.sin(th)];
     const p = [c[0] + n[0] * rad, c[1], c[2] + n[2] * rad];
-    const sh = (0.28 + 0.74 * Math.max(0, n[0] * LIGHT[0] + Math.abs(n[2]) * LIGHT[2])) * rnd(0.8, 1.15);
+    const sh = (0.34 + 0.70 * Math.max(0, Math.abs(n[0] * LIGHT[0]) + Math.abs(n[2] * LIGHT[2]))) * rnd(0.8, 1.15);
     put(PTS, p, [0.16 * sh, 0.40 * sh, 0.14 * sh], [0, 0, 0], rand(), 0, c, stemUp * headReachT, 0.12);
     if (i % 40 === 0) surfSamples.push(p);
   }
-  if (!withThorns) return;
   for (let thIdx = 0; thIdx < 4; thIdx++) {
     const t = 0.20 + thIdx * 0.18 + rnd(-0.04, 0.04);
     const m = 1 - t;
@@ -512,7 +595,7 @@ function addStemAndThorns(a, ctrl, b, rad, withThorns = true) {
     const tipDir = norm([out[0] + tang[0] * 0.45, out[1] + tang[1] * 0.45, out[2] + tang[2] * 0.45]);
     const hLen = rad * 2.9;
     const thornStart = stemUp * headReachT + 0.04;
-    for (let k = 0; k < 120; k++) {
+    for (let k = 0; k < 90; k++) {
       const u = rand(), girth = (1 - u) * rad * 0.65, ang = rnd(0, TAU);
       const p = [
         base[0] + tipDir[0] * u * hLen + Math.cos(ang) * girth,
@@ -525,93 +608,21 @@ function addStemAndThorns(a, ctrl, b, rad, withThorns = true) {
   }
 }
 
-function buildScene() {
-  const root = [0.08, -2.55, -0.38];
-  const quadPt = (a, ctrl, b, t) => {
-    const m = 1 - t;
-    return [0, 1, 2].map(q => m * m * a[q] + 2 * m * t * ctrl[q] + t * t * b[q]);
-  };
-  const F = [
-    { c: [-0.66, 0.78, 0.08], a: [-0.46, 0.26, 0.85], L: 0.86 },
-    { c: [0.64, 0.14, 0.30],  a: [0.28, 0.04, 0.96],  L: 0.94 },
-    { c: [-0.62, -0.74, 0.14], a: [-0.36, -0.30, 0.88], L: 0.88 },
-  ];
-  const bow = { c: [0.80, -0.82, -0.04], a: [0.32, -0.86, 0.40], L: 0.72 };
-  const bud = { c: [0.16, 1.10, -0.22], a: [0.12, 0.96, 0.24], L: 0.58 };
-
-  const stemMeta = [...F, bow, bud].map(f => {
-    const ax = norm(f.a);
-    const back = [f.c[0] - ax[0] * 0.65, f.c[1] - ax[1] * 0.65 - 0.32, f.c[2] - ax[2] * 0.65];
-    const headReachT = 0.24 + yNorm(f.c[1]) * 0.28;
-    addStemAndThorns(f.c, back, root, 0.030, true);
-    return { f, back, headReachT };
-  });
-
-  // Mount every compound rose leaf sprig directly onto its parent stem curve, timed right after stem passage
-  const sproutOnStem = (idx, t, axis, az, L) => {
-    const m = stemMeta[idx];
-    const pt = quadPt(m.f.c, m.back, root, t);
-    const start = (1 - t) * m.headReachT + 0.03;
-    addRoseLeafSprig(pt, axis, az, L, start);
-  };
-  sproutOnStem(0, 0.42, [-0.88, 0.24, -0.18], 2.95, 0.74); // upper-left stem gap sprig
-  sproutOnStem(4, 0.34, [0.76, 0.48, -0.22], 0.30, 0.72);  // top bud stem upper-right sprig
-  sproutOnStem(1, 0.52, [0.22, 0.80, -0.35], 0.15, 0.64);  // center subtle inner sprig behind F[1]
-  sproutOnStem(2, 0.48, [-0.82, 0.38, 0.14], 3.25, 0.78);  // lower-left stem outward sprig
-  sproutOnStem(3, 0.46, [0.78, 0.40, 0.14], 0.38, 0.74);   // lower-right stem outward sprig
-
-  addRoseBud(bud.c, bud.a, bud.L);
-  addRose(bow.c, bow.a, bow.L, { bow: true, petals: 24, totalPts: 48000, totalHair: 1800 });
-  for (const f of F) addRose(f.c, f.a, f.L, { petals: 32, totalPts: 72000, totalHair: 2800 });
-
-  for (let i = 0; i < 140; i++) {
-    const p = [rnd(-1.45, 1.45), rnd(-1.55, 1.45), rnd(-0.6, 0.7)];
-    const col = mix3(C.azure, C.frost, rand());
-    const sh = rnd(0.28, 0.72);
-    put(PTS, p, [col[0] * sh, col[1] * sh, col[2] * sh], [0, 0, 0], rand(), 0, p, 0.45 + yNorm(p[1]) * 0.40, 0.16);
-  }
-
-  // Gossamer frost-blue silk filaments weave upward from bottom to top as blooms unfurl
-  const bins = new Map(), bh = 0.024;
-  surfSamples.forEach((p, i) => {
-    const k = Math.floor(p[1] / bh);
-    if (!bins.has(k)) bins.set(k, []);
-    bins.get(k).push(i);
-  });
-  let made = 0, guard = 0;
-  while (made < 6200 && guard++ < 200000) {
-    const a = surfSamples[rand() * surfSamples.length | 0];
-    const row = bins.get(Math.floor(a[1] / bh) + (rand() * 3 | 0) - 1);
-    if (!row) continue;
-    const b = surfSamples[row[rand() * row.length | 0]];
-    const dx = Math.abs(a[0] - b[0]);
-    if (dx < 0.25 || dx > 1.32) continue;
-    const z = Math.min(a[2], b[2]) - rnd(0.20, 0.52);
-    const g = rnd(0.32, 0.92);
-    const col = [g * 0.45, g * 0.76, g];
-    const pa = [a[0], a[1], z], pb = [b[0], b[1], z];
-    const mid = [(pa[0] + pb[0]) * 0.5, (pa[1] + pb[1]) * 0.5, z];
-    const connStart = 0.30 + yNorm(mid[1]) * 0.48;
-    // Identical growth window on both endpoints so filaments appear smoothly together
-    put(CONN, pa, col, [0, 0, 0], rand(), 0, mid, connStart, 0.20);
-    put(CONN, pb, col, [0, 0, 0], rand(), 0, mid, connStart, 0.20);
-    made++;
-  }
-}
-buildScene();
-
+// Fast optimized vertex shader (conditional tip ripple skips hair trig on 95% of vertices!)
 const VS = `
 attribute vec3 aPos, aCol, aVec, aHeart;
 attribute vec2 aSF, aGrow;
 uniform mat3 uR;
-uniform float uT, uGrow, uF, uAsp, uPs, uAlpha, uBias, uHair;
+uniform float uT, uGrow, uF, uAsp, uPs, uZoom, uAlpha, uBias, uHair;
 varying vec4 vC;
+
+const vec3 PIVOT = vec3(0.0, -0.22, 0.0);
 
 vec3 flow(vec3 p, float t){
   return vec3(
-    sin(p.y*1.9 + t*0.55) + 0.6*sin(p.z*3.1 + p.x*1.3 + t*0.37),
-    sin(p.x*2.2 + t*0.47 + 1.7) + 0.6*sin(p.z*2.7 - t*0.41 + p.y*0.9),
-    sin(p.x*2.9 + p.y*1.1 + t*0.43) + 0.6*sin(p.y*2.5 - t*0.52));
+    sin(p.y*1.9 + t*0.55) + 0.55*sin(p.z*3.0 + p.x*1.2 + t*0.37),
+    sin(p.x*2.2 + t*0.47 + 1.7) + 0.55*sin(p.z*2.6 - t*0.41 + p.y*0.9),
+    sin(p.x*2.8 + p.y*1.1 + t*0.43) + 0.55*sin(p.y*2.4 - t*0.52));
 }
 
 void main(){
@@ -626,30 +637,35 @@ void main(){
     return;
   }
 
-  // Smooth botanical ease-out curve for unfurling from seed/bud into full sculpted form
   float growEase = 1.0 - pow(1.0 - rawG, 2.4);
 
-  // Subtle upward + inward bud compression when first emerging, blooming cleanly outward to full size
   vec3 rel = aPos - aHeart;
-  vec3 budRel = vec3(rel.x * (0.42 + 0.58 * growEase), rel.y * (0.52 + 0.48 * growEase) - 0.08 * (1.0 - growEase), rel.z * (0.42 + 0.58 * growEase));
+  vec3 budRel = vec3(
+    rel.x * (0.42 + 0.58 * growEase),
+    rel.y * (0.52 + 0.48 * growEase) - 0.08 * (1.0 - growEase),
+    rel.z * (0.42 + 0.58 * growEase)
+  );
   vec3 p = aHeart + budRel;
 
-  p += 0.042 * flow(p, uT) * growEase;
-  p += 0.011 * flow(p*3.7 + 4.0, uT*1.9) * growEase;
-  p += 0.0032 * vec3(sin(uT*2.3 + s*90.0), cos(uT*2.9 + s*70.0), sin(uT*1.7 + s*50.0));
+  p += 0.040 * flow(p, uT) * growEase;
+  p += 0.003 * vec3(sin(uT*2.3 + s*90.0), cos(uT*2.9 + s*70.0), sin(uT*1.7 + s*50.0));
 
-  vec3 hv = aVec * uHair * (0.7 + 0.5*sin(uT*1.4 + s*40.0)) * growEase;
-  hv += length(aVec) * 0.4 * vec3(sin(uT*2.1 + s*61.0), cos(uT*1.7 + s*47.0), sin(uT*1.3 + s*29.0)) * growEase;
-  p += tip * hv;
+  if (tip > 0.01) {
+    vec3 hv = aVec * uHair * (0.7 + 0.5*sin(uT*1.4 + s*40.0)) * growEase;
+    hv += length(aVec) * 0.38 * vec3(sin(uT*2.1 + s*61.0), cos(uT*1.7 + s*47.0), sin(uT*1.3 + s*29.0)) * growEase;
+    p += tip * hv;
+  }
 
-  vec3 q = uR * p;
+  // Rotate cleanly around bouquet pivot so full 360-degree spins stay centered
+  vec3 q = uR * (p - PIVOT) + PIVOT;
   float w = 6.0 - q.z;
-  gl_Position = vec4(q.x*uF/uAsp, (q.y + 0.14)*uF, (-q.z*0.15 - uBias)*w, w);
+  float fz = uF * uZoom;
+  gl_Position = vec4(q.x * fz / uAsp, (q.y + 0.14) * fz, (-q.z*0.15 - uBias)*w, w);
 
   float popScale = smoothstep(0.0, 0.55, rawG);
-  gl_PointSize = (uPs * 6.0 / w) * (0.35 + 0.65 * popScale);
+  float zPoint = 0.72 + 0.28 * clamp(uZoom, 0.55, 2.2);
+  gl_PointSize = (uPs * zPoint * 6.0 / w) * (0.35 + 0.65 * popScale);
 
-  // Luminous frost-cyan wave sheen right along the advancing growing tip
   float crest = exp(-pow((rawG - 0.35) / 0.22, 2.0));
   vec3 col = mix(aCol, min(vec3(1.0), aCol * 1.45 + vec3(0.08, 0.22, 0.35)), crest * 0.55);
   float alpha = uAlpha * (1.0 - 0.45 * tip) * smoothstep(0.0, 0.30, rawG);
@@ -674,15 +690,19 @@ gl.useProgram(prog);
 const loc = {};
 for (const n of ['aPos', 'aCol', 'aVec', 'aSF', 'aHeart', 'aGrow']) loc[n] = gl.getAttribLocation(prog, n);
 const U = {};
-for (const n of ['uR', 'uT', 'uGrow', 'uF', 'uAsp', 'uPs', 'uAlpha', 'uBias', 'uHair']) U[n] = gl.getUniformLocation(prog, n);
+for (const n of ['uR', 'uT', 'uGrow', 'uF', 'uAsp', 'uPs', 'uZoom', 'uAlpha', 'uBias', 'uHair']) U[n] = gl.getUniformLocation(prog, n);
 
-function buf(arr) {
-  const b = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, b);
+const B = {
+  pts:  { b: gl.createBuffer(), n: 0 },
+  hair: { b: gl.createBuffer(), n: 0 },
+  conn: { b: gl.createBuffer(), n: 0 },
+};
+
+function uploadBuf(slot, arr) {
+  gl.bindBuffer(gl.ARRAY_BUFFER, slot.b);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
-  return { b, n: arr.length / 16 };
+  slot.n = arr.length / 16;
 }
-const B = { pts: buf(PTS), hair: buf(HAIR), conn: buf(CONN) };
 
 function bind(o) {
   gl.bindBuffer(gl.ARRAY_BUFFER, o.b);
@@ -695,9 +715,160 @@ function bind(o) {
   gl.enableVertexAttribArray(loc.aGrow);  gl.vertexAttribPointer(loc.aGrow,  2, gl.FLOAT, false, S, 56);
 }
 
-let W, H, DPR;
+// Async chunked pre-builder & GPU shader warmup so browser never freezes
+const preOverlay = document.getElementById('prerenderOverlay');
+const preFill = document.getElementById('preFill');
+const preStatus = document.getElementById('preStatus');
+const nextPaint = () => new Promise(r => requestAnimationFrame(() => r()));
+function setPreProgress(pct, msg) {
+  preFill.style.width = pct + '%';
+  preStatus.textContent = `${msg} ${pct}%`;
+}
+
+let sceneReady = false;
+let buildGeneration = 0;
+
+async function buildAndPrerenderScene(presetKey) {
+  const myGen = ++buildGeneration;
+  sceneReady = false;
+  currentPresetKey = presetKey;
+  const cfg = QUALITY_PRESETS[presetKey] || QUALITY_PRESETS.smooth;
+
+  preOverlay.classList.remove('ready');
+  setPreProgress(4, 'Initializing petals & phyllotaxis');
+  await nextPaint();
+  if (myGen !== buildGeneration) return;
+
+  PTS.length = 0; HAIR.length = 0; CONN.length = 0; surfSamples.length = 0;
+  resetSeed();
+
+  const root = [0.08, -2.55, -0.38];
+  const quadPt = (a, ctrl, b, t) => {
+    const m = 1 - t;
+    return [0, 1, 2].map(q => m * m * a[q] + 2 * m * t * ctrl[q] + t * t * b[q]);
+  };
+  const F = [
+    { c: [-0.66, 0.78, 0.08], a: [-0.46, 0.26, 0.85], L: 0.86 },
+    { c: [0.64, 0.14, 0.30],  a: [0.28, 0.04, 0.96],  L: 0.94 },
+    { c: [-0.62, -0.74, 0.14], a: [-0.36, -0.30, 0.88], L: 0.88 },
+  ];
+  const bow = { c: [0.80, -0.82, -0.04], a: [0.32, -0.86, 0.40], L: 0.72 };
+  const bud = { c: [0.16, 1.10, -0.22], a: [0.12, 0.96, 0.24], L: 0.58 };
+
+  const stemMeta = [...F, bow, bud].map(f => {
+    const ax = norm(f.a);
+    const back = [f.c[0] - ax[0] * 0.65, f.c[1] - ax[1] * 0.65 - 0.32, f.c[2] - ax[2] * 0.65];
+    const headReachT = 0.24 + yNorm(f.c[1]) * 0.28;
+    addStemAndThorns(f.c, back, root, 0.030, cfg.stemPts);
+    return { f, back, headReachT };
+  });
+
+  setPreProgress(18, 'Growing serrated foliage');
+  await nextPaint();
+  if (myGen !== buildGeneration) return;
+
+  const sproutOnStem = (idx, t, axis, az, L) => {
+    const m = stemMeta[idx];
+    const pt = quadPt(m.f.c, m.back, root, t);
+    const start = (1 - t) * m.headReachT + 0.03;
+    addRoseLeafSprig(pt, axis, az, L, start, cfg);
+  };
+  sproutOnStem(0, 0.42, [-0.88, 0.24, -0.18], 2.95, 0.74);
+  sproutOnStem(4, 0.34, [0.76, 0.48, -0.22], 0.30, 0.72);
+  sproutOnStem(1, 0.52, [0.22, 0.80, -0.35], 0.15, 0.64);
+  sproutOnStem(2, 0.48, [-0.82, 0.38, 0.14], 3.25, 0.78);
+  sproutOnStem(3, 0.46, [0.78, 0.40, 0.14], 0.38, 0.74);
+
+  setPreProgress(34, 'Sculpting sapphire rosebud');
+  await nextPaint();
+  if (myGen !== buildGeneration) return;
+
+  addRoseBud(bud.c, bud.a, bud.L, cfg);
+  addRose(bow.c, bow.a, bow.L, { bow: true }, cfg);
+
+  setPreProgress(52, 'Sculpting hero blue roses (1/3)');
+  await nextPaint();
+  if (myGen !== buildGeneration) return;
+  addRose(F[0].c, F[0].a, F[0].L, {}, cfg);
+
+  setPreProgress(66, 'Sculpting hero blue roses (2/3)');
+  await nextPaint();
+  if (myGen !== buildGeneration) return;
+  addRose(F[1].c, F[1].a, F[1].L, {}, cfg);
+
+  setPreProgress(80, 'Sculpting hero blue roses (3/3)');
+  await nextPaint();
+  if (myGen !== buildGeneration) return;
+  addRose(F[2].c, F[2].a, F[2].L, {}, cfg);
+
+  for (let i = 0; i < cfg.dust; i++) {
+    const p = [rnd(-1.45, 1.45), rnd(-1.55, 1.45), rnd(-0.6, 0.7)];
+    const col = mix3(C.azure, C.frost, rand());
+    const sh = rnd(0.28, 0.72);
+    put(PTS, p, [col[0] * sh, col[1] * sh, col[2] * sh], [0, 0, 0], rand(), 0, p, 0.45 + yNorm(p[1]) * 0.40, 0.16);
+  }
+
+  setPreProgress(90, 'Spinning frost silk filaments');
+  await nextPaint();
+  if (myGen !== buildGeneration) return;
+
+  const bins = new Map(), bh = 0.024;
+  surfSamples.forEach((p, i) => {
+    const k = Math.floor(p[1] / bh);
+    if (!bins.has(k)) bins.set(k, []);
+    bins.get(k).push(i);
+  });
+  let made = 0, guard = 0;
+  while (made < cfg.connMax && guard++ < 180000) {
+    const a = surfSamples[rand() * surfSamples.length | 0];
+    const row = bins.get(Math.floor(a[1] / bh) + (rand() * 3 | 0) - 1);
+    if (!row) continue;
+    const b = surfSamples[row[rand() * row.length | 0]];
+    const dx = Math.abs(a[0] - b[0]);
+    if (dx < 0.25 || dx > 1.32) continue;
+    // Place silk bridge gently along midpoint depth so it reads nicely from every 360-degree angle
+    const z = 0.5 * (a[2] + b[2]) + rnd(-0.18, 0.14);
+    const g = rnd(0.32, 0.92);
+    const col = [g * 0.45, g * 0.76, g];
+    const pa = [a[0], a[1], z], pb = [b[0], b[1], z];
+    const mid = [(pa[0] + pb[0]) * 0.5, (pa[1] + pb[1]) * 0.5, z];
+    const connStart = 0.30 + yNorm(mid[1]) * 0.48;
+    put(CONN, pa, col, [0, 0, 0], rand(), 0, mid, connStart, 0.20);
+    put(CONN, pb, col, [0, 0, 0], rand(), 0, mid, connStart, 0.20);
+    made++;
+  }
+
+  setPreProgress(96, 'Pre-warming GPU buffers');
+  await nextPaint();
+  if (myGen !== buildGeneration) return;
+
+  uploadBuf(B.pts, PTS);
+  uploadBuf(B.hair, HAIR);
+  uploadBuf(B.conn, CONN);
+  resize();
+
+  // GPU shader pre-warmup across key stages so animation begins at locked smooth FPS
+  renderSceneAt(0.0, 0.45);
+  renderSceneAt(0.1, 1.00);
+  if (gl.finish) gl.finish();
+
+  setPreProgress(100, 'Ready');
+  await nextPaint();
+  if (myGen !== buildGeneration) return;
+
+  // Reset timeline & fade overlay smoothly to reveal bottom-to-top growing animation
+  growTime = 0;
+  last = performance.now();
+  sceneReady = true;
+  preOverlay.classList.add('ready');
+  setTimeout(() => document.getElementById('gestureHint').classList.add('hidden'), 4200);
+}
+
+// Viewport + Auto FPS-guarded renderScale so even slower GPUs stay silky smooth
+let W = innerWidth, H = innerHeight, DPR = 1, dynScale = 1.0;
 function resize() {
-  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  const cfg = QUALITY_PRESETS[currentPresetKey] || QUALITY_PRESETS.smooth;
+  DPR = Math.min(window.devicePixelRatio || 1, cfg.maxDpr) * dynScale;
   W = innerWidth;
   H = innerHeight;
   cv.width = Math.max(1, Math.round(W * DPR));
@@ -705,41 +876,108 @@ function resize() {
   gl.viewport(0, 0, cv.width, cv.height);
 }
 addEventListener('resize', resize);
-resize();
 
-const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
-const setTilt = (cx, cy) => {
-  mouse.tx = clamp(cx / Math.max(1, W) * 2 - 1, -1.2, 1.2);
-  mouse.ty = clamp(cy / Math.max(1, H) * 2 - 1, -1.2, 1.2);
+// Full 360-degree Interactive Orbit + Pinch/Wheel Zoom + Smooth Inertia
+const cam = {
+  yaw: 0.0, pitch: 0.08, zoom: 1.0,
+  velYaw: 0, velPitch: 0,
+  targetZoom: 1.0,
+  autoRotate: true,
 };
-addEventListener('pointermove', e => { setTilt(e.clientX, e.clientY); wakeHud(); });
-addEventListener('touchmove', e => {
-  if (e.touches && e.touches[0]) {
-    setTilt(e.touches[0].clientX, e.touches[0].clientY);
-    wakeHud();
+let dragging = false;
+const activePtrs = new Map();
+let lastPinchDist = 0;
+
+cv.addEventListener('pointerdown', e => {
+  cv.setPointerCapture(e.pointerId);
+  activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (activePtrs.size === 1) {
+    dragging = true;
+    cv.classList.add('dragging');
+    cam.velYaw = 0; cam.velPitch = 0;
+  } else if (activePtrs.size === 2) {
+    dragging = false;
+    const pts = [...activePtrs.values()];
+    lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
   }
-}, { passive: true });
+  wakeHud();
+});
+
+cv.addEventListener('pointermove', e => {
+  const prev = activePtrs.get(e.pointerId);
+  if (prev) {
+    if (activePtrs.size === 1 && dragging) {
+      const dx = e.clientX - prev.x;
+      const dy = e.clientY - prev.y;
+      const sens = 0.0068 / Math.max(0.6, Math.sqrt(cam.zoom));
+      cam.yaw += dx * sens;
+      cam.pitch = clamp(cam.pitch + dy * sens, -1.15, 1.15);
+      cam.velYaw = dx * sens * 0.85;
+      cam.velPitch = dy * sens * 0.85;
+    } else if (activePtrs.size === 2) {
+      activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const pts = [...activePtrs.values()];
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (lastPinchDist > 0) {
+        cam.targetZoom = clamp(cam.targetZoom * (dist / lastPinchDist), 0.55, 2.35);
+      }
+      lastPinchDist = dist;
+    }
+    activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  }
+  wakeHud();
+});
+
+function endPtr(e) {
+  activePtrs.delete(e.pointerId);
+  if (activePtrs.size < 2) lastPinchDist = 0;
+  if (activePtrs.size === 0) {
+    dragging = false;
+    cv.classList.remove('dragging');
+  }
+}
+cv.addEventListener('pointerup', endPtr);
+cv.addEventListener('pointercancel', endPtr);
+
+cv.addEventListener('wheel', e => {
+  e.preventDefault();
+  const factor = e.deltaY > 0 ? 0.91 : 1.09;
+  cam.targetZoom = clamp(cam.targetZoom * factor, 0.55, 2.35);
+  wakeHud();
+}, { passive: false });
 
 let paused = false, t = 0, growTime = 0, last = performance.now();
+let emaDt = 0.016, slowStreak = 0;
+
 const btnGrow = document.getElementById('btnGrow');
+const btnRotate = document.getElementById('btnRotate');
 const btnPause = document.getElementById('btnPause');
 const btnReset = document.getElementById('btnReset');
 const btnFS = document.getElementById('btnFS');
 
-function syncPauseBtn() {
+function syncButtons() {
   btnPause.innerHTML = paused ? '&#9654; Play' : '&#9208; Pause';
+  btnRotate.innerHTML = cam.autoRotate ? '&#10227; Rotate: On' : '&#10227; Rotate: Off';
+  btnRotate.classList.toggle('active', cam.autoRotate);
 }
 function togglePause() {
   paused = !paused;
-  syncPauseBtn();
+  syncButtons();
+  wakeHud();
+}
+function toggleAutoRotate() {
+  cam.autoRotate = !cam.autoRotate;
+  syncButtons();
+  wakeHud();
 }
 function replayGrowth() {
   growTime = 0;
-  if (paused) { paused = false; syncPauseBtn(); }
+  if (paused) { paused = false; syncButtons(); }
   wakeHud();
 }
 function resetView() {
-  mouse.tx = 0; mouse.ty = 0;
+  cam.yaw = 0; cam.pitch = 0.08; cam.targetZoom = 1.0;
+  cam.velYaw = 0; cam.velPitch = 0;
   wakeHud();
 }
 
@@ -747,7 +985,7 @@ let idleTimer = null;
 function wakeHud() {
   document.body.classList.remove('ui-idle');
   clearTimeout(idleTimer);
-  idleTimer = setTimeout(() => document.body.classList.add('ui-idle'), 2600);
+  idleTimer = setTimeout(() => document.body.classList.add('ui-idle'), 2800);
 }
 wakeHud();
 
@@ -775,35 +1013,31 @@ document.addEventListener('fullscreenchange', () => {
 });
 
 btnGrow.addEventListener('click', replayGrowth);
+btnRotate.addEventListener('click', toggleAutoRotate);
 btnPause.addEventListener('click', togglePause);
 btnReset.addEventListener('click', resetView);
 btnFS.addEventListener('click', toggleFullscreen);
 cv.addEventListener('dblclick', toggleFullscreen);
+selQuality.addEventListener('change', () => {
+  dynScale = 1.0; emaDt = 0.016; slowStreak = 0;
+  buildAndPrerenderScene(selQuality.value);
+});
 
 addEventListener('keydown', e => {
   if (e.key === ' ') { togglePause(); e.preventDefault(); }
   else if (e.key === 'g' || e.key === 'G') { replayGrowth(); e.preventDefault(); }
+  else if (e.key === 'o' || e.key === 'O') { toggleAutoRotate(); e.preventDefault(); }
   else if (e.key === 'f' || e.key === 'F') { toggleFullscreen(); e.preventDefault(); }
   else if (e.key === 'r' || e.key === 'R') { resetView(); }
 });
 
-function frameLoop(now) {
-  const dt = Math.min(0.05, (now - last) / 1000);
-  last = now;
-  if (!paused) {
-    t += dt;
-    if (growTime < GROW_DURATION) growTime = Math.min(GROW_DURATION, growTime + dt);
-  }
-  const growProgress = growTime / GROW_DURATION;
-
-  mouse.x += (mouse.tx - mouse.x) * 0.055;
-  mouse.y += (mouse.ty - mouse.y) * 0.055;
-
-  const ay = Math.sin(t * 0.23) * 0.11 + mouse.x * 0.32;
-  const ax = Math.sin(t * 0.17 + 1) * 0.045 + mouse.y * 0.18;
+function renderSceneAt(tVal, growVal) {
+  const cfg = QUALITY_PRESETS[currentPresetKey] || QUALITY_PRESETS.smooth;
+  const ay = cam.yaw;
+  const ax = cam.pitch;
   const cy = Math.cos(ay), sy = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
   const R = [cy, sx * sy, -cx * sy, 0, cx, sx, sy, -sx * cy, cx * cy];
-  const asp = cv.width / cv.height;
+  const asp = cv.width / Math.max(1, cv.height);
 
   gl.depthMask(true);
   gl.clearColor(0, 0, 0, 1);
@@ -811,35 +1045,82 @@ function frameLoop(now) {
   gl.enable(gl.DEPTH_TEST);
   gl.depthFunc(gl.LEQUAL);
   gl.uniformMatrix3fv(U.uR, false, R);
-  gl.uniform1f(U.uT, t);
-  gl.uniform1f(U.uGrow, growProgress);
+  gl.uniform1f(U.uT, tVal);
+  gl.uniform1f(U.uGrow, growVal);
   gl.uniform1f(U.uAsp, asp);
+  gl.uniform1f(U.uZoom, cam.zoom);
   gl.uniform1f(U.uF, Math.min(6 / 2.22, 6 * asp / 1.95));
-  gl.uniform1f(U.uPs, Math.max(1.6, Math.min(cv.height, cv.width * 1.2) / 900 * 2.5));
-  gl.uniform1f(U.uHair, 1.0 + 0.45 * Math.sin(t * 0.55));
+  gl.uniform1f(U.uPs, Math.max(1.6, Math.min(cv.height, cv.width * 1.2) / 900 * 2.5) * cfg.psBoost);
+  gl.uniform1f(U.uHair, 1.0 + 0.45 * Math.sin(tVal * 0.55));
 
-  gl.disable(gl.BLEND);
-  gl.depthMask(true);
-  gl.uniform1f(U.uAlpha, 1);
-  gl.uniform1f(U.uBias, 0);
-  bind(B.pts);
-  gl.drawArrays(gl.POINTS, 0, B.pts.n);
+  if (B.pts.n > 0) {
+    gl.disable(gl.BLEND);
+    gl.depthMask(true);
+    gl.uniform1f(U.uAlpha, 1);
+    gl.uniform1f(U.uBias, 0);
+    bind(B.pts);
+    gl.drawArrays(gl.POINTS, 0, B.pts.n);
+  }
 
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
   gl.depthMask(false);
-  gl.uniform1f(U.uAlpha, 0.22);
-  bind(B.conn);
-  gl.drawArrays(gl.LINES, 0, B.conn.n);
+  if (B.conn.n > 0) {
+    gl.uniform1f(U.uAlpha, 0.22);
+    bind(B.conn);
+    gl.drawArrays(gl.LINES, 0, B.conn.n);
+  }
+  if (B.hair.n > 0) {
+    gl.uniform1f(U.uAlpha, 0.72);
+    gl.uniform1f(U.uBias, 0.004);
+    bind(B.hair);
+    gl.drawArrays(gl.LINES, 0, B.hair.n);
+  }
+}
 
-  gl.uniform1f(U.uAlpha, 0.72);
-  gl.uniform1f(U.uBias, 0.004);
-  bind(B.hair);
-  gl.drawArrays(gl.LINES, 0, B.hair.n);
+function frameLoop(now) {
+  const rawDt = Math.max(0.001, (now - last) / 1000);
+  const dt = Math.min(0.05, rawDt);
+  last = now;
 
+  if (sceneReady) {
+    // Auto FPS guard: gently step backing scale down only if GPU sustains < 34 FPS
+    emaDt = emaDt * 0.92 + Math.min(0.1, rawDt) * 0.08;
+    if (!paused && emaDt > 0.030) {
+      slowStreak++;
+      if (slowStreak > 28 && dynScale > 0.72) {
+        dynScale = Math.max(0.70, dynScale - 0.14);
+        slowStreak = 0;
+        resize();
+      }
+    } else {
+      slowStreak = Math.max(0, slowStreak - 1);
+    }
+
+    if (!paused) {
+      t += dt;
+      if (growTime < GROW_DURATION) growTime = Math.min(GROW_DURATION, growTime + dt);
+      if (cam.autoRotate && !dragging) {
+        cam.yaw += dt * 0.34;
+      }
+    }
+
+    if (!dragging) {
+      cam.yaw += cam.velYaw;
+      cam.pitch = clamp(cam.pitch + cam.velPitch, -1.15, 1.15);
+      cam.velYaw *= 0.92;
+      cam.velPitch *= 0.92;
+    }
+    cam.zoom += (cam.targetZoom - cam.zoom) * 0.14;
+
+    renderSceneAt(t, growTime / GROW_DURATION);
+  }
   requestAnimationFrame(frameLoop);
 }
+
+syncButtons();
 requestAnimationFrame(frameLoop);
+buildAndPrerenderScene(currentPresetKey);
 </script>
 </body>
 </html>
