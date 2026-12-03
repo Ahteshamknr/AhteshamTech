@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#060a13"/>
+      <stop offset="100%" stop-color="#11192b"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="520" rx="18" fill="url(#bgGrad)"/>
+  <text x="34" y="44" fill="#f1f5f9" font-family="system-ui,Segoe UI,sans-serif" font-size="22" font-weight="700">WLED LED Strip Arcade — 6×150 WS2812B Segments (Zero Extra Firmware)</text>
+  <text x="34" y="68" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="13">Stock WLED IP Control • DNRGB UDP 21324 @ 60 FPS • Color Sort, Pac-Man, Tetris, Snake, Breaker</text>
+
+  <!-- 6 Horizontal LED Segment Tracks -->
+  <rect x="34" y="96" width="600" height="320" rx="14" fill="#090e1c" stroke="#24324d" stroke-width="2"/>
+  <text x="52" y="122" fill="#60a5fa" font-family="ui-monospace,monospace" font-size="12" font-weight="600">COLOR SORT &amp; ARCADE MIRROR (6 LINES × 150 LEDs)</text>
+
+  <!-- Track rails -->
+  <g stroke="#1e293b" stroke-width="18" stroke-linecap="round">
+    <line x1="75" y1="158" x2="605" y2="158"/>
+    <line x1="75" y1="204" x2="605" y2="204"/>
+    <line x1="75" y1="250" x2="605" y2="250"/>
+    <line x1="75" y1="296" x2="605" y2="296"/>
+    <line x1="75" y1="342" x2="605" y2="342"/>
+    <line x1="75" y1="388" x2="605" y2="388"/>
+  </g>
+  <g fill="#64748b" font-family="ui-monospace,monospace" font-size="12">
+    <text x="48" y="162">S1</text><text x="48" y="208">S2</text><text x="48" y="254">S3</text>
+    <text x="48" y="300">S4</text><text x="48" y="346">S5</text><text x="48" y="392">S6</text>
+  </g>
+
+  <!-- Color Sort segments lit inside strips -->
+  <g stroke-width="12" stroke-linecap="round">
+    <!-- Tube 1 -->
+    <line x1="88" y1="158" x2="195" y2="158" stroke="#ff2640"/>
+    <line x1="210" y1="158" x2="315" y2="158" stroke="#00e1ff"/>
+    <line x1="330" y1="158" x2="435" y2="158" stroke="#28ff55"/>
+    <line x1="450" y1="158" x2="555" y2="158" stroke="#ffbe00"/>
+    <!-- Tube 2 (Completed Gold/Violet) -->
+    <line x1="88" y1="204" x2="195" y2="204" stroke="#c332ff"/>
+    <line x1="210" y1="204" x2="315" y2="204" stroke="#c332ff"/>
+    <line x1="330" y1="204" x2="435" y2="204" stroke="#c332ff"/>
+    <line x1="450" y1="204" x2="555" y2="204" stroke="#c332ff"/>
+    <!-- Track 3 Pac-Man preview overlay accent -->
+    <line x1="88" y1="250" x2="195" y2="250" stroke="#00e1ff"/>
+    <line x1="210" y1="250" x2="315" y2="250" stroke="#ff2640"/>
+    <line x1="330" y1="250" x2="435" y2="250" stroke="#ffbe00"/>
+    <!-- Tube 4 -->
+    <line x1="88" y1="296" x2="195" y2="296" stroke="#28ff55"/>
+    <line x1="210" y1="296" x2="315" y2="296" stroke="#ff2640"/>
+    <line x1="330" y1="296" x2="435" y2="296" stroke="#00e1ff"/>
+    <line x1="450" y1="296" x2="555" y2="296" stroke="#28ff55"/>
+    <!-- Tube 5 (Partially Filled) -->
+    <line x1="88" y1="342" x2="195" y2="342" stroke="#ffbe00"/>
+    <line x1="210" y1="342" x2="315" y2="342" stroke="#00e1ff"/>
+  </g>
+  <!-- Selection rim glow on S3 -->
+  <circle cx="585" cy="250" r="8" fill="#ffffff"/>
+
+  <!-- Right Panel: ESP32 Stock WLED Multi-GPIO Speedup -->
+  <rect x="656" y="96" width="270" height="320" rx="14" fill="#0f172a" stroke="#24324d" stroke-width="2"/>
+  <text x="676" y="128" fill="#34d399" font-family="ui-monospace,monospace" font-size="13" font-weight="700">STOCK WLED ESP32</text>
+  <text x="676" y="150" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="13">UDP DNRGB Port 21324</text>
+  <text x="676" y="170" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="13">HTTP JSON /cfg + /state</text>
+
+  <rect x="676" y="192" width="230" height="92" rx="10" fill="#09101f" stroke="#1e293b"/>
+  <text x="690" y="216" fill="#60a5fa" font-family="ui-monospace,monospace" font-size="12" font-weight="700">MULTI-GPIO BOOST</text>
+  <text x="690" y="238" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11">1×900 LEDs : ~36 FPS max</text>
+  <text x="690" y="258" fill="#34d399" font-family="ui-monospace,monospace" font-size="11">6×150 GPIOs: ~200 FPS max</text>
+  <text x="690" y="274" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10">Safe Pins: 16,17,18,19,21,22</text>
+
+  <rect x="676" y="298" width="230" height="98" rx="10" fill="#09101f" stroke="#1e293b"/>
+  <text x="690" y="322" fill="#fbbf24" font-family="ui-monospace,monospace" font-size="12" font-weight="700">INCLUDED ARCADE GAMES</text>
+  <text x="690" y="344" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="12">• Color Sort (6 Test Tubes)</text>
+  <text x="690" y="362" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="12">• Pac-Man &amp; Strip Tetris</text>
+  <text x="690" y="380" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="12">• Neon Snake &amp; Breakout</text>
+
+  <text x="34" y="472" fill="#64748b" font-family="ui-monospace,monospace" font-size="12">https://ahteshamtech.com/wled-arcade/ — Plug in WLED IP, pick game, stream instantaneously</text>
+</svg>
