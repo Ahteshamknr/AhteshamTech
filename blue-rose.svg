@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="46%" r="55%">
+      <stop offset="0%" stop-color="#0a2050" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#030918" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </radialGradient>
+    <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#2563eb" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="petalLight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#bae6fd"/>
+      <stop offset="45%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#0f1e5a"/>
+    </linearGradient>
+    <linearGradient id="petalMid" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7dd3fc"/>
+      <stop offset="55%" stop-color="#1d4ed8"/>
+      <stop offset="100%" stop-color="#09123a"/>
+    </linearGradient>
+    <linearGradient id="stemGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#064e3b"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="520" rx="18" fill="#000000"/>
+  <rect width="960" height="520" rx="18" fill="url(#bgGlow)"/>
+
+  <!-- Gossamer silk point-line filaments -->
+  <g stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1">
+    <line x1="255" y1="165" x2="460" y2="115"/>
+    <line x1="260" y1="185" x2="480" y2="230"/>
+    <line x1="510" y1="130" x2="685" y2="180"/>
+    <line x1="470" y1="240" x2="650" y2="335"/>
+    <line x1="275" y1="330" x2="455" y2="245"/>
+    <line x1="310" y1="215" x2="645" y2="205"/>
+  </g>
+
+  <!-- Stems -->
+  <g fill="none" stroke="url(#stemGrad)" stroke-width="4" stroke-linecap="round" opacity="0.8">
+    <path d="M480 265 Q485 375 490 505"/>
+    <path d="M275 185 Q380 310 490 505"/>
+    <path d="M675 215 Q570 340 490 505"/>
+    <path d="M625 365 Q560 430 490 505"/>
+  </g>
+
+  <!-- Compound serrated leaves -->
+  <g fill="#064e3b" fill-opacity="0.65" stroke="#34d399" stroke-opacity="0.6" stroke-width="1.2">
+    <path d="M475 340 Q420 315 395 352 Q435 378 475 340 Z"/>
+    <path d="M492 315 Q548 292 572 328 Q535 356 492 315 Z"/>
+    <path d="M350 280 Q298 266 282 302 Q325 318 350 280 Z"/>
+  </g>
+
+  <!-- Hero Central Blue Rose (point-line layered spiral) -->
+  <g transform="translate(480,205)">
+    <circle r="115" fill="url(#coreGlow)"/>
+    <!-- Outer reflexed petals -->
+    <g fill="url(#petalMid)" fill-opacity="0.45" stroke="#93c5fd" stroke-width="1.4" stroke-opacity="0.82">
+      <path d="M0 -84 C55 -88 86 -38 72 16 C48 56 -48 56 -72 16 C-86 -38 -55 -88 0 -84 Z"/>
+      <path d="M-76 -20 C-94 36 -54 88 2 78 C52 72 78 24 60 -24 C22 -8 -36 -8 -76 -20 Z"/>
+      <path d="M76 -16 C92 40 50 86 -4 76 C-54 68 -74 18 -56 -28 C-16 -10 34 -6 76 -16 Z"/>
+    </g>
+    <!-- Middle cupped rose whorl -->
+    <g fill="url(#petalLight)" fill-opacity="0.52" stroke="#bae6fd" stroke-width="1.5">
+      <path d="M0 -62 C42 -62 62 -22 46 22 C24 44 -24 44 -46 22 C-62 -22 -42 -62 0 -62 Z"/>
+      <path d="M-48 -12 C-58 26 -28 54 6 48 C36 42 52 12 40 -22 C12 -6 -20 -4 -48 -12 Z"/>
+      <path d="M48 -10 C56 28 24 54 -8 46 C-38 38 -50 8 -36 -24 C-8 -6 22 -4 48 -10 Z"/>
+    </g>
+    <!-- Tight inner spiral heart -->
+    <g fill="#1d4ed8" fill-opacity="0.65" stroke="#e0f2fe" stroke-width="1.6">
+      <path d="M0 -34 C24 -34 34 -12 24 12 C12 24 -12 24 -24 12 C-34 -12 -24 -34 0 -34 Z"/>
+      <path d="M-18 -8 C-22 12 -4 24 14 14 C22 4 14 -18 -4 -18 C-14 -14 -16 -10 -18 -8 Z" fill="#0f1e5a"/>
+      <path d="M-7 -6 C4 -14 16 -4 8 8 C0 14 -12 6 -7 -6 Z" fill="#38bdf8" stroke="#ffffff"/>
+    </g>
+  </g>
+
+  <!-- Secondary Top-Left Blue Rose -->
+  <g transform="translate(275,165) scale(0.62)">
+    <circle r="90" fill="url(#coreGlow)"/>
+    <g fill="url(#petalMid)" fill-opacity="0.48" stroke="#93c5fd" stroke-width="1.5">
+      <path d="M0 -72 C48 -76 74 -30 62 16 C38 50 -38 50 -62 16 C-74 -30 -48 -76 0 -72 Z"/>
+      <path d="M-54 -14 C-66 28 -34 62 6 54 C40 46 58 14 44 -24 C12 -6 -22 -4 -54 -14 Z"/>
+      <path d="M0 -38 C24 -38 36 -14 24 14 C10 26 -10 26 -24 14 C-36 -14 -24 -38 0 -38 Z" fill="#0f1e5a" stroke="#e0f2fe"/>
+    </g>
+  </g>
+
+  <!-- Secondary Right Blue Rose + Bud -->
+  <g transform="translate(675,200) scale(0.56)">
+    <circle r="85" fill="url(#coreGlow)"/>
+    <g fill="url(#petalMid)" fill-opacity="0.45" stroke="#7dd3fc" stroke-width="1.5">
+      <path d="M0 -70 C46 -72 72 -28 58 18 C36 48 -36 48 -58 18 C-72 -28 -46 -72 0 -70 Z"/>
+      <path d="M0 -36 C22 -36 32 -12 22 12 C10 22 -10 22 -22 12 C-32 -12 -22 -36 0 -36 Z" fill="#172554" stroke="#e0f2fe"/>
+    </g>
+  </g>
+
+  <!-- Point-cloud sparkles -->
+  <g fill="#bae6fd">
+    <circle cx="430" cy="145" r="2" opacity="0.9"/><circle cx="525" cy="155" r="1.8" opacity="0.8"/>
+    <circle cx="485" cy="242" r="2" opacity="0.9"/><circle cx="320" cy="140" r="1.6" opacity="0.7"/>
+    <circle cx="245" cy="195" r="1.8" opacity="0.8"/><circle cx="660" cy="175" r="1.6" opacity="0.75"/>
+    <circle cx="590" cy="295" r="1.5" opacity="0.65"/><circle cx="385" cy="265" r="1.5" opacity="0.65"/>
+  </g>
+
+  <!-- Corner label -->
+  <text x="34" y="42" fill="#e0f2fe" font-family="system-ui,Segoe UI,sans-serif" font-size="22" font-weight="700">Blue Rose Point-Lines — 3D WebGL Art</text>
+  <text x="34" y="66" fill="#7dd3fc" font-family="ui-monospace,monospace" font-size="13">270k+ Spiraled Surface Points • Frost-Rim Filaments • Pure #000000 Canvas &amp; Zero-UI Fullscreen</text>
+</svg>
