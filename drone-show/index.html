@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<script>
+  (function() {
+    const saved = localStorage.getItem('theme');
+    document.documentElement.setAttribute('data-theme', saved === 'light' ? 'light' : 'dark');
+  })();
+</script>
+<title>Self Animation — Photo to 3D Drone Light Show — Ahtesham Tech</title>
+<meta name="description" content="Upload any photo, logo, or portrait and watch thousands of glowing night-sky drones launch, swirl in a 3D galaxy vortex, form an orbital sphere, and morph into your animated portrait with fireworks.">
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/site-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#f8fafc;--panel:#ffffff;--panel-2:#f1f5f9;--line:#e2e8f0;--ink:#0f172a;--mute:#475569;
+  --signal:#2563eb;--signal-bright:#1d4ed8;--live:#10b981;--amber:#f59e0b;--danger:#ef4444;
+  --header-bg:rgba(248,250,252,.9);--radius:16px;--maxw:1240px;
+}
+[data-theme="dark"]{
+  --bg:#04060e;--panel:#0e1526;--panel-2:#162038;--line:#233252;--ink:#f8fafc;--mute:#94a3b8;
+  --signal:#3b82f6;--signal-bright:#60a5fa;--live:#10b981;--amber:#fbbf24;--danger:#f87171;
+  --header-bg:rgba(4,6,14,.9);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;overflow-x:hidden}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 16px}
+h1,h2,h3{font-family:'Space Grotesk',sans-serif;letter-spacing:-0.02em}
+.mono{font-family:'IBM Plex Mono',monospace}
+.hidden{display:none!important}
+
+header.site-header{position:sticky;top:0;z-index:90;background:var(--header-bg);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav.site-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;height:60px}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1rem}
+.brand img{height:26px;width:auto}
+[data-theme="dark"] .brand-logo-light{display:none}
+[data-theme="light"] .brand-logo-dark{display:none}
+.brand span span{color:var(--signal-bright)}
+.nav-links{display:flex;align-items:center;gap:16px}
+.nav-links a{color:var(--mute);text-decoration:none;font-size:.88rem;font-weight:500}
+.nav-links a:hover,.nav-links a.active{color:var(--signal-bright)}
+.nav-right{display:flex;align-items:center;gap:8px}
+.icon-btn{background:var(--panel-2);border:1px solid var(--line);color:var(--ink);width:36px;height:36px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+[data-theme="dark"] .icon-moon{display:none}
+[data-theme="light"] .icon-sun{display:none}
+@media(max-width:860px){.nav-links{display:none}}
+
+.btn{
+  border:1px solid var(--line);background:var(--panel-2);color:var(--ink);
+  font-family:'Inter',sans-serif;font-size:.85rem;font-weight:600;padding:9px 14px;border-radius:11px;
+  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;
+  transition:transform .1s,border-color .15s;white-space:nowrap;user-select:none;
+}
+.btn:hover{border-color:var(--signal-bright)}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--signal);border-color:var(--signal);color:#fff;box-shadow:0 6px 20px -6px rgba(59,130,246,.7)}
+.btn-live{background:rgba(16,185,129,.16);border-color:rgba(16,185,129,.45);color:var(--live)}
+.btn-amber{background:rgba(245,158,11,.16);border-color:rgba(245,158,11,.45);color:var(--amber)}
+.btn-danger{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.42);color:var(--danger)}
+.btn-sm{padding:6px 11px;font-size:.79rem;border-radius:9px}
+
+.page-top{padding:18px 0 12px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
+.eyebrow{display:inline-flex;align-items:center;gap:6px;font-family:'IBM Plex Mono',monospace;font-size:.73rem;font-weight:600;color:var(--amber);background:rgba(245,158,11,.12);padding:4px 10px;border-radius:999px;margin-bottom:6px}
+.page-top h1{font-size:clamp(1.4rem,2.8vw,2.1rem)}
+.page-top p{color:var(--mute);font-size:.9rem;max-width:650px;margin-top:4px}
+
+.upload-cta-wrap{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+input[type=file]#imgUpload{display:none}
+
+.layout{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;padding-bottom:32px;align-items:start}
+@media(max-width:1040px){.layout{grid-template-columns:1fr}}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+
+/* Stage */
+.stage-card{display:flex;flex-direction:column;gap:10px}
+.stage-card.is-fullscreen{
+  position:fixed!important;inset:0!important;z-index:9999!important;width:100vw!important;height:100dvh!important;
+  margin:0!important;border-radius:0!important;border:none!important;padding:10px!important;background:#02040a!important;
+}
+.stage-card.is-fullscreen .canvas-wrap{flex:1 1 auto;min-height:0}
+.stage-card.is-fullscreen canvas#skyCanvas{height:100%!important;object-fit:contain}
+
+.canvas-wrap{
+  position:relative;background:#02040a;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+}
+canvas#skyCanvas{width:100%;aspect-ratio:16/9;display:block;background:#03040c}
+.drop-overlay{
+  position:absolute;inset:0;background:rgba(37,99,235,.28);border:2.5px dashed #60a5fa;
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.15rem;color:#fff;
+  pointer-events:none;opacity:0;transition:opacity .15s;
+}
+.canvas-wrap.dragover .drop-overlay{opacity:1}
+
+.stage-pill-row{
+  position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none;
+}
+.sky-badge{
+  background:rgba(4,6,14,.74);border:1px solid rgba(148,163,184,.25);backdrop-filter:blur(6px);
+  color:#e2e8f0;padding:4px 10px;border-radius:999px;font-family:'IBM Plex Mono',monospace;font-size:.73rem;
+}
+
+.timeline-bar{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.chapter-pills{display:flex;flex-wrap:wrap;gap:6px}
+.chap-btn{
+  padding:5px 9px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--mute);
+  font-size:.75rem;font-weight:600;cursor:pointer;
+}
+.chap-btn.active{background:var(--signal);border-color:var(--signal);color:#fff}
+
+.transport-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.controls-row{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+
+/* Customizer Panel */
+.panel-stack{display:flex;flex-direction:column;gap:12px}
+.drop-box{
+  border:2px dashed rgba(59,130,246,.45);border-radius:14px;padding:14px;text-align:center;
+  background:rgba(59,130,246,.07);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;
+}
+.drop-box:hover{border-color:#60a5fa;background:rgba(59,130,246,.12)}
+.thumb-preview{
+  width:72px;height:72px;border-radius:10px;object-fit:cover;border:1px solid var(--line);background:#02040a;
+}
+
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:460px){.field-grid{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:.75rem;color:var(--mute);font-weight:600}
+.field input,.field select{
+  background:var(--panel-2);border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:8px 10px;font-size:.85rem;
+}
+.toggle-row{display:flex;flex-wrap:wrap;gap:12px;padding:4px 0;font-size:.83rem;font-weight:500}
+.toggle-row label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+
+footer{border-top:1px solid var(--line);padding:20px 0;text-align:center;color:var(--mute);font-size:.83rem}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <nav class="site-nav">
+      <a href="/" class="brand">
+        <img class="brand-logo-light" src="/LOGO.png" alt="Ahtesham Tech" onerror="this.style.display='none'">
+        <img class="brand-logo-dark" src="/LOGO copy.png" alt="Ahtesham Tech" onerror="this.style.display='none'">
+        <span>AHTESHAM <span>TECH</span></span>
+      </a>
+      <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/about/">About</a>
+        <a href="/services/">Services</a>
+        <a href="/projects/">Projects</a>
+        <a href="/flasher/">Flasher</a>
+        <a href="/wled-arcade/">WLED Arcade</a>
+        <a href="/drone-show/" class="active">Drone Show</a>
+        <a href="/contact/">Contact</a>
+      </div>
+      <div class="nav-right">
+        <button id="btnAddHeader" class="btn btn-sm btn-primary">+ Add Image</button>
+        <button id="themeBtn" class="icon-btn" title="Toggle Theme" aria-label="Toggle Theme">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="page-top">
+    <div>
+      <div class="eyebrow">SELF ANIMATION STUDIO • PHOTO &rarr; 3D NIGHT SKY DRONE SHOW</div>
+      <h1>Image-to-Drone Light Show</h1>
+      <p>Upload any photo, logo, or portrait and watch thousands of luminous sky drones lift from the city skyline, twist through a galaxy vortex, orbit a 3D Saturn ring sphere, and morph into your image with fireworks.</p>
+    </div>
+    <div class="upload-cta-wrap">
+      <input type="file" id="imgUpload" accept="image/*">
+      <button id="btnAddImage" class="btn btn-primary">📷 Add Your Own Image</button>
+      <button id="btnLoadDemo" class="btn">Reset Demo Photo</button>
+    </div>
+  </section>
+
+  <section class="layout">
+    <!-- Left: Interactive Night-Sky Drone Show Canvas -->
+    <div class="card stage-card" id="stageCard">
+      <div class="canvas-wrap" id="dropZone">
+        <canvas id="skyCanvas" width="1280" height="720"></canvas>
+        <div class="drop-overlay">Drop your image anywhere to launch Drone Show!</div>
+        <div class="stage-pill-row">
+          <span class="sky-badge" id="badgeStage">Stage: Ignition</span>
+          <span class="sky-badge" id="badgeCount">4200 Drones • 60 FPS</span>
+        </div>
+      </div>
+
+      <div class="timeline-bar">
+        <div style="display:flex;align-items:center;gap:10px">
+          <input id="timeScrub" type="range" min="0" max="28" step="0.05" value="0" style="flex:1">
+          <span id="timeLabel" class="mono" style="font-size:.78rem;min-width:56px">0.0s</span>
+        </div>
+
+        <div class="chapter-pills" id="chapters">
+          <button class="chap-btn active" data-t="0">1. Spiral Launch</button>
+          <button class="chap-btn" data-t="3.6">2. Vortex Galaxy</button>
+          <button class="chap-btn" data-t="7.2">3. Orbit Sphere</button>
+          <button class="chap-btn" data-t="14.0">4. Image Morph</button>
+          <button class="chap-btn" data-t="18.8">5. Finale &amp; Fireworks</button>
+        </div>
+
+        <div class="transport-row">
+          <div class="controls-row">
+            <button id="btnPlayPause" class="btn btn-sm btn-primary">⏸ Pause</button>
+            <button id="btnReplay" class="btn btn-sm">⟳ Replay</button>
+            <button id="btnSound" class="btn btn-sm">🔊 Sound On</button>
+            <label style="display:inline-flex;align-items:center;gap:5px;font-size:.8rem;cursor:pointer">
+              <input id="chkLoop" type="checkbox" checked> Auto-Loop
+            </label>
+          </div>
+          <div class="controls-row">
+            <button id="btnSnap" class="btn btn-sm">📸 Snapshot</button>
+            <button id="btnRecord" class="btn btn-sm btn-live">🎥 Record Video</button>
+            <button id="btnFullscreen" class="btn btn-sm btn-amber">⛶ Full Screen</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Image Upload & Animation Customizer -->
+    <div class="card panel-stack">
+      <div class="drop-box" id="cardDropBtn">
+        <img id="thumbImg" class="thumb-preview" src="./demo_portrait.png" alt="Selected portrait preview">
+        <div>
+          <strong style="font-size:.95rem">📷 Add / Drop Your Image Here</strong>
+          <div style="font-size:.78rem;color:var(--mute);margin-top:2px">Runs 100% locally in your browser — PNG, JPG, WEBP, GIF</div>
+        </div>
+        <span id="sourceName" class="mono" style="font-size:.72rem;color:var(--signal-bright)">demo_portrait.png</span>
+      </div>
+
+      <div class="field-grid">
+        <div class="field">
+          <label for="cfgColor">Drone Color Theme</label>
+          <select id="cfgColor">
+            <option value="warm">Warm Golden Glow</option>
+            <option value="photo">Original Image Colors</option>
+            <option value="cyber">Cyber Neon (Cyan/Pink)</option>
+            <option value="ember">Phoenix Ember</option>
+            <option value="white">Starlight Pure White</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cfgBg">Background Removal</label>
+          <select id="cfgBg">
+            <option value="auto">Auto Subject Cutout</option>
+            <option value="keep">Keep Full Frame</option>
+            <option value="invert">Invert Dark Silhouette</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cfgDrones">Drone Count (<span id="lblDrones">4200</span>)</label>
+          <input id="cfgDrones" type="range" min="1500" max="7500" step="250" value="4200">
+        </div>
+        <div class="field">
+          <label for="cfgDarkCut">Detail Cutoff (<span id="lblDarkCut">16%</span>)</label>
+          <input id="cfgDarkCut" type="range" min="4" max="50" step="2" value="16">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="cfgCaption">Sky Drone Caption Under Image (Optional)</label>
+        <input id="cfgCaption" type="text" maxlength="24" placeholder="e.g. AHTESHAM TECH">
+      </div>
+
+      <div class="toggle-row">
+        <label><input id="chkFireworks" type="checkbox" checked> 🎆 Fireworks</label>
+        <label><input id="chkOrbit" type="checkbox" checked> 🪐 Saturn Orbit Ring</label>
+        <label><input id="chkShooting" type="checkbox" checked> ☄️ Shooting Stars</label>
+        <label><input id="chkGlow" type="checkbox" checked> ✨ Night Bloom</label>
+      </div>
+
+      <button id="btnRebuild" class="btn btn-primary">✨ Regenerate &amp; Replay Animation</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    Ahtesham Tech — Self Animation Studio •
+    <a href="/projects/" style="color:var(--signal-bright);text-decoration:none">All Projects</a> •
+    <a href="/wled-arcade/" style="color:var(--signal-bright);text-decoration:none">WLED Arcade</a>
+  </div>
+</footer>
+
+<script>
+(() => {
+  'use strict';
+
+  const safeDom = id => document.getElementById(id);
+  const canvas = safeDom('skyCanvas');
+  const ctx = canvas.getContext('2d');
+  const bloomCanvas = document.createElement('canvas');
+  bloomCanvas.width = 240; bloomCanvas.height = 135;
+  const bloomCtx = bloomCanvas.getContext('2d');
+
+  // Timeline constants matching upgraded drone_show.py
+  const T_LAUNCH = 3.4;
+  const T_SPHERE_START = 7.0;
+  const T_SPHERE_FORMED = 10.0;
+  const T_FACE_START = 14.0;
+  const T_FACE_FORMED = 18.8;
+  const LOOP_END = 29.0;
+  const CAM_D = 2.3;
+  const WARM = [1.0, 0.80, 0.70];
+  const BAYER = [
+    [0, 8, 2, 10],
+    [12, 4, 14, 6],
+    [3, 11, 1, 9],
+    [15, 7, 13, 5]
+  ].map(r => r.map(v => v / 16.0));
+
+  const FW_PALETTE = [
+    [255, 90, 160], [255, 210, 80], [90, 255, 160],
+    [80, 200, 255], [190, 110, 255], [255, 140, 60], [255, 255, 255]
+  ];
+
+  const sstep = x => {
+    const c = Math.max(0, Math.min(1, x));
+    return c * c * c * (c * (c * 6 - 15) + 10);
+  };
+
+  /* ======================== OPTIONAL WEBAUDIO SPARKLE SYNTH ======================== */
+  const SkyAudio = (() => {
+    let ac = null, muted = false;
+    function chime(freq, dur = 0.25, vol = 0.04) {
+      if (muted) return;
+      try {
+        if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+        if (ac.state === 'suspended') ac.resume();
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(freq, ac.currentTime);
+        o.frequency.exponentialRampToValueAtTime(freq * 1.4, ac.currentTime + dur);
+        g.gain.setValueAtTime(vol, ac.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.0005, ac.currentTime + dur);
+        o.connect(g); g.connect(ac.destination);
+        o.start(); o.stop(ac.currentTime + dur);
+      } catch {}
+    }
+    return {
+      burst: () => chime(180 + Math.random() * 160, 0.35, 0.025),
+      setMuted: m => { muted = m; },
+      isMuted: () => muted
+    };
+  })();
+
+  /* ======================== IMAGE -> 3D DRONE SWARM CONVERTER ======================== */
+  let currentImageEl = null;
+
+  function loadImageFromSrc(srcUrl, displayName) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        currentImageEl = img;
+        safeDom('thumbImg').src = srcUrl;
+        safeDom('sourceName').textContent = displayName;
+        rebuildShow();
+        resolve(img);
+      };
+      img.onerror = () => reject(new Error('Failed loading image'));
+      img.src = srcUrl;
+    });
+  }
+
+  function extractForegroundMask(data, w, h, mode) {
+    const mask = new Uint8Array(w * h);
+    if (mode === 'keep') {
+      for (let i = 0; i < w * h; i++) mask[i] = data[i * 4 + 3] > 80 ? 1 : 0;
+      return mask;
+    }
+    // Check if image has meaningful transparency already
+    let transparentPx = 0;
+    for (let i = 0; i < w * h; i++) if (data[i * 4 + 3] < 120) transparentPx++;
+    if (transparentPx > w * h * 0.08 && transparentPx < w * h * 0.94) {
+      for (let i = 0; i < w * h; i++) mask[i] = data[i * 4 + 3] >= 120 ? 1 : 0;
+      return mask;
+    }
+
+    // Flood-fill background from border seeds (ported directly from drone_show.py background_mask)
+    const visited = new Uint8Array(w * h);
+    const bg = new Uint8Array(w * h);
+    const q = new Int32Array(w * h);
+    let head = 0, tail = 0;
+    const seeds = [];
+    for (let k = 0; k <= 8; k++) {
+      const f = k / 8;
+      seeds.push([Math.round(f * (w - 1)), 0], [Math.round(f * (w - 1)), h - 1], [0, Math.round(f * (h - 1))], [w - 1, Math.round(f * (h - 1))]);
+    }
+    const threshSq = 48 * 48 * 3;
+    for (const [sx, sy] of seeds) {
+      const sIdx = sy * w + sx;
+      if (visited[sIdx]) continue;
+      const sr = data[sIdx * 4], sg = data[sIdx * 4 + 1], sb = data[sIdx * 4 + 2];
+      head = 0; tail = 0;
+      q[tail++] = sIdx; visited[sIdx] = 1; bg[sIdx] = 1;
+      while (head < tail) {
+        const cur = q[head++];
+        const cx = cur % w, cy = (cur / w) | 0;
+        const nbs = [];
+        if (cx > 0) nbs.push(cur - 1);
+        if (cx < w - 1) nbs.push(cur + 1);
+        if (cy > 0) nbs.push(cur - w);
+        if (cy < h - 1) nbs.push(cur + w);
+        for (const n of nbs) {
+          if (visited[n]) continue;
+          const dr = data[n * 4] - sr, dg = data[n * 4 + 1] - sg, db = data[n * 4 + 2] - sb;
+          if (dr * dr + dg * dg + db * db <= threshSq) {
+            visited[n] = 1; bg[n] = 1; q[tail++] = n;
+          }
+        }
+      }
+    }
+    let fgCount = 0;
+    for (let i = 0; i < w * h; i++) { mask[i] = bg[i] ? 0 : 1; fgCount += mask[i]; }
+    if (fgCount < w * h * 0.07 || fgCount > w * h * 0.96) {
+      // Fallback soft oval vignette
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const dx = (x - w / 2) / (w / 2), dy = (y - h / 2) / (h / 2);
+          mask[y * w + x] = (dx * dx + dy * dy <= 1.0) ? 1 : 0;
+        }
+      }
+    }
+    return mask;
+  }
+
+  function buildPortraitPoints(img, targetN, bgMode, darkCutPct, colorMode, captionText) {
+    const off = document.createElement('canvas');
+    const scale = Math.min(1, 300 / Math.max(img.naturalWidth || img.width || 300, img.naturalHeight || img.height || 300));
+    const w = Math.max(32, Math.round((img.naturalWidth || img.width) * scale));
+    const h = Math.max(32, Math.round((img.naturalHeight || img.height) * scale));
+    off.width = w; off.height = h;
+    const octx = off.getContext('2d');
+    octx.drawImage(img, 0, 0, w, h);
+    const imgData = octx.getImageData(0, 0, w, h).data;
+
+    const mask = extractForegroundMask(imgData, w, h, bgMode);
+
+    // Find tight foreground bounding box
+    let minX = w, minY = h, maxX = 0, maxY = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (mask[y * w + x]) {
+        if (x < minX) minX = x; if (x > maxX) maxX = x;
+        if (y < minY) minY = y; if (y > maxY) maxY = y;
+      }
+    }
+    if (maxX <= minX || maxY <= minY) { minX = 0; minY = 0; maxX = w - 1; maxY = h - 1; }
+    const pad = Math.round(0.03 * Math.max(w, h));
+    minX = Math.max(0, minX - pad); minY = Math.max(0, minY - pad);
+    maxX = Math.min(w - 1, maxX + pad); maxY = Math.min(h - 1, maxY + pad);
+
+    // Compute luminance + unsharp local contrast boost
+    const lum = new Float32Array(w * h);
+    const fgVals = [];
+    for (let i = 0; i < w * h; i++) {
+      const l = (0.299 * imgData[i * 4] + 0.587 * imgData[i * 4 + 1] + 0.114 * imgData[i * 4 + 2]) / 255;
+      lum[i] = l;
+      if (mask[i]) fgVals.push(l);
+    }
+    fgVals.sort((a, b) => a - b);
+    const lo = fgVals[Math.floor(fgVals.length * 0.02)] || 0;
+    const hi = fgVals[Math.floor(fgVals.length * 0.98)] || 1;
+    const invSpan = 1 / Math.max(hi - lo, 0.01);
+
+    const tone = new Float32Array(w * h);
+    const toneVals = [];
+    for (let i = 0; i < w * h; i++) {
+      let t = Math.max(0, Math.min(1, (lum[i] - lo) * invSpan));
+      if (bgMode === 'invert') t = 1 - t;
+      tone[i] = t;
+    }
+    // Lightweight 3x3 detail sharpen
+    const sharp = new Float32Array(w * h);
+    for (let y = minY; y <= maxY; y++) {
+      for (let x = minX; x <= maxX; x++) {
+        const idx = y * w + x;
+        let avg = 0, cnt = 0;
+        const rRad = 3;
+        for (let dy = -rRad; dy <= rRad; dy += 2) {
+          const yy = Math.max(0, Math.min(h - 1, y + dy));
+          for (let dx = -rRad; dx <= rRad; dx += 2) {
+            avg += tone[yy * w + Math.max(0, Math.min(w - 1, x + dx))];
+            cnt++;
+          }
+        }
+        const st = Math.max(0, Math.min(1, tone[idx] + 1.05 * (tone[idx] - avg / cnt)));
+        sharp[idx] = st;
+        if (mask[idx]) toneVals.push(st);
+      }
+    }
+    toneVals.sort((a, b) => a - b);
+    const thr = toneVals[Math.floor((darkCutPct / 100) * Math.max(0, toneVals.length - 1))] || 0;
+
+    const bw = maxX - minX + 1, bh = maxY - minY + 1;
+    function sampleLattice(spacing, collect) {
+      const dy = spacing * 0.8660254;
+      let count = 0;
+      const pts = collect ? [] : null;
+      for (let jj = 0; minY + jj * dy < maxY; jj++) {
+        const py = Math.floor(minY + jj * dy);
+        const shift = (jj & 1) ? spacing * 0.5 : 0;
+        for (let ii = 0; minX + ii * spacing + shift < maxX; ii++) {
+          const px = Math.floor(minX + ii * spacing + shift);
+          const idx = py * w + px;
+          if (!mask[idx]) continue;
+          const tv = sharp[idx];
+          if (tv + (BAYER[jj & 3][ii & 3] - 0.5) * 0.34 > thr) {
+            count++;
+            if (collect) pts.push({ px, py, tv, idx });
+          }
+        }
+      }
+      return collect ? pts : count;
+    }
+
+    let loS = 0.85, hiS = Math.max(bw, bh);
+    for (let it = 0; it < 22; it++) {
+      const mid = (loS + hiS) * 0.5;
+      if (sampleLattice(mid, false) > targetN) loS = mid; else hiS = mid;
+    }
+    const chosen = sampleLattice(hiS, true);
+    const sc = Math.min(1.14 / bh, 0.92 / bw);
+    const cx0 = minX + bw / 2, cy0 = minY + bh / 2;
+
+    const outPts = [];
+    let maxAx = 0.01, maxAy = 0.01;
+    for (const p of chosen) {
+      const wx = (p.px - cx0) * sc;
+      const wy = -(p.py - cy0) * sc + 0.05;
+      if (Math.abs(wx) > maxAx) maxAx = Math.abs(wx);
+      if (Math.abs(wy) > maxAy) maxAy = Math.abs(wy);
+      outPts.push({ x: wx, y: wy, tv: p.tv, idx: p.idx });
+    }
+
+    const result = outPts.map(p => {
+      const rx = p.x / maxAx, ry = (p.y - 0.05) / maxAy;
+      const z = -(0.11 * Math.sqrt(Math.max(0, 1 - 0.55 * rx * rx - 0.35 * ry * ry)) + 0.035 * p.tv);
+      const r0 = imgData[p.idx * 4] / 255, g0 = imgData[p.idx * 4 + 1] / 255, b0 = imgData[p.idx * 4 + 2] / 255;
+      let col;
+      if (colorMode === 'photo') {
+        const mx = Math.max(r0, g0, b0, 0.35);
+        col = [0.65 * (r0 / mx) + 0.35 * WARM[0], 0.65 * (g0 / mx) + 0.35 * WARM[1], 0.65 * (b0 / mx) + 0.35 * WARM[2]];
+      } else if (colorMode === 'cyber') {
+        const m = Math.max(0, Math.min(1, 0.5 + 0.5 * rx));
+        col = [0.10 * (1 - m) + 1.0 * m, 0.90 * (1 - m) + 0.20 * m, 1.0 * (1 - m) + 0.72 * m];
+      } else if (colorMode === 'ember') {
+        col = [1.0, 0.25 + 0.60 * p.tv, 0.08 + 0.17 * p.tv];
+      } else if (colorMode === 'white') {
+        col = [1.0, 0.97, 0.92];
+      } else {
+        col = WARM.slice();
+      }
+      return { x: p.x, y: p.y, z, r: col[0], g: col[1], b: col[2], bri: 0.46 + 0.54 * p.tv };
+    });
+
+    // Add glowing caption text drones underneath portrait if user entered text
+    if (captionText && captionText.trim()) {
+      const tc = document.createElement('canvas');
+      tc.width = 640; tc.height = 96;
+      const tctx = tc.getContext('2d');
+      tctx.fillStyle = '#fff';
+      tctx.font = 'bold 54px "Space Grotesk", sans-serif';
+      tctx.textAlign = 'center';
+      tctx.textBaseline = 'middle';
+      tctx.fillText(captionText.trim().toUpperCase(), 320, 48);
+      const td = tctx.getImageData(0, 0, 640, 96).data;
+      const minPortY = result.reduce((m, p) => Math.min(m, p.y), -0.35);
+      const yCaption = Math.max(-0.68, minPortY - 0.11);
+      for (let py = 2; py < 94; py += 3) {
+        for (let px = 4; px < 636; px += 3) {
+          if (td[(py * 640 + px) * 4 + 3] > 120) {
+            result.push({
+              x: (px - 320) * 0.00145,
+              y: yCaption - (py - 48) * 0.00145,
+              z: -0.02,
+              r: 0.72, g: 0.85, b: 1.0, bri: 0.96
+            });
+          }
+        }
+      }
+    }
+    return result;
+  }
+
+  /* ======================== NIGHT-SKY SHOW ENGINE ======================== */
+  let show = null;
+  let simTime = 0;
+  let paused = false;
+  let lastRaf = performance.now();
+
+  function createShow(facePts) {
+    const N = Math.max(10, facePts.length);
+    const rng = (() => {
+      let s = 7 + N * 17;
+      return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+    })();
+
+    // Band-sort face points for coherent sphere -> portrait wave morph
+    const nb = Math.max(18, Math.floor(Math.sqrt(N) * 0.8));
+    let minY = Infinity, maxY = -Infinity;
+    for (const p of facePts) { if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y; }
+    const spanY = (maxY - minY) + 1e-6;
+    const face = facePts.slice().sort((a, b) => {
+      const ba = Math.floor(((maxY - a.y) / spanY) * (nb - 0.001));
+      const bb = Math.floor(((maxY - b.y) / spanY) * (nb - 0.001));
+      return ba !== bb ? ba - bb : a.x - b.x;
+    });
+
+    // Fibonacci sphere + 14% outer Saturn orbital ring
+    const ringN = Math.max(40, Math.floor(N * 0.14));
+    const coreN = N - ringN;
+    const sphRaw = [];
+    for (let i = 0; i < coreN; i++) {
+      const phi = Math.acos(1 - 2 * (i + 0.5) / coreN);
+      const th = Math.PI * (1 + Math.sqrt(5)) * (i + 0.5);
+      sphRaw.push({
+        x: Math.sin(phi) * Math.cos(th), y: Math.cos(phi), z: Math.sin(phi) * Math.sin(th), ring: false
+      });
+    }
+    for (let i = 0; i < ringN; i++) {
+      const ra = (i / ringN) * Math.PI * 2;
+      const rr = 1.48 + 0.10 * Math.sin(ra * 6);
+      sphRaw.push({ x: rr * Math.cos(ra), y: 0, z: rr * Math.sin(ra), ring: true });
+    }
+    sphRaw.sort((a, b) => {
+      const ba = Math.floor(((1 - Math.max(-1, Math.min(1, a.y))) / 2) * (nb - 0.001));
+      const bb = Math.floor(((1 - Math.max(-1, Math.min(1, b.y))) / 2) * (nb - 0.001));
+      return ba !== bb ? ba - bb : Math.atan2(a.x, a.z) - Math.atan2(b.x, b.z);
+    });
+
+    // Preallocate flat drone attribute buffers for smooth 60 FPS loop
+    const gx = new Float32Array(N), gy = new Float32Array(N), gz = new Float32Array(N);
+    const vr = new Float32Array(N), vth = new Float32Array(N), vy = new Float32Array(N);
+    const phase = new Float32Array(N), dlLaunch = new Float32Array(N), dlSphere = new Float32Array(N), dlFace = new Float32Array(N);
+    const axL = new Float32Array(N), ayL = new Float32Array(N), axS = new Float32Array(N), ayS = new Float32Array(N);
+    const axF = new Float32Array(N), ayF = new Float32Array(N);
+    const sxC = new Float32Array(N), sgC = new Float32Array(N), sbC = new Float32Array(N);
+
+    for (let i = 0; i < N; i++) {
+      gx[i] = (rng() - 0.5) * 1.1; gy[i] = -0.82 + rng() * 0.02; gz[i] = -0.25 + rng() * 0.75;
+      const u1 = rng() * Math.PI * 2, u2 = Math.acos(2 * rng() - 1), rad = Math.cbrt(rng());
+      const vx0 = Math.sin(u2) * Math.cos(u1) * rad * 0.55;
+      const vy0 = Math.cos(u2) * rad * 0.48;
+      const vz0 = Math.sin(u2) * Math.sin(u1) * rad * 0.36;
+      vr[i] = Math.hypot(vx0, vz0); vth[i] = Math.atan2(vz0, vx0); vy[i] = vy0;
+      phase[i] = rng() * Math.PI * 2;
+      dlLaunch[i] = rng(); dlSphere[i] = rng();
+      const ynorm = (maxY - face[i].y) / spanY;
+      dlFace[i] = 0.72 * ynorm + 0.28 * rng();
+      axL[i] = (rng() - 0.5) * 0.1; ayL[i] = (rng() - 0.5) * 0.1;
+      axS[i] = (rng() - 0.5) * 0.32; ayS[i] = (rng() - 0.5) * 0.32;
+      axF[i] = (rng() - 0.5) * 0.38; ayF[i] = (rng() - 0.5) * 0.38;
+      const h = rng();
+      sxC[i] = 0.65 + 0.35 * Math.sin(h * 6.28);
+      sgC[i] = 0.72 + 0.28 * Math.sin(h * 6.28 + 2.1);
+      sbC[i] = 0.85 + 0.15 * Math.sin(h * 6.28 + 4.2);
+    }
+
+    // Background stars, skyline & meteors
+    const stars = Array.from({ length: 190 }, () => ({ x: rng() * 1280, y: rng() * 550, b: 30 + rng() * 110, p: rng() * 6.28 }));
+    const buildings = [];
+    for (let bx = 0; bx < 1280;) {
+      const bw = 34 + rng() * 68, bh = 18 + rng() * 52, wins = [];
+      for (let wy = 700 - bh; wy < 698; wy += 9) {
+        for (let wx = bx + 6; wx < bx + bw - 6; wx += 9) if (rng() < 0.16) wins.push([wx, wy]);
+      }
+      buildings.push({ x: bx, w: bw, h: bh, wins });
+      bx += bw + rng() * 10;
+    }
+
+    const fireworks = [];
+    let nextFw = 7.0;
+    const meteors = [];
+    let nextMeteor = 1.5;
+
+    function spawnFirework(W, H) {
+      const zone = rng();
+      const fx = zone < 0.38 ? (0.08 + rng() * 0.22) : (zone < 0.76 ? (0.70 + rng() * 0.22) : (0.30 + rng() * 0.40));
+      const fy = (fx > 0.3 && fx < 0.7) ? (0.07 + rng() * 0.13) : (0.08 + rng() * 0.34);
+      const col = FW_PALETTE[Math.floor(rng() * (FW_PALETTE.length - 1))];
+      const kind = rng() < 0.28 ? 'ring' : (rng() < 0.55 ? 'willow' : 'peony');
+      const count = kind === 'ring' ? 70 : 120;
+      const s0 = 135 + rng() * 75;
+      for (let i = 0; i < count; i++) {
+        const a = kind === 'ring' ? (i / count) * Math.PI * 2 : rng() * Math.PI * 2;
+        const sp = kind === 'ring' ? s0 : s0 * (0.35 + rng() * 0.65);
+        const tilt = kind === 'ring' ? 0.5 : 1.0;
+        fireworks.push({
+          x: fx * W, y: fy * H, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * tilt,
+          life: kind === 'willow' ? 2.4 : 1.7, max: kind === 'willow' ? 2.4 : 1.7,
+          g: kind === 'willow' ? 115 : 52, col: kind === 'willow' ? [255, 200, 90] : col
+        });
+      }
+      SkyAudio.burst();
+    }
+
+    return {
+      N, face, sphRaw, gx, gy, gz, vr, vth, vy, phase, dlLaunch, dlSphere, dlFace,
+      axL, ayL, axS, ayS, axF, ayF, sxC, sgC, sbC, stars, buildings, fireworks, meteors,
+      resetEffects: () => { fireworks.length = 0; meteors.length = 0; nextFw = 7.0; nextMeteor = 1.5; },
+      stepAndRender: (t, dt) => {
+        const W = canvas.width, H = canvas.height, U = Math.min(W, H * 9 / 16);
+
+        // Sky gradient background (slight trail persistence for luminous drone glow!)
+        const skyG = ctx.createLinearGradient(0, 0, 0, H);
+        skyG.addColorStop(0, '#03040c');
+        skyG.addColorStop(0.6, '#080718');
+        skyG.addColorStop(1, '#220e3a');
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 0.58;
+        ctx.fillStyle = skyG;
+        ctx.fillRect(0, 0, W, H);
+        ctx.globalAlpha = 1.0;
+
+        // Twinkling Stars
+        for (const st of stars) {
+          const al = (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 2 + st.p))) * (st.b / 255);
+          ctx.fillStyle = `rgba(225,235,255,${al.toFixed(2)})`;
+          ctx.fillRect(st.x, st.y, 1.7, 1.7);
+        }
+
+        // Optional Shooting Stars
+        if (safeDom('chkShooting').checked) {
+          if (t >= nextMeteor) {
+            meteors.push({ x: rng() * W * 0.7, y: 20 + rng() * H * 0.35, vx: 420 + rng() * 240, vy: 110 + rng() * 90, life: 0.55 });
+            nextMeteor = t + 2.5 + rng() * 3.5;
+          }
+          for (let i = meteors.length - 1; i >= 0; i--) {
+            const m = meteors[i]; m.x += m.vx * dt; m.y += m.vy * dt; m.life -= dt;
+            if (m.life <= 0) { meteors.splice(i, 1); continue; }
+            ctx.strokeStyle = `rgba(220,245,255,${(m.life / 0.55).toFixed(2)})`;
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x - m.vx * 0.09, m.y - m.vy * 0.09); ctx.stroke();
+          }
+        }
+
+        // Fireworks
+        if (safeDom('chkFireworks').checked) {
+          if (t >= nextFw) { spawnFirework(W, H); nextFw = t + 0.8 + rng() * 1.1; }
+          ctx.globalCompositeOperation = 'lighter';
+          for (let i = fireworks.length - 1; i >= 0; i--) {
+            const f = fireworks[i];
+            f.vx *= Math.exp(-1.7 * dt); f.vy = f.vy * Math.exp(-1.7 * dt) + f.g * dt;
+            f.x += f.vx * dt; f.y += f.vy * dt; f.life -= dt;
+            if (f.life <= 0) { fireworks.splice(i, 1); continue; }
+            const a = Math.pow(f.life / f.max, 0.65);
+            ctx.fillStyle = `rgba(${f.col[0]},${f.col[1]},${f.col[2]},${a.toFixed(2)})`;
+            ctx.fillRect(f.x, f.y, 2.4, 2.4);
+          }
+        }
+
+        // Drone Kinematics + 3D Camera Sway
+        const sway = sstep((t - T_FACE_START - 1.5) / 4.0);
+        const yaw = 0.17 * Math.sin(0.55 * (t - T_FACE_START)) * sway + 0.05 * Math.sin(0.4 * t);
+        const pitch = 0.04 * Math.sin(0.43 * t) * sway;
+        const cy_ = Math.cos(yaw), sy_ = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+
+        const ww = sstep((t - 7.5) / 2.5);
+        const tw = sstep((t - T_FACE_START - 1.0) / (T_FACE_FORMED - T_FACE_START));
+        const launchFade = Math.min(1, t / 0.6);
+        const shimmerY = 0.75 - ((Math.max(0, t - T_FACE_FORMED)) % 5.5) * 0.42;
+        const useOrbit = safeDom('chkOrbit').checked;
+
+        ctx.globalCompositeOperation = 'lighter';
+
+        for (let i = 0; i < N; i++) {
+          const om = 0.55 / (0.22 + vr[i]);
+          const th = vth[i] + om * t;
+          const vx = vr[i] * Math.cos(th) + 0.12 * Math.sin(0.5 * t);
+          const vyPos = vy[i] + 0.04 * Math.sin(1.7 * t + phase[i]) + 0.06 * Math.sin(0.37 * t) + 0.02;
+          const vz = vr[i] * Math.sin(th);
+
+          // Sphere + orbital ring coords
+          const sR = 0.345 * (1 + 0.015 * Math.sin(2.4 * t));
+          const spRec = sphRaw[i];
+          let sx0 = spRec.x, sy0 = spRec.y, sz0 = spRec.z;
+          if (spRec.ring && useOrbit) {
+            const ra = -1.65 * t, rc = Math.cos(ra), rs = Math.sin(ra);
+            const nx = sx0 * rc + sz0 * rs, nz = -sx0 * rs + sz0 * rc;
+            sx0 = nx; sz0 = nz;
+          }
+          const ca = Math.cos(0.8 * t), sa = Math.sin(0.8 * t), ct = Math.cos(0.34), st = Math.sin(0.34);
+          const sx1 = (sx0 * ca + sz0 * sa), sz1 = (-sx0 * sa + sz0 * ca);
+          const sy2 = (sy0 * ct - sz1 * st) * sR + 0.03, sz2 = (sy0 * st + sz1 * ct) * sR, sx2 = sx1 * sR;
+
+          const fRec = face[i];
+          let px, py, pz;
+          if (t < T_LAUNCH) {
+            const e = sstep(((t / T_LAUNCH) - dlLaunch[i] * 0.65) / 0.35);
+            const spAmt = (1 - t / T_LAUNCH) * 0.24, ang = 4.5 * (t / T_LAUNCH) + phase[i];
+            const tx = vx + Math.cos(ang) * spAmt, tz = vz + Math.sin(ang) * spAmt;
+            const arc = Math.sin(Math.PI * e);
+            px = gx[i] + (tx - gx[i]) * e + axL[i] * arc;
+            py = gy[i] + (vyPos - gy[i]) * e + ayL[i] * arc;
+            pz = gz[i] + (tz - gz[i]) * e;
+          } else if (t < T_SPHERE_START) {
+            px = vx; py = vyPos; pz = vz;
+          } else if (t < T_SPHERE_FORMED) {
+            const e = sstep((((t - T_SPHERE_START) / (T_SPHERE_FORMED - T_SPHERE_START)) - dlSphere[i] * 0.6) / 0.4);
+            const arc = Math.sin(Math.PI * e);
+            px = vx + (sx2 - vx) * e + axS[i] * arc;
+            py = vyPos + (sy2 - vyPos) * e + ayS[i] * arc;
+            pz = vz + (sz2 - vz) * e;
+          } else if (t < T_FACE_START) {
+            px = sx2; py = sy2; pz = sz2;
+          } else if (t < T_FACE_FORMED) {
+            const e = sstep((((t - T_FACE_START) / (T_FACE_FORMED - T_FACE_START)) - dlFace[i] * 0.65) / 0.35);
+            const arc = Math.sin(Math.PI * e);
+            px = sx2 + (fRec.x - sx2) * e + axF[i] * arc;
+            py = sy2 + (fRec.y - sy2) * e + ayF[i] * arc;
+            pz = sz2 + (fRec.z - sz2) * e;
+          } else {
+            px = fRec.x + 0.0015 * Math.sin(2 * t + phase[i]);
+            py = fRec.y + 0.0015 * Math.cos(2.3 * t + phase[i] * 2);
+            pz = fRec.z;
+          }
+
+          // Camera transform
+          const x1 = px * cy_ + pz * sy_, z1 = -px * sy_ + pz * cy_;
+          const y1 = py * cp - z1 * sp, z2 = py * sp + z1 * cp;
+          const k = CAM_D / (CAM_D + z2);
+          const screenX = W * 0.5 + x1 * k * U, screenY = H * 0.47 - y1 * k * U;
+          if (screenX < 2 || screenX > W - 2 || screenY < 2 || screenY > H - 2) continue;
+
+          // Color blend & luminance
+          let dr = sxC[i] + (WARM[0] - sxC[i]) * ww; dr = dr + (fRec.r - dr) * tw;
+          let dg = sgC[i] + (WARM[1] - sgC[i]) * ww; dg = dg + (fRec.g - dg) * tw;
+          let db = sbC[i] + (WARM[2] - sbC[i]) * ww; db = db + (fRec.b - db) * tw;
+
+          let bri = (1 + (fRec.bri - 1) * tw) * (0.86 + 0.14 * Math.sin(t * 6 + phase[i] * 3)) * launchFade;
+          bri *= (1 - 0.38 * Math.max(0, Math.min(1, (z2 + 0.4) / 0.8)));
+          if (t > T_FACE_FORMED) bri *= 1 + 0.35 * Math.exp(-Math.pow((py - shimmerY) / 0.09, 2));
+
+          ctx.fillStyle = `rgb(${Math.min(255, (dr * bri * 255) | 0)},${Math.min(255, (dg * bri * 255) | 0)},${Math.min(255, (db * bri * 255) | 0)})`;
+          ctx.fillRect(screenX, screenY, 2.15, 2.15);
+        }
+
+        // Optical Night Bloom pass (smooth downscale + additive composite)
+        if (safeDom('chkGlow').checked) {
+          bloomCtx.clearRect(0, 0, bloomCanvas.width, bloomCanvas.height);
+          bloomCtx.drawImage(canvas, 0, 0, bloomCanvas.width, bloomCanvas.height);
+          ctx.globalAlpha = 0.24;
+          ctx.drawImage(bloomCanvas, 0, 0, W, H);
+          ctx.globalAlpha = 1.0;
+        }
+
+        // City Skyline drawn in front of launch ground
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = '#03040a';
+        for (const b of buildings) {
+          ctx.fillRect(b.x, 704 - b.h, b.w, H - (704 - b.h));
+          ctx.fillStyle = 'rgba(255,205,120,0.72)';
+          for (const [wx, wy] of b.wins) ctx.fillRect(wx, wy, 2.5, 2.5);
+          ctx.fillStyle = '#03040a';
+        }
+        ctx.fillRect(0, 704, W, 20);
+      }
+    };
+  }
+
+  function rebuildShow() {
+    if (!currentImageEl) return;
+    const targetN = Number(safeDom('cfgDrones').value) || 4200;
+    const bgMode = safeDom('cfgBg').value;
+    const darkCut = Number(safeDom('cfgDarkCut').value) || 16;
+    const colorMode = safeDom('cfgColor').value;
+    const caption = safeDom('cfgCaption').value;
+    const pts = buildPortraitPoints(currentImageEl, targetN, bgMode, darkCut, colorMode, caption);
+    show = createShow(pts);
+    safeDom('badgeCount').textContent = `${show.N} Drones • 60 FPS`;
+    simTime = 0;
+  }
+
+  /* ======================== FILE UPLOAD & CONTROLS ======================== */
+  function handleFile(file) {
+    if (!file || !file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = e => loadImageFromSrc(e.target.result, file.name);
+    reader.readAsDataURL(file);
+  }
+
+  safeDom('imgUpload').onchange = e => { if (e.target.files[0]) handleFile(e.target.files[0]); };
+  safeDom('btnAddImage').onclick = () => safeDom('imgUpload').click();
+  safeDom('btnAddHeader').onclick = () => safeDom('imgUpload').click();
+  safeDom('cardDropBtn').onclick = () => safeDom('imgUpload').click();
+  safeDom('btnLoadDemo').onclick = () => loadImageFromSrc('./demo_portrait.png', 'demo_portrait.png');
+  safeDom('btnRebuild').onclick = rebuildShow;
+
+  ['cfgColor', 'cfgBg'].forEach(id => { safeDom(id).onchange = rebuildShow; });
+  safeDom('cfgDrones').oninput = () => { safeDom('lblDrones').textContent = safeDom('cfgDrones').value; };
+  safeDom('cfgDrones').onchange = rebuildShow;
+  safeDom('cfgDarkCut').oninput = () => { safeDom('lblDarkCut').textContent = safeDom('cfgDarkCut').value + '%'; };
+  safeDom('cfgDarkCut').onchange = rebuildShow;
+  safeDom('cfgCaption').onchange = rebuildShow;
+
+  const dz = safeDom('dropZone');
+  ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('dragover'); }));
+  ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('dragover'); }));
+  dz.addEventListener('drop', e => { if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+
+  safeDom('btnPlayPause').onclick = () => { paused = !paused; safeDom('btnPlayPause').textContent = paused ? '▶ Play' : '⏸ Pause'; };
+  safeDom('btnReplay').onclick = () => { simTime = 0; if (show) show.resetEffects(); };
+  safeDom('btnSound').onclick = () => { SkyAudio.setMuted(!SkyAudio.isMuted()); safeDom('btnSound').textContent = SkyAudio.isMuted() ? '🔇 Muted' : '🔊 Sound On'; };
+  safeDom('timeScrub').oninput = () => { simTime = Number(safeDom('timeScrub').value); };
+
+  document.querySelectorAll('#chapters .chap-btn').forEach(b => {
+    b.onclick = () => {
+      simTime = Number(b.dataset.t);
+      document.querySelectorAll('#chapters .chap-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+    };
+  });
+
+  safeDom('btnFullscreen').onclick = () => {
+    const sc = safeDom('stageCard'), fs = !sc.classList.contains('is-fullscreen');
+    sc.classList.toggle('is-fullscreen', fs);
+    safeDom('btnFullscreen').textContent = fs ? '✕ Exit Full' : '⛶ Full Screen';
+    if (fs && sc.requestFullscreen) sc.requestFullscreen().catch(() => {});
+    else if (!fs && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  };
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement) { safeDom('stageCard').classList.remove('is-fullscreen'); safeDom('btnFullscreen').textContent = '⛶ Full Screen'; }
+  });
+
+  safeDom('btnSnap').onclick = () => {
+    const a = document.createElement('a');
+    a.download = 'drone_show_portrait.png';
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  };
+
+  let recorder = null, recChunks = [];
+  safeDom('btnRecord').onclick = () => {
+    if (recorder && recorder.state === 'recording') {
+      recorder.stop();
+      safeDom('btnRecord').textContent = '🎥 Record Video';
+      return;
+    }
+    try {
+      const stream = canvas.captureStream(30);
+      recChunks = [];
+      recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+      recorder.ondataavailable = e => { if (e.data.size > 0) recChunks.push(e.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(recChunks, { type: 'video/webm' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'drone_light_show.webm';
+        a.click();
+      };
+      simTime = 0; paused = false;
+      recorder.start();
+      safeDom('btnRecord').textContent = '⏹ Stop & Save';
+    } catch {
+      alert('Video recording requires Chromium/Firefox desktop.');
+    }
+  };
+
+  safeDom('themeBtn').onclick = () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+  };
+
+  function tick(now) {
+    const dt = Math.min(0.05, (now - lastRaf) / 1000);
+    lastRaf = now;
+    if (show) {
+      if (!paused) {
+        simTime += dt;
+        if (safeDom('chkLoop').checked && simTime > LOOP_END) { simTime = 0; show.resetEffects(); }
+      }
+      show.stepAndRender(simTime, paused ? 0 : dt);
+      safeDom('timeScrub').value = Math.min(28, simTime).toFixed(2);
+      safeDom('timeLabel').textContent = `${simTime.toFixed(1)}s`;
+      const stLabel = simTime < T_LAUNCH ? '1. Spiral Launch' : (simTime < T_SPHERE_START ? '2. Galaxy Vortex' : (simTime < T_FACE_START ? '3. Saturn Sphere' : (simTime < T_FACE_FORMED ? '4. Image Morph' : '5. Living Portrait')));
+      safeDom('badgeStage').textContent = stLabel;
+    }
+    requestAnimationFrame(tick);
+  }
+
+  loadImageFromSrc('./demo_portrait.png', 'demo_portrait.png').catch(() => {
+    // Fallback procedural demo portrait if offline
+    const fb = document.createElement('canvas'); fb.width = 160; fb.height = 160;
+    const fc = fb.getContext('2d'); fc.fillStyle = '#000'; fc.fillRect(0, 0, 160, 160);
+    fc.fillStyle = '#ffcf99'; fc.beginPath(); fc.arc(80, 62, 34, 0, Math.PI * 2); fc.fill();
+    fc.fillRect(46, 102, 68, 52);
+    loadImageFromSrc(fb.toDataURL(), 'built_in_demo.png');
+  });
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
