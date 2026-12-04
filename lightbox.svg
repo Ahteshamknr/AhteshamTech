@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520">
+  <defs>
+    <radialGradient id="lbGlow" cx="50%" cy="48%" r="54%">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.92"/>
+      <stop offset="35%" stop-color="#f59e0b" stop-opacity="0.45"/>
+      <stop offset="72%" stop-color="#1e3a8a" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#090d16"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="960" height="520" rx="18" fill="#090d16"/>
+  <rect width="960" height="520" rx="18" fill="url(#lbGlow)"/>
+
+  <!-- Exploded Isometric / Layered Lightbox Assembly Graphic -->
+  <g transform="translate(150,92)">
+    <!-- Rear LED Panel with Strip Glow Tracks -->
+    <rect x="440" y="34" width="210" height="240" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6 4"/>
+    <circle cx="545" cy="154" r="46" fill="#fef3c7" fill-opacity="0.22" stroke="#fbbf24" stroke-width="1.6"/>
+    <text x="458" y="60" fill="#fde68a" font-family="ui-monospace,monospace" font-size="11">REAR LED CHAMBER (200mm)</text>
+
+    <!-- Depth Layer 3..2 Cardstock Sheets Offset Horizontally -->
+    <path d="M350 40 H546 V268 H350 Z M385 75 V233 H511 V75 Z" fill="#1e293b" fill-rule="evenodd" stroke="#60a5fa" stroke-width="1.6"/>
+    <path d="M270 46 H466 V274 H270 Z M305 81 V239 H431 V81 Z" fill="#253046" fill-rule="evenodd" stroke="#93c5fd" stroke-width="1.6"/>
+
+    <!-- Depth Layer 1 Foreground Artwork Silhouette (Landscape & Moon Glow Inside Cut Aperture) -->
+    <rect x="190" y="52" width="196" height="228" rx="4" fill="#151c2c" stroke="#3b82f6" stroke-width="2"/>
+    <rect x="218" y="80" width="140" height="172" fill="#090d16"/>
+    <circle cx="288" cy="134" r="24" fill="#fffbeb"/>
+    <path d="M218 220 L254 168 L286 198 L318 156 L358 210 L358 252 L218 252 Z" fill="#1c2538"/>
+
+    <!-- Outer Interlocking Finger-Jointed Front Frame -->
+    <path d="M90 58 H292 V290 H90 Z M126 94 V254 H256 V94 Z" fill="#0f1522" fill-rule="evenodd" stroke="#e2e8f0" stroke-width="2.2"/>
+    <!-- Alignment Pins & Spacers Dashed Connectors -->
+    <g stroke="#3b82f6" stroke-width="1.2" stroke-dasharray="4 4">
+      <line x1="108" y1="76" x2="458" y2="52"/>
+      <line x1="274" y1="76" x2="632" y2="52"/>
+      <line x1="108" y1="272" x2="458" y2="256"/>
+      <line x1="274" y1="272" x2="632" y2="256"/>
+    </g>
+    <!-- 25x25 mm Calibration Badge top-right -->
+    <rect x="594" y="-12" width="52" height="52" fill="none" stroke="#34d399" stroke-width="1.8"/>
+    <text x="599" y="18" fill="#34d399" font-family="ui-monospace,monospace" font-size="10" font-weight="700">25×25mm</text>
+  </g>
+
+  <text x="34" y="42" fill="#f1f5f9" font-family="system-ui,Segoe UI,sans-serif" font-size="22" font-weight="700">Layered Lightbox Studio — 3D LED Photo Frame Maker</text>
+  <text x="34" y="66" fill="#60a5fa" font-family="ui-monospace,monospace" font-size="13">15 Finger-Jointed Box Parts • 4 CV Depth Modes • Side/Rear LED Strips • 1:1 A4/A3 SVG, DXF &amp; PDF</text>
+</svg>
