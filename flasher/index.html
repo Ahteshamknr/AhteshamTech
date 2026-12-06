@@ -1799,7 +1799,12 @@ function renderPrepSection(fw) {
     ytCard.href = ytUrl;
     if (ytId) {
       thumbBox.innerHTML = `
-        <img src="https://i.ytimg.com/vi/${esc(ytId)}/hqdefault.jpg" alt="${esc(fw.shortName || fw.name)} YouTube Tutorial Thumbnail" loading="lazy">
+        <img src="https://i.ytimg.com/vi/${esc(ytId)}/hqdefault.jpg" alt="${esc(fw.shortName || fw.name)} YouTube Tutorial Thumbnail" loading="lazy"
+          onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='flex';">
+        <div class="yt-thumb-fallback" style="display:none;">
+          <span>YouTube Video Tutorial</span>
+          <strong>${esc(fw.shortName || fw.name)}</strong>
+        </div>
         <span class="yt-tag">VIDEO TUTORIAL</span>
         <div class="yt-play-btn">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
