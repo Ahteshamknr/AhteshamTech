@@ -844,6 +844,54 @@ table.w-table td.notes-cell{color:var(--mute);min-width:240px;max-width:480px;}
   padding:11px 15px;background:var(--bg-soft);border:1px solid var(--line-soft);border-radius:10px;
 }
 
+/* ---------- Troubleshoot & Support Modal ---------- */
+.support-modal-backdrop{
+  position:fixed;inset:0;z-index:260;
+  background:rgba(4,7,14,0.72);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;padding:18px;
+}
+.support-modal-backdrop.open{display:flex;animation:cardPop .22s var(--ease);}
+.support-modal{
+  width:100%;max-width:740px;max-height:90vh;overflow-y:auto;
+  background:var(--card-bg);border:1.5px solid var(--line);border-radius:16px;
+  box-shadow:var(--shadow-md);padding:22px;display:flex;flex-direction:column;gap:16px;
+}
+.support-modal-head{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  padding-bottom:12px;border-bottom:1px solid var(--line);
+}
+.support-modal-head h3{font-size:19px;margin-bottom:3px;}
+.support-modal-head p{font-size:12.8px;color:var(--mute);line-height:1.5;}
+.support-close{
+  width:34px;height:34px;border-radius:9px;border:1px solid var(--line);
+  background:var(--bg-soft);color:var(--ink);display:grid;place-items:center;flex-shrink:0;
+}
+.support-close:hover{border-color:var(--danger);color:var(--danger);}
+.fix-list{display:flex;flex-direction:column;gap:9px;}
+.fix-item{
+  background:var(--bg-soft);border:1px solid var(--line);border-radius:11px;padding:12px 14px;
+}
+.fix-item summary{
+  cursor:pointer;font-family:'Space Grotesk',sans-serif;font-size:13.8px;font-weight:600;
+  color:var(--ink);list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.fix-item summary::after{
+  content:"+";font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--signal-bright);
+}
+.fix-item[open] summary::after{content:"−";}
+.fix-body{margin-top:9px;padding-top:9px;border-top:1px solid var(--line-soft);font-size:12.6px;color:var(--mute);line-height:1.6;}
+.fix-actions{margin-top:9px;display:flex;flex-wrap:wrap;gap:7px;}
+.support-contact-box{
+  background:var(--signal-soft);border:1px solid rgba(47,111,237,0.28);
+  border-radius:12px;padding:15px;display:flex;flex-direction:column;gap:10px;
+}
+.support-contact-box h4{font-family:'Space Grotesk',sans-serif;font-size:14.5px;color:var(--ink);}
+.support-contact-box textarea{
+  width:100%;min-height:68px;padding:10px 12px;border-radius:9px;border:1px solid var(--line);
+  background:var(--card-bg);color:var(--ink);font-family:inherit;font-size:13px;resize:vertical;outline:none;
+}
+.support-contact-box textarea:focus{border-color:var(--signal);}
+
 /* ---------- footer (matches AhteshamTech site) ---------- */
 footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index:1;background:var(--bg-soft);margin-top:44px;}
 .foot-wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;}
@@ -959,6 +1007,7 @@ footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index
         <span id="serialSupportDot" class="dot"></span>
         <span id="serialSupportText">Web Serial Ready</span>
       </div>
+      <button id="openSupportNavBtn" class="btn btn-ghost btn-sm" type="button" title="Troubleshoot or contact Ahtesham Tech support">Fix Issue / Support</button>
       <button id="menu-toggle" class="menu-toggle" aria-label="Toggle menu" aria-expanded="false">
         <svg class="icon-open" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
         <svg class="icon-close" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 6l12 12M18 6L6 18"/></svg>
@@ -980,6 +1029,7 @@ footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index
         <a href="#step-flash" class="btn btn-primary">Connect &amp; Flash ESP32 &darr;</a>
         <a href="#step-monitor" class="btn btn-ghost">Wi-Fi Setup &amp; Serial Monitor &darr;</a>
         <a href="#step-wiring" class="btn btn-ghost">Go to Wiring Guide &darr;</a>
+        <button id="openSupportHeroBtn" type="button" class="btn btn-ghost" style="border-color:rgba(180,116,10,0.45);color:var(--amber);">Fix Issues / Support</button>
       </div>
 
       <div id="browserNotice" class="notice-banner">
@@ -1172,6 +1222,7 @@ footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index
               Flash Firmware
             </button>
             <button id="monitorQuickBtn" class="btn btn-ghost" type="button" disabled>Open Serial Monitor Only</button>
+            <button id="openSupportFlashBtn" class="btn btn-ghost" type="button">Stuck? Troubleshoot</button>
           </div>
 
           <div class="boot-tip">
@@ -1418,6 +1469,91 @@ footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index
 </footer>
 
 <div id="toast"></div>
+
+<!-- TROUBLESHOOT & SUPPORT MODAL -->
+<div id="supportModal" class="support-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="supportModalTitle">
+  <div class="support-modal">
+    <div class="support-modal-head">
+      <div>
+        <div class="eyebrow mono" style="margin-bottom:6px;">Diagnostics &amp; Help Center</div>
+        <h3 id="supportModalTitle">Troubleshoot Issue or Get Support</h3>
+        <p id="supportCtxLine">Instant self-fixes for ESP32 USB flashing, Wi-Fi, and wiring — or send diagnostics directly to Ahtesham Tech.</p>
+      </div>
+      <button id="closeSupportBtn" class="support-close" type="button" aria-label="Close support dialog">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="fix-list">
+      <details class="fix-item" open>
+        <summary>1. No USB COM port appears in "Select ESP32 Port"</summary>
+        <div class="fix-body">
+          Install the USB-to-UART driver matching your ESP32 bridge chip (CP2102 or CH340/CH341), then use a <strong>USB data cable</strong> (many power-bank cables only carry charge wires). Unplug and plug back into another USB port.
+          <div class="fix-actions">
+            <a href="https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">Download CP2102 Driver</a>
+            <a href="https://www.wch-ic.com/downloads/CH341SER_EXE.html" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">Download CH340 Driver</a>
+          </div>
+        </div>
+      </details>
+
+      <details class="fix-item">
+        <summary>2. Flashing hangs on "Connecting........" or fails halfway</summary>
+        <div class="fix-body">
+          Hold the <strong>BOOT</strong> button on your ESP32 while clicking <strong>Flash Firmware</strong> until writing starts (`Writing at 0x00010000`), lower Flash Baud Rate to <strong>460800</strong> or <strong>115200</strong>, or reset the flasher port state below.
+          <div class="fix-actions">
+            <button id="fixDropBaudBtn" type="button" class="btn btn-ghost btn-sm">Set Safe Baud (460800)</button>
+            <button id="fixReleasePortBtn" type="button" class="btn btn-primary btn-sm">Release Locked USB Port</button>
+          </div>
+        </div>
+      </details>
+
+      <details class="fix-item">
+        <summary>3. "Failed to open serial port" or Port Already in Use</summary>
+        <div class="fix-body">
+          Only one program can hold the COM port at a time. Close <strong>Arduino IDE Serial Monitor</strong>, PlatformIO, Cura, or other flasher tabs, then release the port below.
+          <div class="fix-actions">
+            <button id="fixReleasePortBtn2" type="button" class="btn btn-primary btn-sm">Unlock / Disconnect Port</button>
+          </div>
+        </div>
+      </details>
+
+      <details class="fix-item">
+        <summary>4. ESP32 won&apos;t join router Wi-Fi in Step 3</summary>
+        <div class="fix-body">
+          ESP32 supports <strong>2.4 GHz Wi-Fi only</strong> (not 5 GHz-only SSIDs). Double-check password case sensitivity, click <strong>Scan Wi-Fi</strong> first, or connect directly to the device&apos;s fallback AP (<code>192.168.4.1</code>).
+          <div class="fix-actions">
+            <button id="fixJumpWifiBtn" type="button" class="btn btn-ghost btn-sm">Go to Wi-Fi Setup</button>
+          </div>
+        </div>
+      </details>
+
+      <details class="fix-item">
+        <summary>5. Relays / LEDs reset ESP32 or sensors show no reading</summary>
+        <div class="fix-body">
+          Never power relays or 5V WS2812B strips directly from the ESP32 3V3 pin or laptop USB alone. Feed them from a dedicated 5V PSU and tie <strong>PSU GND &harr; ESP32 GND</strong> together cleanly.
+          <div class="fix-actions">
+            <button id="fixJumpWiringBtn" type="button" class="btn btn-ghost btn-sm">Open Pinout &amp; Wiring Guide</button>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="support-contact-box">
+      <div>
+        <h4>Still stuck? Send your diagnostic log to Ahtesham Tech</h4>
+        <span style="font-size:12px;color:var(--tip-ink);">Automatically includes your selected firmware, variant, browser compatibility, and latest serial logs.</span>
+      </div>
+      <textarea id="supportIssueNote" placeholder="Describe what happened (e.g. which ESP32 board you have, error shown in log, or wiring question)..."></textarea>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <button id="supportWaBtn" type="button" class="btn btn-live btn-sm">
+          Send to WhatsApp Support (+91 81437 33099)
+        </button>
+        <button id="supportCopyDiagBtn" type="button" class="btn btn-ghost btn-sm">Copy Diagnostic Log</button>
+        <a href="/contact/" class="btn btn-ghost btn-sm">Contact Page</a>
+      </div>
+    </div>
+  </div>
+</div>
 
 <script type="module">
 import { ESPLoader, Transport } from './vendor/esptool-bundle.js';
@@ -2457,6 +2593,94 @@ $('monSendForm').onsubmit = async e => {
   appendMonitorText(`> ${val}\n`);
   $('monInput').value = '';
 };
+
+/* ================= TROUBLESHOOT & SUPPORT MODAL ================= */
+function openSupportModal() {
+  const ctxLine = $('supportCtxLine');
+  if (ctxLine && selectedFw) {
+    ctxLine.textContent = `Active project: ${selectedFw.name} (${selectedFw.version}) • Instant fixes or direct support.`;
+  }
+  $('supportModal').classList.add('open');
+}
+function closeSupportModal() {
+  $('supportModal').classList.remove('open');
+}
+function buildSupportDiagnosticText() {
+  const userNote = ($('supportIssueNote')?.value || '').trim();
+  const flashTail = ($('flashLog')?.textContent || '').trim().split('\n').slice(-10).join('\n');
+  const monTail = ($('monConsole')?.textContent || '').trim().split('\n').slice(-8).join('\n');
+  return [
+    `Project: ${selectedFw ? `${selectedFw.name} (${selectedFw.version})` : 'None selected'}`,
+    `Web Serial: ${hasWebSerial ? 'Supported' : 'Unsupported'} | Browser: ${navigator.userAgent.slice(0, 90)}`,
+    userNote ? `Issue: ${userNote}` : null,
+    flashTail ? `Flash Log:\n${flashTail}` : null,
+    monTail && !monTail.startsWith('Serial Monitor idle') ? `Monitor Tail:\n${monTail}` : null,
+  ].filter(Boolean).join('\n\n');
+}
+
+[$('openSupportNavBtn'), $('openSupportHeroBtn'), $('openSupportFlashBtn')].forEach(btn => {
+  if (btn) btn.addEventListener('click', openSupportModal);
+});
+if ($('closeSupportBtn')) $('closeSupportBtn').addEventListener('click', closeSupportModal);
+if ($('supportModal')) {
+  $('supportModal').addEventListener('click', e => {
+    if (e.target === $('supportModal')) closeSupportModal();
+  });
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeSupportModal();
+});
+
+async function releaseSerialResources() {
+  try { await stopMonitor(); } catch (_) {}
+  try {
+    if (activeTransport && typeof activeTransport.disconnect === 'function') await activeTransport.disconnect();
+  } catch (_) {}
+  try {
+    if (selectedPort && selectedPort.readable) {
+      if (selectedPort.close) await selectedPort.close();
+    }
+  } catch (_) {}
+  activeTransport = null;
+  selectedPort = null;
+  isFlashing = false;
+  if ($('portStatusTitle')) $('portStatusTitle').textContent = 'USB Port Released';
+  if ($('portStatusSub')) $('portStatusSub').textContent = 'Click "Select ESP32 Port" to reconnect cleanly';
+  updateButtonStates();
+  showToast('USB serial port released — ready to reconnect');
+}
+if ($('fixReleasePortBtn')) $('fixReleasePortBtn').addEventListener('click', releaseSerialResources);
+if ($('fixReleasePortBtn2')) $('fixReleasePortBtn2').addEventListener('click', releaseSerialResources);
+if ($('fixDropBaudBtn')) {
+  $('fixDropBaudBtn').addEventListener('click', () => {
+    $('flashBaud').value = '460800';
+    closeSupportModal();
+    showToast('Flash baud set to 460800 for stability');
+  });
+}
+if ($('fixJumpWifiBtn')) {
+  $('fixJumpWifiBtn').addEventListener('click', () => {
+    closeSupportModal();
+    $('step-monitor').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+}
+if ($('fixJumpWiringBtn')) {
+  $('fixJumpWiringBtn').addEventListener('click', () => {
+    closeSupportModal();
+    $('step-wiring').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+}
+if ($('supportCopyDiagBtn')) {
+  $('supportCopyDiagBtn').addEventListener('click', () => {
+    window._copyText(buildSupportDiagnosticText());
+  });
+}
+if ($('supportWaBtn')) {
+  $('supportWaBtn').addEventListener('click', () => {
+    const txt = `Hi Ahtesham Tech, I need help on the Web Flasher:\n\n${buildSupportDiagnosticText()}`;
+    window.open(`https://wa.me/918143733099?text=${encodeURIComponent(txt)}`, '_blank', 'noopener');
+  });
+}
 
 /* ================= INIT ================= */
 loadCatalog();
