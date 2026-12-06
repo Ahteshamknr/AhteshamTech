@@ -32,12 +32,28 @@
         "apIp": "192.168.4.1",
         "mdns": "http://ahteshamtech.local"
       },
-      "youtubeUrl": "https://www.youtube.com/@Ahtesham_Tech",
+      "youtubeUrl": "https://youtu.be/6ftR0Ung0dI",
       "parts": [
-        { "label": "Bootloader", "address": "0x1000",  "path": "./binaries/home-automation-v3/bootloader.bin" },
-        { "label": "Partitions", "address": "0x8000",  "path": "./binaries/home-automation-v3/partitions.bin" },
-        { "label": "Boot App0",  "address": "0xe000",  "path": "./binaries/home-automation-v3/boot_app0.bin" },
-        { "label": "Firmware",   "address": "0x10000", "path": "./binaries/home-automation-v3/firmware.bin" }
+        {
+          "label": "Bootloader",
+          "address": "0x1000",
+          "path": "./binaries/home-automation-v3/bootloader.bin"
+        },
+        {
+          "label": "Partitions",
+          "address": "0x8000",
+          "path": "./binaries/home-automation-v3/partitions.bin"
+        },
+        {
+          "label": "Boot App0",
+          "address": "0xe000",
+          "path": "./binaries/home-automation-v3/boot_app0.bin"
+        },
+        {
+          "label": "Firmware",
+          "address": "0x10000",
+          "path": "./binaries/home-automation-v3/firmware.bin"
+        }
       ],
       "variants": [
         {
@@ -50,10 +66,26 @@
           "recommended": true,
           "releaseNotes": "Fixed two-way ESP-NOW pairing & sync with WLED + 8-Ch Relays, immediate NVS link save, paced sync frames, unified 24-relay rearrange, PIR/IR-to-WLED triggers, Light/Dark theme, 3D switches & DHT11.",
           "parts": [
-            { "label": "Bootloader", "address": "0x1000",  "path": "./binaries/home-automation-v3/bootloader.bin" },
-            { "label": "Partitions", "address": "0x8000",  "path": "./binaries/home-automation-v3/partitions.bin" },
-            { "label": "Boot App0",  "address": "0xe000",  "path": "./binaries/home-automation-v3/boot_app0.bin" },
-            { "label": "Firmware",   "address": "0x10000", "path": "./binaries/home-automation-v3/firmware.bin" }
+            {
+              "label": "Bootloader",
+              "address": "0x1000",
+              "path": "./binaries/home-automation-v3/bootloader.bin"
+            },
+            {
+              "label": "Partitions",
+              "address": "0x8000",
+              "path": "./binaries/home-automation-v3/partitions.bin"
+            },
+            {
+              "label": "Boot App0",
+              "address": "0xe000",
+              "path": "./binaries/home-automation-v3/boot_app0.bin"
+            },
+            {
+              "label": "Firmware",
+              "address": "0x10000",
+              "path": "./binaries/home-automation-v3/firmware.bin"
+            }
           ]
         },
         {
@@ -75,10 +107,26 @@
           ],
           "releaseNotes": "Ideal for single-board 16-channel setups without ESP-NOW WLED pairing. Includes Dark Mode toggle, saved 16-relay drag-and-drop arrangement, 3D physical switches, timers, PIR, DHT11, and IR learning.",
           "parts": [
-            { "label": "Bootloader", "address": "0x1000",  "path": "./binaries/home-automation-v3/bootloader.bin" },
-            { "label": "Partitions", "address": "0x8000",  "path": "./binaries/home-automation-v3/partitions.bin" },
-            { "label": "Boot App0",  "address": "0xe000",  "path": "./binaries/home-automation-v3/boot_app0.bin" },
-            { "label": "Firmware",   "address": "0x10000", "path": "./binaries/home-automation-v3/variants/v3.0.2/firmware.bin" }
+            {
+              "label": "Bootloader",
+              "address": "0x1000",
+              "path": "./binaries/home-automation-v3/bootloader.bin"
+            },
+            {
+              "label": "Partitions",
+              "address": "0x8000",
+              "path": "./binaries/home-automation-v3/partitions.bin"
+            },
+            {
+              "label": "Boot App0",
+              "address": "0xe000",
+              "path": "./binaries/home-automation-v3/boot_app0.bin"
+            },
+            {
+              "label": "Firmware",
+              "address": "0x10000",
+              "path": "./binaries/home-automation-v3/variants/v3.0.2/firmware.bin"
+            }
           ]
         },
         {
@@ -100,10 +148,26 @@
           ],
           "releaseNotes": "Lightweight classic Light-theme interface (before Dark Mode, Rearrange, and ESP-NOW). Great if you prefer the original streamlined v3.0.1 layout.",
           "parts": [
-            { "label": "Bootloader", "address": "0x1000",  "path": "./binaries/home-automation-v3/bootloader.bin" },
-            { "label": "Partitions", "address": "0x8000",  "path": "./binaries/home-automation-v3/partitions.bin" },
-            { "label": "Boot App0",  "address": "0xe000",  "path": "./binaries/home-automation-v3/boot_app0.bin" },
-            { "label": "Firmware",   "address": "0x10000", "path": "./binaries/home-automation-v3/variants/v3.0.1/firmware.bin" }
+            {
+              "label": "Bootloader",
+              "address": "0x1000",
+              "path": "./binaries/home-automation-v3/bootloader.bin"
+            },
+            {
+              "label": "Partitions",
+              "address": "0x8000",
+              "path": "./binaries/home-automation-v3/partitions.bin"
+            },
+            {
+              "label": "Boot App0",
+              "address": "0xe000",
+              "path": "./binaries/home-automation-v3/boot_app0.bin"
+            },
+            {
+              "label": "Firmware",
+              "address": "0x10000",
+              "path": "./binaries/home-automation-v3/variants/v3.0.1/firmware.bin"
+            }
           ]
         }
       ],
@@ -120,51 +184,203 @@
             "title": "Relay Module #1 (Channels 1–8)",
             "subtitle": "External 5V PSU VCC + Common GND",
             "wide": false,
-            "monoCols": [1, 2, 3],
-            "columns": ["Channel", "Module Pin", "ESP32 Label", "GPIO"],
+            "monoCols": [
+              1,
+              2,
+              3
+            ],
+            "columns": [
+              "Channel",
+              "Module Pin",
+              "ESP32 Label",
+              "GPIO"
+            ],
             "rows": [
-              ["Relay 1",  "IN1", "D32", "GPIO 32"],
-              ["Relay 2",  "IN2", "D33", "GPIO 33"],
-              ["Relay 3",  "IN3", "D25", "GPIO 25"],
-              ["Relay 4",  "IN4", "D26", "GPIO 26"],
-              ["Relay 5",  "IN5", "D27", "GPIO 27"],
-              ["Relay 6",  "IN6", "D14", "GPIO 14"],
-              ["Relay 7",  "IN7", "D13", "GPIO 13"],
-              ["Relay 8",  "IN8", "D23", "GPIO 23"],
-              ["Power",    "VCC", "External 5V PSU (+5V)", "—"],
-              ["Ground",   "GND", "External 5V GND + ESP32 GND", "—"]
+              [
+                "Relay 1",
+                "IN1",
+                "D32",
+                "GPIO 32"
+              ],
+              [
+                "Relay 2",
+                "IN2",
+                "D33",
+                "GPIO 33"
+              ],
+              [
+                "Relay 3",
+                "IN3",
+                "D25",
+                "GPIO 25"
+              ],
+              [
+                "Relay 4",
+                "IN4",
+                "D26",
+                "GPIO 26"
+              ],
+              [
+                "Relay 5",
+                "IN5",
+                "D27",
+                "GPIO 27"
+              ],
+              [
+                "Relay 6",
+                "IN6",
+                "D14",
+                "GPIO 14"
+              ],
+              [
+                "Relay 7",
+                "IN7",
+                "D13",
+                "GPIO 13"
+              ],
+              [
+                "Relay 8",
+                "IN8",
+                "D23",
+                "GPIO 23"
+              ],
+              [
+                "Power",
+                "VCC",
+                "External 5V PSU (+5V)",
+                "—"
+              ],
+              [
+                "Ground",
+                "GND",
+                "External 5V GND + ESP32 GND",
+                "—"
+              ]
             ]
           },
           {
             "title": "Relay Module #2 (Channels 9–16)",
             "subtitle": "External 5V PSU VCC + Common GND",
             "wide": false,
-            "monoCols": [1, 2, 3],
-            "columns": ["Channel", "Module Pin", "ESP32 Label", "GPIO"],
+            "monoCols": [
+              1,
+              2,
+              3
+            ],
+            "columns": [
+              "Channel",
+              "Module Pin",
+              "ESP32 Label",
+              "GPIO"
+            ],
             "rows": [
-              ["Relay 9",  "IN1", "D22", "GPIO 22"],
-              ["Relay 10", "IN2", "D21", "GPIO 21"],
-              ["Relay 11", "IN3", "D19", "GPIO 19"],
-              ["Relay 12", "IN4", "D18", "GPIO 18"],
-              ["Relay 13", "IN5", "D5",  "GPIO 5"],
-              ["Relay 14", "IN6", "TX2", "GPIO 17"],
-              ["Relay 15", "IN7", "RX2", "GPIO 16"],
-              ["Relay 16", "IN8", "D15", "GPIO 15"],
-              ["Power",    "VCC", "External 5V PSU (+5V)", "—"],
-              ["Ground",   "GND", "External 5V GND + ESP32 GND", "—"]
+              [
+                "Relay 9",
+                "IN1",
+                "D22",
+                "GPIO 22"
+              ],
+              [
+                "Relay 10",
+                "IN2",
+                "D21",
+                "GPIO 21"
+              ],
+              [
+                "Relay 11",
+                "IN3",
+                "D19",
+                "GPIO 19"
+              ],
+              [
+                "Relay 12",
+                "IN4",
+                "D18",
+                "GPIO 18"
+              ],
+              [
+                "Relay 13",
+                "IN5",
+                "D5",
+                "GPIO 5"
+              ],
+              [
+                "Relay 14",
+                "IN6",
+                "TX2",
+                "GPIO 17"
+              ],
+              [
+                "Relay 15",
+                "IN7",
+                "RX2",
+                "GPIO 16"
+              ],
+              [
+                "Relay 16",
+                "IN8",
+                "D15",
+                "GPIO 15"
+              ],
+              [
+                "Power",
+                "VCC",
+                "External 5V PSU (+5V)",
+                "—"
+              ],
+              [
+                "Ground",
+                "GND",
+                "External 5V GND + ESP32 GND",
+                "—"
+              ]
             ]
           },
           {
             "title": "Sensors (DHT11, Dual HC-SR501 PIR & HX1838 IR)",
             "subtitle": "Full-width sensor pin map — check 3.3V vs 5V power pins carefully",
             "wide": true,
-            "monoCols": [1, 2, 3],
-            "columns": ["Sensor Module", "Power (VCC)", "Ground (GND)", "Signal / Data Pin", "Wiring & Tuning Notes"],
+            "monoCols": [
+              1,
+              2,
+              3
+            ],
+            "columns": [
+              "Sensor Module",
+              "Power (VCC)",
+              "Ground (GND)",
+              "Signal / Data Pin",
+              "Wiring & Tuning Notes"
+            ],
             "rows": [
-              ["DHT11 Temp & Humidity", "3V3 (ESP32)", "GND", "D4 (GPIO 4)", "Powering from 3.3V keeps DATA safe. Bare 4-pin sensors need a 4.7k–10k pull-up resistor to 3V3."],
-              ["PIR 1 (HC-SR501)", "5V (VIN)", "GND", "D34 (GPIO 34)", "Needs 5V VCC for onboard regulator; outputs 3.3V safely. Turn delay pot (Tx) to min (~3s) and set jumper to H."],
-              ["PIR 2 (HC-SR501)", "5V (VIN)", "GND", "D35 (GPIO 35)", "Input-only GPIO 35. Keep jumper on H (repeatable trigger) so dashboard motion hold timer manages duration."],
-              ["HX1838 / VS1838 IR", "3V3 (ESP32)", "GND", "VP (GPIO 36)", "Power from 3.3V. Bare 3-leg VS1838B sensors without a PCB require a 10k pull-up resistor from SIGNAL to 3V3."]
+              [
+                "DHT11 Temp & Humidity",
+                "3V3 (ESP32)",
+                "GND",
+                "D4 (GPIO 4)",
+                "Powering from 3.3V keeps DATA safe. Bare 4-pin sensors need a 4.7k–10k pull-up resistor to 3V3."
+              ],
+              [
+                "PIR 1 (HC-SR501)",
+                "5V (VIN)",
+                "GND",
+                "D34 (GPIO 34)",
+                "Needs 5V VCC for onboard regulator; outputs 3.3V safely. Turn delay pot (Tx) to min (~3s) and set jumper to H."
+              ],
+              [
+                "PIR 2 (HC-SR501)",
+                "5V (VIN)",
+                "GND",
+                "D35 (GPIO 35)",
+                "Input-only GPIO 35. Keep jumper on H (repeatable trigger) so dashboard motion hold timer manages duration."
+              ],
+              [
+                "HX1838 / VS1838 IR",
+                "3V3 (ESP32)",
+                "GND",
+                "VP (GPIO 36)",
+                "Power from 3.3V. Bare 3-leg VS1838B sensors without a PCB require a 10k pull-up resistor from SIGNAL to 3V3."
+              ]
             ]
           }
         ],
@@ -172,7 +388,45 @@
           "Standard 8-channel 5V optocoupler relay boards are Active-LOW (default in firmware). Use Reverse Logic per channel in the dashboard if any relay is Active-HIGH or wired NC.",
           "After flashing, set your home Wi-Fi right in Step 4 over USB (or connect to Hotspot 'AhteshamTech-Home-v3' at 192.168.4.1 / http://ahteshamtech.local)."
         ]
-      }
+      },
+      "buyComponents": [
+        {
+          "name": "ESP32 Development Board (30-Pin)",
+          "qty": "1×",
+          "url": "https://quartzcomponents.com/products/esp32-30-pin-development-board-with-wi-fi-and-bluetooth?sca_ref=12737915.dT0CQbNi0v",
+          "note": "Recommended 30-pin controller for GPIO mapping"
+        },
+        {
+          "name": "ESP32S 38-Pin Development Board",
+          "qty": "1× (Alt)",
+          "url": "https://quartzcomponents.com/products/esp32-development-board-wifi-bluetooth?sca_ref=12737915.dT0CQbNi0v",
+          "note": "38-pin ESP32S compatible alternative"
+        },
+        {
+          "name": "8-Channel 5V Relay Module (Optocoupler)",
+          "qty": "2×",
+          "url": "https://quartzcomponents.com/products/8-channel-5v-relay-module-with-optocoupler?sca_ref=12737915.dT0CQbNi0v",
+          "note": "16 channels total (CH 1–8 & CH 9–16)"
+        },
+        {
+          "name": "DHT11 Temp & Humidity Sensor",
+          "qty": "1×",
+          "url": "https://quartzcomponents.com/products/dht11-temperature-humidity-sensor-module?sca_ref=12737915.dT0CQbNi0v",
+          "note": "Connected to GPIO 4 (3.3V powered)"
+        },
+        {
+          "name": "HC-SR501 PIR Motion Sensor",
+          "qty": "2×",
+          "url": "https://quartzcomponents.com/products/hc-sr501-pir-sensor?sca_ref=12737915.dT0CQbNi0v",
+          "note": "Dual motion zones on GPIO 34 & GPIO 35"
+        },
+        {
+          "name": "HX1838 / VS1838 IR Receiver + Remote",
+          "qty": "1×",
+          "url": "https://quartzcomponents.com/products/hx1838-vs1838-nec-infrared-ir-remote-control-sensor-module-for-arduino?sca_ref=12737915.dT0CQbNi0v",
+          "note": "NEC IR learning sensor on VP / GPIO 36"
+        }
+      ]
     },
     {
       "id": "home-automation-v1-energy",
@@ -207,10 +461,26 @@
       },
       "youtubeUrl": "https://www.youtube.com/@Ahtesham_Tech",
       "parts": [
-        { "label": "Bootloader", "address": "0x1000",  "path": "./binaries/home-automation-v1-energy/bootloader.bin" },
-        { "label": "Partitions", "address": "0x8000",  "path": "./binaries/home-automation-v1-energy/partitions.bin" },
-        { "label": "Boot App0",  "address": "0xe000",  "path": "./binaries/home-automation-v1-energy/boot_app0.bin" },
-        { "label": "Firmware",   "address": "0x10000", "path": "./binaries/home-automation-v1-energy/firmware.bin" }
+        {
+          "label": "Bootloader",
+          "address": "0x1000",
+          "path": "./binaries/home-automation-v1-energy/bootloader.bin"
+        },
+        {
+          "label": "Partitions",
+          "address": "0x8000",
+          "path": "./binaries/home-automation-v1-energy/partitions.bin"
+        },
+        {
+          "label": "Boot App0",
+          "address": "0xe000",
+          "path": "./binaries/home-automation-v1-energy/boot_app0.bin"
+        },
+        {
+          "label": "Firmware",
+          "address": "0x10000",
+          "path": "./binaries/home-automation-v1-energy/firmware.bin"
+        }
       ],
       "variants": [
         {
@@ -234,10 +504,26 @@
           ],
           "releaseNotes": "Fixed cycle-start & cumulative energy zeroing: setting Cycle Start Meter Reading = 0 and Opening = 0 (or clicking Start New Cycle at 0.000 kWh) now resets PZEM hardware (Modbus 0x42) and cumulative/daily/monthly counters cleanly to 0.000 kWh instead of counting prior PZEM lifetime accumulation.",
           "parts": [
-            { "label": "Bootloader", "address": "0x1000",  "path": "./binaries/home-automation-v1-energy/variants/v1.2.0-8ch/bootloader.bin" },
-            { "label": "Partitions", "address": "0x8000",  "path": "./binaries/home-automation-v1-energy/variants/v1.2.0-8ch/partitions.bin" },
-            { "label": "Boot App0",  "address": "0xe000",  "path": "./binaries/home-automation-v1-energy/variants/v1.2.0-8ch/boot_app0.bin" },
-            { "label": "Firmware",   "address": "0x10000", "path": "./binaries/home-automation-v1-energy/variants/v1.2.0-8ch/firmware.bin" }
+            {
+              "label": "Bootloader",
+              "address": "0x1000",
+              "path": "./binaries/home-automation-v1-energy/variants/v1.2.0-8ch/bootloader.bin"
+            },
+            {
+              "label": "Partitions",
+              "address": "0x8000",
+              "path": "./binaries/home-automation-v1-energy/variants/v1.2.0-8ch/partitions.bin"
+            },
+            {
+              "label": "Boot App0",
+              "address": "0xe000",
+              "path": "./binaries/home-automation-v1-energy/variants/v1.2.0-8ch/boot_app0.bin"
+            },
+            {
+              "label": "Firmware",
+              "address": "0x10000",
+              "path": "./binaries/home-automation-v1-energy/variants/v1.2.0-8ch/firmware.bin"
+            }
           ],
           "wiring": {
             "warnings": [
@@ -251,31 +537,118 @@
                 "title": "Relay Module #1 (Channels 1–8)",
                 "subtitle": "External 5V SMPS/PSU VCC + Common GND (Strapping pins GPIO 12 & GPIO 0 unused)",
                 "wide": false,
-                "monoCols": [1, 2, 3],
-                "columns": ["Channel", "Module Pin", "ESP32 Label", "GPIO"],
+                "monoCols": [
+                  1,
+                  2,
+                  3
+                ],
+                "columns": [
+                  "Channel",
+                  "Module Pin",
+                  "ESP32 Label",
+                  "GPIO"
+                ],
                 "rows": [
-                  ["Relay 1", "IN1", "D13", "GPIO 13"],
-                  ["Relay 2", "IN2", "D14", "GPIO 14"],
-                  ["Relay 3", "IN3", "D18", "GPIO 18"],
-                  ["Relay 4", "IN4", "D19", "GPIO 19"],
-                  ["Relay 5", "IN5", "D21", "GPIO 21"],
-                  ["Relay 6", "IN6", "D22", "GPIO 22"],
-                  ["Relay 7", "IN7", "D23", "GPIO 23"],
-                  ["Relay 8", "IN8", "D25", "GPIO 25"],
-                  ["Power",   "VCC", "External 5V SMPS (+5V)", "—"],
-                  ["Ground",  "GND", "External 5V GND + ESP32 GND", "—"]
+                  [
+                    "Relay 1",
+                    "IN1",
+                    "D13",
+                    "GPIO 13"
+                  ],
+                  [
+                    "Relay 2",
+                    "IN2",
+                    "D14",
+                    "GPIO 14"
+                  ],
+                  [
+                    "Relay 3",
+                    "IN3",
+                    "D18",
+                    "GPIO 18"
+                  ],
+                  [
+                    "Relay 4",
+                    "IN4",
+                    "D19",
+                    "GPIO 19"
+                  ],
+                  [
+                    "Relay 5",
+                    "IN5",
+                    "D21",
+                    "GPIO 21"
+                  ],
+                  [
+                    "Relay 6",
+                    "IN6",
+                    "D22",
+                    "GPIO 22"
+                  ],
+                  [
+                    "Relay 7",
+                    "IN7",
+                    "D23",
+                    "GPIO 23"
+                  ],
+                  [
+                    "Relay 8",
+                    "IN8",
+                    "D25",
+                    "GPIO 25"
+                  ],
+                  [
+                    "Power",
+                    "VCC",
+                    "External 5V SMPS (+5V)",
+                    "—"
+                  ],
+                  [
+                    "Ground",
+                    "GND",
+                    "External 5V GND + ESP32 GND",
+                    "—"
+                  ]
                 ]
               },
               {
                 "title": "PZEM-004T v4.0 Energy Meter & Sensors (No PIR)",
                 "subtitle": "UART2 @ 9600 baud + DHT22 & HX1838 IR",
                 "wide": true,
-                "monoCols": [1, 2, 3],
-                "columns": ["Module / Sensor", "Power (VCC)", "Ground (GND)", "Signal / UART Pins", "Wiring & Config Notes"],
+                "monoCols": [
+                  1,
+                  2,
+                  3
+                ],
+                "columns": [
+                  "Module / Sensor",
+                  "Power (VCC)",
+                  "Ground (GND)",
+                  "Signal / UART Pins",
+                  "Wiring & Config Notes"
+                ],
                 "rows": [
-                  ["PZEM-004T v4.0", "5V (TTL side)", "GND", "RX2=GPIO 16, TX2=GPIO 17", "Connect PZEM TX -> GPIO 16 (via 3.3V divider/shifter) and PZEM RX <- GPIO 17. Default Modbus address 0xF8."],
-                  ["DHT22 Temp & Humidity", "3V3 (ESP32)", "GND", "D4 (GPIO 4)", "Firmware configured for DHT22. Bare 4-pin sensors need a 4.7k–10k pull-up to 3V3."],
-                  ["HX1838 / VS1838 IR", "3V3 (ESP32)", "GND", "D27 (GPIO 27)", "Power from 3V3. Bare 3-pin VS1838B receivers need a 10k pull-up resistor from SIGNAL to 3V3."]
+                  [
+                    "PZEM-004T v4.0",
+                    "5V (TTL side)",
+                    "GND",
+                    "RX2=GPIO 16, TX2=GPIO 17",
+                    "Connect PZEM TX -> GPIO 16 (via 3.3V divider/shifter) and PZEM RX <- GPIO 17. Default Modbus address 0xF8."
+                  ],
+                  [
+                    "DHT22 Temp & Humidity",
+                    "3V3 (ESP32)",
+                    "GND",
+                    "D4 (GPIO 4)",
+                    "Firmware configured for DHT22. Bare 4-pin sensors need a 4.7k–10k pull-up to 3V3."
+                  ],
+                  [
+                    "HX1838 / VS1838 IR",
+                    "3V3 (ESP32)",
+                    "GND",
+                    "D27 (GPIO 27)",
+                    "Power from 3V3. Bare 3-pin VS1838B receivers need a 10k pull-up resistor from SIGNAL to 3V3."
+                  ]
                 ]
               }
             ],
@@ -283,7 +656,33 @@
               "Standard optocoupler 8-channel 5V relay boards are Active-LOW (default). Toggle Reverse Logic per relay in the dashboard if your relay is Active-HIGH.",
               "After flashing, configure Wi-Fi in Step 3 over USB Serial (AT+SCAN / AT+CONNECT), or connect to hotspot 'AHTESHAM TECH HOME AUTOMATION' (pass: AhteshamHomeV1) at http://192.168.4.1 or http://ahtesham.local."
             ]
-          }
+          },
+          "buyComponents": [
+            {
+              "name": "ESP32 Development Board (30-Pin)",
+              "qty": "1×",
+              "url": "https://quartzcomponents.com/products/esp32-30-pin-development-board-with-wi-fi-and-bluetooth?sca_ref=12737915.dT0CQbNi0v",
+              "note": "Main ESP32 Wi-Fi controller"
+            },
+            {
+              "name": "ESP32S 38-Pin Development Board",
+              "qty": "1× (Alt)",
+              "url": "https://quartzcomponents.com/products/esp32-development-board-wifi-bluetooth?sca_ref=12737915.dT0CQbNi0v",
+              "note": "Compatible 38-pin ESP32S alternative"
+            },
+            {
+              "name": "8-Channel 5V Relay Module (Optocoupler)",
+              "qty": "1×",
+              "url": "https://quartzcomponents.com/products/8-channel-5v-relay-module-with-optocoupler?sca_ref=12737915.dT0CQbNi0v",
+              "note": "8-Ch edition uses 1 relay module (pair w/ PZEM-004T & DHT22)"
+            },
+            {
+              "name": "HX1838 / VS1838 IR Receiver + Remote",
+              "qty": "1×",
+              "url": "https://quartzcomponents.com/products/hx1838-vs1838-nec-infrared-ir-remote-control-sensor-module-for-arduino?sca_ref=12737915.dT0CQbNi0v",
+              "note": "IR remote control receiver on GPIO 27 (no PIR needed)"
+            }
+          ]
         },
         {
           "id": "v1.1.0",
@@ -295,10 +694,26 @@
           "recommended": false,
           "releaseNotes": "16-channel build driving two 8-Ch relay modules plus HC-SR501 PIR motion automation on GPIO 34, updated with clean 0.000 kWh PZEM & billing cycle zeroing.",
           "parts": [
-            { "label": "Bootloader", "address": "0x1000",  "path": "./binaries/home-automation-v1-energy/bootloader.bin" },
-            { "label": "Partitions", "address": "0x8000",  "path": "./binaries/home-automation-v1-energy/partitions.bin" },
-            { "label": "Boot App0",  "address": "0xe000",  "path": "./binaries/home-automation-v1-energy/boot_app0.bin" },
-            { "label": "Firmware",   "address": "0x10000", "path": "./binaries/home-automation-v1-energy/firmware.bin" }
+            {
+              "label": "Bootloader",
+              "address": "0x1000",
+              "path": "./binaries/home-automation-v1-energy/bootloader.bin"
+            },
+            {
+              "label": "Partitions",
+              "address": "0x8000",
+              "path": "./binaries/home-automation-v1-energy/partitions.bin"
+            },
+            {
+              "label": "Boot App0",
+              "address": "0xe000",
+              "path": "./binaries/home-automation-v1-energy/boot_app0.bin"
+            },
+            {
+              "label": "Firmware",
+              "address": "0x10000",
+              "path": "./binaries/home-automation-v1-energy/firmware.bin"
+            }
           ]
         }
       ],
@@ -315,51 +730,203 @@
             "title": "Relay Module #1 (Channels 1–8)",
             "subtitle": "External 5V SMPS/PSU VCC + Common GND",
             "wide": false,
-            "monoCols": [1, 2, 3],
-            "columns": ["Channel", "Module Pin", "ESP32 Label", "GPIO"],
+            "monoCols": [
+              1,
+              2,
+              3
+            ],
+            "columns": [
+              "Channel",
+              "Module Pin",
+              "ESP32 Label",
+              "GPIO"
+            ],
             "rows": [
-              ["Relay 1", "IN1", "D13", "GPIO 13"],
-              ["Relay 2", "IN2", "D14", "GPIO 14"],
-              ["Relay 3", "IN3", "D18", "GPIO 18"],
-              ["Relay 4", "IN4", "D19", "GPIO 19"],
-              ["Relay 5", "IN5", "D21", "GPIO 21"],
-              ["Relay 6", "IN6", "D22", "GPIO 22"],
-              ["Relay 7", "IN7", "D23", "GPIO 23"],
-              ["Relay 8", "IN8", "D25", "GPIO 25"],
-              ["Power",   "VCC", "External 5V SMPS (+5V)", "—"],
-              ["Ground",  "GND", "External 5V GND + ESP32 GND", "—"]
+              [
+                "Relay 1",
+                "IN1",
+                "D13",
+                "GPIO 13"
+              ],
+              [
+                "Relay 2",
+                "IN2",
+                "D14",
+                "GPIO 14"
+              ],
+              [
+                "Relay 3",
+                "IN3",
+                "D18",
+                "GPIO 18"
+              ],
+              [
+                "Relay 4",
+                "IN4",
+                "D19",
+                "GPIO 19"
+              ],
+              [
+                "Relay 5",
+                "IN5",
+                "D21",
+                "GPIO 21"
+              ],
+              [
+                "Relay 6",
+                "IN6",
+                "D22",
+                "GPIO 22"
+              ],
+              [
+                "Relay 7",
+                "IN7",
+                "D23",
+                "GPIO 23"
+              ],
+              [
+                "Relay 8",
+                "IN8",
+                "D25",
+                "GPIO 25"
+              ],
+              [
+                "Power",
+                "VCC",
+                "External 5V SMPS (+5V)",
+                "—"
+              ],
+              [
+                "Ground",
+                "GND",
+                "External 5V GND + ESP32 GND",
+                "—"
+              ]
             ]
           },
           {
             "title": "Relay Module #2 (Channels 9–16)",
             "subtitle": "External 5V SMPS/PSU VCC + Common GND",
             "wide": false,
-            "monoCols": [1, 2, 3],
-            "columns": ["Channel", "Module Pin", "ESP32 Label", "GPIO"],
+            "monoCols": [
+              1,
+              2,
+              3
+            ],
+            "columns": [
+              "Channel",
+              "Module Pin",
+              "ESP32 Label",
+              "GPIO"
+            ],
             "rows": [
-              ["Relay 9",  "IN1", "D26", "GPIO 26"],
-              ["Relay 10", "IN2", "D32", "GPIO 32"],
-              ["Relay 11", "IN3", "D33", "GPIO 33"],
-              ["Relay 12", "IN4", "D2",  "GPIO 2"],
-              ["Relay 13", "IN5", "D5",  "GPIO 5"],
-              ["Relay 14", "IN6", "D12", "GPIO 12 (MTDI*)"],
-              ["Relay 15", "IN7", "D15", "GPIO 15"],
-              ["Relay 16", "IN8", "D0 / BOOT", "GPIO 0 (BOOT*)"],
-              ["Power",    "VCC", "External 5V SMPS (+5V)", "—"],
-              ["Ground",   "GND", "External 5V GND + ESP32 GND", "—"]
+              [
+                "Relay 9",
+                "IN1",
+                "D26",
+                "GPIO 26"
+              ],
+              [
+                "Relay 10",
+                "IN2",
+                "D32",
+                "GPIO 32"
+              ],
+              [
+                "Relay 11",
+                "IN3",
+                "D33",
+                "GPIO 33"
+              ],
+              [
+                "Relay 12",
+                "IN4",
+                "D2",
+                "GPIO 2"
+              ],
+              [
+                "Relay 13",
+                "IN5",
+                "D5",
+                "GPIO 5"
+              ],
+              [
+                "Relay 14",
+                "IN6",
+                "D12",
+                "GPIO 12 (MTDI*)"
+              ],
+              [
+                "Relay 15",
+                "IN7",
+                "D15",
+                "GPIO 15"
+              ],
+              [
+                "Relay 16",
+                "IN8",
+                "D0 / BOOT",
+                "GPIO 0 (BOOT*)"
+              ],
+              [
+                "Power",
+                "VCC",
+                "External 5V SMPS (+5V)",
+                "—"
+              ],
+              [
+                "Ground",
+                "GND",
+                "External 5V GND + ESP32 GND",
+                "—"
+              ]
             ]
           },
           {
             "title": "PZEM-004T v4.0 Energy Meter & Sensors",
             "subtitle": "UART2 @ 9600 baud + DHT22, HC-SR501 PIR & HX1838 IR",
             "wide": true,
-            "monoCols": [1, 2, 3],
-            "columns": ["Module / Sensor", "Power (VCC)", "Ground (GND)", "Signal / UART Pins", "Wiring & Config Notes"],
+            "monoCols": [
+              1,
+              2,
+              3
+            ],
+            "columns": [
+              "Module / Sensor",
+              "Power (VCC)",
+              "Ground (GND)",
+              "Signal / UART Pins",
+              "Wiring & Config Notes"
+            ],
             "rows": [
-              ["PZEM-004T v4.0", "5V (TTL side)", "GND", "RX2=GPIO 16, TX2=GPIO 17", "Connect PZEM TX -> GPIO 16 (via 3.3V divider/shifter) and PZEM RX <- GPIO 17. Default Modbus address 0xF8."],
-              ["DHT22 Temp & Humidity", "3V3 (ESP32)", "GND", "D4 (GPIO 4)", "Firmware configured for DHT22 (not DHT11). Bare 4-pin sensors require a 4.7k–10k pull-up to 3V3."],
-              ["HC-SR501 PIR Motion", "5V (VIN)", "GND", "D34 (GPIO 34)", "Input-only GPIO 34. Power module at 5V; signal output is 3.3V safe. Set jumper to H and delay pot to minimum."],
-              ["HX1838 / VS1838 IR", "3V3 (ESP32)", "GND", "D27 (GPIO 27)", "Power from 3V3. Bare 3-pin VS1838B sensors without PCB need a 10k pull-up resistor from SIGNAL to 3V3."]
+              [
+                "PZEM-004T v4.0",
+                "5V (TTL side)",
+                "GND",
+                "RX2=GPIO 16, TX2=GPIO 17",
+                "Connect PZEM TX -> GPIO 16 (via 3.3V divider/shifter) and PZEM RX <- GPIO 17. Default Modbus address 0xF8."
+              ],
+              [
+                "DHT22 Temp & Humidity",
+                "3V3 (ESP32)",
+                "GND",
+                "D4 (GPIO 4)",
+                "Firmware configured for DHT22 (not DHT11). Bare 4-pin sensors require a 4.7k–10k pull-up to 3V3."
+              ],
+              [
+                "HC-SR501 PIR Motion",
+                "5V (VIN)",
+                "GND",
+                "D34 (GPIO 34)",
+                "Input-only GPIO 34. Power module at 5V; signal output is 3.3V safe. Set jumper to H and delay pot to minimum."
+              ],
+              [
+                "HX1838 / VS1838 IR",
+                "3V3 (ESP32)",
+                "GND",
+                "D27 (GPIO 27)",
+                "Power from 3V3. Bare 3-pin VS1838B sensors without PCB need a 10k pull-up resistor from SIGNAL to 3V3."
+              ]
             ]
           }
         ],
@@ -367,7 +934,39 @@
           "Standard optocoupler 8-channel 5V relay boards are Active-LOW (default in firmware). Toggle Reverse Logic in Settings / Per-Relay Config if your board is Active-HIGH.",
           "After flashing, configure your Wi-Fi directly in Step 3 via USB Serial (AT+SCAN / AT+CONNECT), or connect to hotspot 'AHTESHAM TECH HOME AUTOMATION' (pass: AhteshamHomeV1) at http://192.168.4.1 or http://ahtesham.local."
         ]
-      }
+      },
+      "buyComponents": [
+        {
+          "name": "ESP32 Development Board (30-Pin)",
+          "qty": "1×",
+          "url": "https://quartzcomponents.com/products/esp32-30-pin-development-board-with-wi-fi-and-bluetooth?sca_ref=12737915.dT0CQbNi0v",
+          "note": "Main ESP32 Wi-Fi controller"
+        },
+        {
+          "name": "ESP32S 38-Pin Development Board",
+          "qty": "1× (Alt)",
+          "url": "https://quartzcomponents.com/products/esp32-development-board-wifi-bluetooth?sca_ref=12737915.dT0CQbNi0v",
+          "note": "38-pin ESP32S exposes GPIO 0 pin header cleanly for CH16"
+        },
+        {
+          "name": "8-Channel 5V Relay Module (Optocoupler)",
+          "qty": "2×",
+          "url": "https://quartzcomponents.com/products/8-channel-5v-relay-module-with-optocoupler?sca_ref=12737915.dT0CQbNi0v",
+          "note": "16 channels total on 16-Ch edition (pair w/ PZEM-004T & DHT22)"
+        },
+        {
+          "name": "HC-SR501 PIR Motion Sensor",
+          "qty": "1×",
+          "url": "https://quartzcomponents.com/products/hc-sr501-pir-sensor?sca_ref=12737915.dT0CQbNi0v",
+          "note": "HC-SR501 motion automation on GPIO 34"
+        },
+        {
+          "name": "HX1838 / VS1838 IR Receiver + Remote",
+          "qty": "1×",
+          "url": "https://quartzcomponents.com/products/hx1838-vs1838-nec-infrared-ir-remote-control-sensor-module-for-arduino?sca_ref=12737915.dT0CQbNi0v",
+          "note": "IR remote control receiver on GPIO 27"
+        }
+      ]
     },
     {
       "id": "wled-8-relay",
@@ -400,10 +999,26 @@
       },
       "youtubeUrl": "https://www.youtube.com/@Ahtesham_Tech",
       "parts": [
-        { "label": "Bootloader", "address": "0x1000",  "path": "./binaries/wled-8-relay/bootloader.bin" },
-        { "label": "Partitions", "address": "0x8000",  "path": "./binaries/wled-8-relay/partitions.bin" },
-        { "label": "Boot App0",  "address": "0xe000",  "path": "./binaries/wled-8-relay/boot_app0.bin" },
-        { "label": "Firmware",   "address": "0x10000", "path": "./binaries/wled-8-relay/firmware.bin" }
+        {
+          "label": "Bootloader",
+          "address": "0x1000",
+          "path": "./binaries/wled-8-relay/bootloader.bin"
+        },
+        {
+          "label": "Partitions",
+          "address": "0x8000",
+          "path": "./binaries/wled-8-relay/partitions.bin"
+        },
+        {
+          "label": "Boot App0",
+          "address": "0xe000",
+          "path": "./binaries/wled-8-relay/boot_app0.bin"
+        },
+        {
+          "label": "Firmware",
+          "address": "0x10000",
+          "path": "./binaries/wled-8-relay/firmware.bin"
+        }
       ],
       "variants": [
         {
@@ -416,10 +1031,26 @@
           "recommended": true,
           "releaseNotes": "Full WLED v0.15.5 + 8-Ch Relays with fixed two-way ESP-NOW linking to HA v3, synced 24-relay rearrange, streaming JSON API, Reverse Logic, Follow-WLED & Dark mode.",
           "parts": [
-            { "label": "Bootloader", "address": "0x1000",  "path": "./binaries/wled-8-relay/bootloader.bin" },
-            { "label": "Partitions", "address": "0x8000",  "path": "./binaries/wled-8-relay/partitions.bin" },
-            { "label": "Boot App0",  "address": "0xe000",  "path": "./binaries/wled-8-relay/boot_app0.bin" },
-            { "label": "Firmware",   "address": "0x10000", "path": "./binaries/wled-8-relay/firmware.bin" }
+            {
+              "label": "Bootloader",
+              "address": "0x1000",
+              "path": "./binaries/wled-8-relay/bootloader.bin"
+            },
+            {
+              "label": "Partitions",
+              "address": "0x8000",
+              "path": "./binaries/wled-8-relay/partitions.bin"
+            },
+            {
+              "label": "Boot App0",
+              "address": "0xe000",
+              "path": "./binaries/wled-8-relay/boot_app0.bin"
+            },
+            {
+              "label": "Firmware",
+              "address": "0x10000",
+              "path": "./binaries/wled-8-relay/firmware.bin"
+            }
           ]
         },
         {
@@ -441,10 +1072,26 @@
           ],
           "releaseNotes": "Use this standalone release if you run a single WLED + 8-relay controller without pairing a second Home Automation v3 board over ESP-NOW.",
           "parts": [
-            { "label": "Bootloader", "address": "0x1000",  "path": "./binaries/wled-8-relay/bootloader.bin" },
-            { "label": "Partitions", "address": "0x8000",  "path": "./binaries/wled-8-relay/partitions.bin" },
-            { "label": "Boot App0",  "address": "0xe000",  "path": "./binaries/wled-8-relay/boot_app0.bin" },
-            { "label": "Firmware",   "address": "0x10000", "path": "./binaries/wled-8-relay/variants/v0.15.5-r1/firmware.bin" }
+            {
+              "label": "Bootloader",
+              "address": "0x1000",
+              "path": "./binaries/wled-8-relay/bootloader.bin"
+            },
+            {
+              "label": "Partitions",
+              "address": "0x8000",
+              "path": "./binaries/wled-8-relay/partitions.bin"
+            },
+            {
+              "label": "Boot App0",
+              "address": "0xe000",
+              "path": "./binaries/wled-8-relay/boot_app0.bin"
+            },
+            {
+              "label": "Firmware",
+              "address": "0x10000",
+              "path": "./binaries/wled-8-relay/variants/v0.15.5-r1/firmware.bin"
+            }
           ]
         }
       ],
@@ -460,32 +1107,120 @@
             "title": "8-Channel 5V Relay Module (Relays 1–8)",
             "subtitle": "External 5V PSU VCC + Common GND (Matches HA v3 Module #1)",
             "wide": false,
-            "monoCols": [1, 2, 3],
-            "columns": ["Channel", "Module Pin", "ESP32 Label", "GPIO"],
+            "monoCols": [
+              1,
+              2,
+              3
+            ],
+            "columns": [
+              "Channel",
+              "Module Pin",
+              "ESP32 Label",
+              "GPIO"
+            ],
             "rows": [
-              ["Relay 1",  "IN1", "D32", "GPIO 32"],
-              ["Relay 2",  "IN2", "D33", "GPIO 33"],
-              ["Relay 3",  "IN3", "D25", "GPIO 25"],
-              ["Relay 4",  "IN4", "D26", "GPIO 26"],
-              ["Relay 5",  "IN5", "D27", "GPIO 27"],
-              ["Relay 6",  "IN6", "D14", "GPIO 14"],
-              ["Relay 7",  "IN7", "D13", "GPIO 13"],
-              ["Relay 8",  "IN8", "D23", "GPIO 23"],
-              ["Power",    "VCC", "External 5V PSU (+5V)", "—"],
-              ["Ground",   "GND", "External 5V GND + ESP32 GND", "—"]
+              [
+                "Relay 1",
+                "IN1",
+                "D32",
+                "GPIO 32"
+              ],
+              [
+                "Relay 2",
+                "IN2",
+                "D33",
+                "GPIO 33"
+              ],
+              [
+                "Relay 3",
+                "IN3",
+                "D25",
+                "GPIO 25"
+              ],
+              [
+                "Relay 4",
+                "IN4",
+                "D26",
+                "GPIO 26"
+              ],
+              [
+                "Relay 5",
+                "IN5",
+                "D27",
+                "GPIO 27"
+              ],
+              [
+                "Relay 6",
+                "IN6",
+                "D14",
+                "GPIO 14"
+              ],
+              [
+                "Relay 7",
+                "IN7",
+                "D13",
+                "GPIO 13"
+              ],
+              [
+                "Relay 8",
+                "IN8",
+                "D23",
+                "GPIO 23"
+              ],
+              [
+                "Power",
+                "VCC",
+                "External 5V PSU (+5V)",
+                "—"
+              ],
+              [
+                "Ground",
+                "GND",
+                "External 5V GND + ESP32 GND",
+                "—"
+              ]
             ]
           },
           {
             "title": "WLED Addressable LED Strip & Expansion",
             "subtitle": "Configurable inside WLED Config -> LED Preferences",
             "wide": false,
-            "monoCols": [1, 2, 3],
-            "columns": ["Function", "Connection", "ESP32 Pin", "Notes"],
+            "monoCols": [
+              1,
+              2,
+              3
+            ],
+            "columns": [
+              "Function",
+              "Connection",
+              "ESP32 Pin",
+              "Notes"
+            ],
             "rows": [
-              ["Primary LED Strip", "DIN (via 330Ω)", "GPIO 16 (RX2)", "Default WLED output (WS2812B, SK6812, etc.)"],
-              ["LED Strip Power", "+5V / GND", "External 5V PSU", "Tie LED PSU GND directly to ESP32 GND"],
-              ["2nd Strip / Mic / IR", "Signal", "GPIO 17, 4, 21, 22, 34, 35", "Left unallocated for WLED peripherals"],
-              ["Relay Control UI", "HTTP", "/u or /relays", "Tap 'Relays' in WLED navbar or Info panel"]
+              [
+                "Primary LED Strip",
+                "DIN (via 330Ω)",
+                "GPIO 16 (RX2)",
+                "Default WLED output (WS2812B, SK6812, etc.)"
+              ],
+              [
+                "LED Strip Power",
+                "+5V / GND",
+                "External 5V PSU",
+                "Tie LED PSU GND directly to ESP32 GND"
+              ],
+              [
+                "2nd Strip / Mic / IR",
+                "Signal",
+                "GPIO 17, 4, 21, 22, 34, 35",
+                "Left unallocated for WLED peripherals"
+              ],
+              [
+                "Relay Control UI",
+                "HTTP",
+                "/u or /relays",
+                "Tap 'Relays' in WLED navbar or Info panel"
+              ]
             ]
           }
         ],
@@ -494,7 +1229,33 @@
           "Configure Wi-Fi in Step 3 over USB Serial (AT+SCAN / AT+CONNECT), or join hotspot 'AhteshamTech-WLED' (pass: wled1234) at http://4.3.2.1 or http://ahteshamwled.local.",
           "First-time flash from another firmware: keep 'Erase entire flash before writing' checked. On the very first boot WLED auto-formats its LittleFS filesystem (you may see one harmless lfs.c:1076 message right before 'Ada' in Serial Monitor — let it finish booting)."
         ]
-      }
+      },
+      "buyComponents": [
+        {
+          "name": "ESP32 Development Board (30-Pin)",
+          "qty": "1×",
+          "url": "https://quartzcomponents.com/products/esp32-30-pin-development-board-with-wi-fi-and-bluetooth?sca_ref=12737915.dT0CQbNi0v",
+          "note": "Drives WLED + 8 relays + ESP-NOW link"
+        },
+        {
+          "name": "ESP32S 38-Pin Development Board",
+          "qty": "1× (Alt)",
+          "url": "https://quartzcomponents.com/products/esp32-development-board-wifi-bluetooth?sca_ref=12737915.dT0CQbNi0v",
+          "note": "Compatible 38-pin ESP32S alternative"
+        },
+        {
+          "name": "8-Channel 5V Relay Module (Optocoupler)",
+          "qty": "1×",
+          "url": "https://quartzcomponents.com/products/8-channel-5v-relay-module-with-optocoupler?sca_ref=12737915.dT0CQbNi0v",
+          "note": "8-channel relay output (GPIO 32..13, 23)"
+        },
+        {
+          "name": "WS2812B Neopixel LED Strip (60LED/m, 5m IP20)",
+          "qty": "1× (5m Reel)",
+          "url": "https://quartzcomponents.com/products/led-strip-ws2812b-non-waterproof-60led-mtr?sca_ref=12737915.dT0CQbNi0v",
+          "note": "5V 60LED/m IP20 strip (GPIO 16 DIN via 330Ω resistor)"
+        }
+      ]
     },
     {
       "id": "falling-light-v2",
@@ -527,10 +1288,26 @@
       },
       "youtubeUrl": "https://www.youtube.com/@Ahtesham_Tech",
       "parts": [
-        { "label": "Bootloader", "address": "0x1000",  "path": "./binaries/falling-light-v2/bootloader.bin" },
-        { "label": "Partitions", "address": "0x8000",  "path": "./binaries/falling-light-v2/partitions.bin" },
-        { "label": "Boot App0",  "address": "0xe000",  "path": "./binaries/falling-light-v2/boot_app0.bin" },
-        { "label": "Firmware",   "address": "0x10000", "path": "./binaries/falling-light-v2/firmware.bin" }
+        {
+          "label": "Bootloader",
+          "address": "0x1000",
+          "path": "./binaries/falling-light-v2/bootloader.bin"
+        },
+        {
+          "label": "Partitions",
+          "address": "0x8000",
+          "path": "./binaries/falling-light-v2/partitions.bin"
+        },
+        {
+          "label": "Boot App0",
+          "address": "0xe000",
+          "path": "./binaries/falling-light-v2/boot_app0.bin"
+        },
+        {
+          "label": "Firmware",
+          "address": "0x10000",
+          "path": "./binaries/falling-light-v2/firmware.bin"
+        }
       ],
       "wiring": {
         "warnings": [
@@ -544,25 +1321,67 @@
             "title": "WS2812B Addressable LED Strip (30 LEDs)",
             "subtitle": "External 5V power recommended for full brightness",
             "wide": false,
-            "monoCols": [1, 2],
-            "columns": ["LED Strip Pin", "ESP32 / Power", "Notes"],
+            "monoCols": [
+              1,
+              2
+            ],
+            "columns": [
+              "LED Strip Pin",
+              "ESP32 / Power",
+              "Notes"
+            ],
             "rows": [
-              ["DIN (Data In)", "D4 (GPIO 4)", "Connect via ~330Ω series resistor"],
-              ["5V (+VCC)", "External 5V PSU", "Do not draw 30 LEDs full white from ESP32 3V3"],
-              ["GND", "Common GND", "Tie 5V PSU GND and ESP32 GND together"]
+              [
+                "DIN (Data In)",
+                "D4 (GPIO 4)",
+                "Connect via ~330Ω series resistor"
+              ],
+              [
+                "5V (+VCC)",
+                "External 5V PSU",
+                "Do not draw 30 LEDs full white from ESP32 3V3"
+              ],
+              [
+                "GND",
+                "Common GND",
+                "Tie 5V PSU GND and ESP32 GND together"
+              ]
             ]
           },
           {
             "title": "HC-SR04 Ultrasonic Sensor",
             "subtitle": "5V sensor with resistor divider on ECHO",
             "wide": false,
-            "monoCols": [1, 2],
-            "columns": ["Sensor Pin", "ESP32 Pin", "Notes"],
+            "monoCols": [
+              1,
+              2
+            ],
+            "columns": [
+              "Sensor Pin",
+              "ESP32 Pin",
+              "Notes"
+            ],
             "rows": [
-              ["VCC", "VIN (5V)", "Requires 5V supply"],
-              ["GND", "GND", "Common ground"],
-              ["TRIG", "D5 (GPIO 5)", "3.3V trigger works cleanly"],
-              ["ECHO", "D18 (GPIO 18)", "MUST step down 5V->3.3V: ECHO--[1kΩ]--GPIO18--[2kΩ]--GND"]
+              [
+                "VCC",
+                "VIN (5V)",
+                "Requires 5V supply"
+              ],
+              [
+                "GND",
+                "GND",
+                "Common ground"
+              ],
+              [
+                "TRIG",
+                "D5 (GPIO 5)",
+                "3.3V trigger works cleanly"
+              ],
+              [
+                "ECHO",
+                "D18 (GPIO 18)",
+                "MUST step down 5V->3.3V: ECHO--[1kΩ]--GPIO18--[2kΩ]--GND"
+              ]
             ]
           }
         ],
@@ -570,7 +1389,33 @@
           "Move your hand within ~45 cm of the HC-SR04 sensor to charge up the top of the LED strip, and within ~20 cm to drop a comet down the stick onto your browser screen.",
           "After flashing, configure your Wi-Fi in Step 3 and click Open Dashboard to launch the Falling Light interactive visual & sound screen directly from your ESP32."
         ]
-      }
+      },
+      "buyComponents": [
+        {
+          "name": "ESP32 Development Board (30-Pin)",
+          "qty": "1×",
+          "url": "https://quartzcomponents.com/products/esp32-30-pin-development-board-with-wi-fi-and-bluetooth?sca_ref=12737915.dT0CQbNi0v",
+          "note": "Runs comet physics + built-in canvas server"
+        },
+        {
+          "name": "ESP32S 38-Pin Development Board",
+          "qty": "1× (Alt)",
+          "url": "https://quartzcomponents.com/products/esp32-development-board-wifi-bluetooth?sca_ref=12737915.dT0CQbNi0v",
+          "note": "Compatible 38-pin ESP32S alternative"
+        },
+        {
+          "name": "HC-SR04 Ultrasonic Sensor Module",
+          "qty": "1×",
+          "url": "https://quartzcomponents.com/products/hc-sr04-ultrasonic-sensor-module?sca_ref=12737915.dT0CQbNi0v",
+          "note": "HC-SR04 proximity trigger (TRIG GPIO 5, ECHO GPIO 18 divider)"
+        },
+        {
+          "name": "WS2812B Neopixel LED Strip (60LED/m, 5m IP20)",
+          "qty": "1× (Cut 30 LEDs)",
+          "url": "https://quartzcomponents.com/products/led-strip-ws2812b-non-waterproof-60led-mtr?sca_ref=12737915.dT0CQbNi0v",
+          "note": "Use 30 LEDs (0.5m) from 5m reel on GPIO 4"
+        }
+      ]
     },
     {
       "id": "pc-stats",
@@ -608,10 +1453,26 @@
       },
       "youtubeUrl": "https://www.youtube.com/@Ahtesham_Tech",
       "parts": [
-        { "label": "Bootloader", "address": "0x1000",  "path": "./binaries/pc-stats/bootloader.bin" },
-        { "label": "Partitions", "address": "0x8000",  "path": "./binaries/pc-stats/partitions.bin" },
-        { "label": "Boot App0",  "address": "0xe000",  "path": "./binaries/pc-stats/boot_app0.bin" },
-        { "label": "Firmware",   "address": "0x10000", "path": "./binaries/pc-stats/firmware.bin" }
+        {
+          "label": "Bootloader",
+          "address": "0x1000",
+          "path": "./binaries/pc-stats/bootloader.bin"
+        },
+        {
+          "label": "Partitions",
+          "address": "0x8000",
+          "path": "./binaries/pc-stats/partitions.bin"
+        },
+        {
+          "label": "Boot App0",
+          "address": "0xe000",
+          "path": "./binaries/pc-stats/boot_app0.bin"
+        },
+        {
+          "label": "Firmware",
+          "address": "0x10000",
+          "path": "./binaries/pc-stats/firmware.bin"
+        }
       ],
       "wiring": {
         "diagramImage": "/pcstats.jpg",
@@ -625,25 +1486,67 @@
             "title": "1.3\" SH1106 OLED Display (I2C)",
             "subtitle": "Hardware I2C at default address 0x3C",
             "wide": false,
-            "monoCols": [1, 2],
-            "columns": ["OLED Pin", "ESP32 Pin", "Notes"],
+            "monoCols": [
+              1,
+              2
+            ],
+            "columns": [
+              "OLED Pin",
+              "ESP32 Pin",
+              "Notes"
+            ],
             "rows": [
-              ["VCC", "3V3", "3.3V power (per pin summary)"],
-              ["GND", "GND", "Common ground"],
-              ["SDA", "D21 (GPIO 21)", "I2C Data line"],
-              ["SCL", "D22 (GPIO 22)", "I2C Clock line"]
+              [
+                "VCC",
+                "3V3",
+                "3.3V power (per pin summary)"
+              ],
+              [
+                "GND",
+                "GND",
+                "Common ground"
+              ],
+              [
+                "SDA",
+                "D21 (GPIO 21)",
+                "I2C Data line"
+              ],
+              [
+                "SCL",
+                "D22 (GPIO 22)",
+                "I2C Clock line"
+              ]
             ]
           },
           {
             "title": "DHT22 Room Sensor",
             "subtitle": "Temp & Humidity shown on OLED Page 3",
             "wide": false,
-            "monoCols": [1, 2],
-            "columns": ["DHT22 Pin", "ESP32 Pin", "Notes"],
+            "monoCols": [
+              1,
+              2
+            ],
+            "columns": [
+              "DHT22 Pin",
+              "ESP32 Pin",
+              "Notes"
+            ],
             "rows": [
-              ["VCC", "3V3", "3.3V power"],
-              ["DATA / OUT", "D33 (GPIO 33)", "10kΩ pull-up if using bare 4-pin sensor"],
-              ["GND", "GND", "Common ground"]
+              [
+                "VCC",
+                "3V3",
+                "3.3V power"
+              ],
+              [
+                "DATA / OUT",
+                "D33 (GPIO 33)",
+                "10kΩ pull-up if using bare 4-pin sensor"
+              ],
+              [
+                "GND",
+                "GND",
+                "Common ground"
+              ]
             ]
           }
         ],
@@ -651,7 +1554,21 @@
           "Run `pip install flask psutil` then `python pc_stats_server.py` on your PC (listens on port 5000 at `/stats`).",
           "After flashing and setting Wi-Fi in Step 3, enter your PC stats URL (e.g. `http://192.168.1.50:5000/stats`) either via AT+URL or by opening `http://pcstats.local`."
         ]
-      }
+      },
+      "buyComponents": [
+        {
+          "name": "ESP32 Development Board (30-Pin)",
+          "qty": "1×",
+          "url": "https://quartzcomponents.com/products/esp32-30-pin-development-board-with-wi-fi-and-bluetooth?sca_ref=12737915.dT0CQbNi0v",
+          "note": "Main ESP32 DevKit V1 controller"
+        },
+        {
+          "name": "ESP32S 38-Pin Development Board",
+          "qty": "1× (Alt)",
+          "url": "https://quartzcomponents.com/products/esp32-development-board-wifi-bluetooth?sca_ref=12737915.dT0CQbNi0v",
+          "note": "Compatible 38-pin ESP32S alternative"
+        }
+      ]
     },
     {
       "id": "smart-plant",
@@ -684,10 +1601,26 @@
       },
       "youtubeUrl": "https://www.youtube.com/@Ahtesham_Tech",
       "parts": [
-        { "label": "Bootloader", "address": "0x1000",  "path": "./binaries/smart-plant/bootloader.bin" },
-        { "label": "Partitions", "address": "0x8000",  "path": "./binaries/smart-plant/partitions.bin" },
-        { "label": "Boot App0",  "address": "0xe000",  "path": "./binaries/smart-plant/boot_app0.bin" },
-        { "label": "Firmware",   "address": "0x10000", "path": "./binaries/smart-plant/firmware.bin" }
+        {
+          "label": "Bootloader",
+          "address": "0x1000",
+          "path": "./binaries/smart-plant/bootloader.bin"
+        },
+        {
+          "label": "Partitions",
+          "address": "0x8000",
+          "path": "./binaries/smart-plant/partitions.bin"
+        },
+        {
+          "label": "Boot App0",
+          "address": "0xe000",
+          "path": "./binaries/smart-plant/boot_app0.bin"
+        },
+        {
+          "label": "Firmware",
+          "address": "0x10000",
+          "path": "./binaries/smart-plant/firmware.bin"
+        }
       ],
       "wiring": {
         "warnings": [
@@ -701,26 +1634,72 @@
             "title": "OLED Display & Soil Sensor",
             "subtitle": "Live animated plant face + moisture %",
             "wide": false,
-            "monoCols": [1, 2],
-            "columns": ["Component Pin", "ESP32 Pin", "Notes"],
+            "monoCols": [
+              1,
+              2
+            ],
+            "columns": [
+              "Component Pin",
+              "ESP32 Pin",
+              "Notes"
+            ],
             "rows": [
-              ["OLED SDA", "D21 (GPIO 21)", "SH1106 I2C Data (0x3C)"],
-              ["OLED SCL", "D22 (GPIO 22)", "SH1106 I2C Clock (0x3C)"],
-              ["OLED VCC / GND", "3V3 / GND", "3.3V logic power"],
-              ["Soil AOUT", "D34 (GPIO 34)", "ADC1_CH6 analog reading (dry=4095 -> wet=1200)"],
-              ["Soil VCC / GND", "3V3 / GND", "Keep at 3.3V to protect GPIO 34"]
+              [
+                "OLED SDA",
+                "D21 (GPIO 21)",
+                "SH1106 I2C Data (0x3C)"
+              ],
+              [
+                "OLED SCL",
+                "D22 (GPIO 22)",
+                "SH1106 I2C Clock (0x3C)"
+              ],
+              [
+                "OLED VCC / GND",
+                "3V3 / GND",
+                "3.3V logic power"
+              ],
+              [
+                "Soil AOUT",
+                "D34 (GPIO 34)",
+                "ADC1_CH6 analog reading (dry=4095 -> wet=1200)"
+              ],
+              [
+                "Soil VCC / GND",
+                "3V3 / GND",
+                "Keep at 3.3V to protect GPIO 34"
+              ]
             ]
           },
           {
             "title": "5V Pump Relay Control",
             "subtitle": "Active-LOW open-drain output",
             "wide": false,
-            "monoCols": [1, 2],
-            "columns": ["Relay / Pump Pin", "ESP32 / Power", "Notes"],
+            "monoCols": [
+              1,
+              2
+            ],
+            "columns": [
+              "Relay / Pump Pin",
+              "ESP32 / Power",
+              "Notes"
+            ],
             "rows": [
-              ["Relay IN", "D5 (GPIO 5)", "LOW triggers pump ON, HIGH stops pump"],
-              ["Relay VCC", "External 5V (+)", "Shared GND with ESP32"],
-              ["Pump (+) / (-)", "Relay COM / NO + 5V Pump Supply", "Use flyback diode across inductive DC pump"]
+              [
+                "Relay IN",
+                "D5 (GPIO 5)",
+                "LOW triggers pump ON, HIGH stops pump"
+              ],
+              [
+                "Relay VCC",
+                "External 5V (+)",
+                "Shared GND with ESP32"
+              ],
+              [
+                "Pump (+) / (-)",
+                "Relay COM / NO + 5V Pump Supply",
+                "Use flyback diode across inductive DC pump"
+              ]
             ]
           }
         ],
@@ -728,7 +1707,21 @@
           "In Auto Mode, the pump starts automatically when soil moisture drops below 20% and switches off once moisture exceeds 60%.",
           "Configure Wi-Fi in Step 3 over USB and open `http://smartplant.local` or your ESP32 router IP for pump toggles and moisture tracking."
         ]
-      }
+      },
+      "buyComponents": [
+        {
+          "name": "ESP32 Development Board (30-Pin)",
+          "qty": "1×",
+          "url": "https://quartzcomponents.com/products/esp32-30-pin-development-board-with-wi-fi-and-bluetooth?sca_ref=12737915.dT0CQbNi0v",
+          "note": "Main ESP32 DevKit V1 controller"
+        },
+        {
+          "name": "ESP32S 38-Pin Development Board",
+          "qty": "1× (Alt)",
+          "url": "https://quartzcomponents.com/products/esp32-development-board-wifi-bluetooth?sca_ref=12737915.dT0CQbNi0v",
+          "note": "Compatible 38-pin ESP32S alternative"
+        }
+      ]
     },
     {
       "id": "trip-wire",
@@ -761,10 +1754,26 @@
       },
       "youtubeUrl": "https://www.youtube.com/@Ahtesham_Tech",
       "parts": [
-        { "label": "Bootloader", "address": "0x1000",  "path": "./binaries/trip-wire/bootloader.bin" },
-        { "label": "Partitions", "address": "0x8000",  "path": "./binaries/trip-wire/partitions.bin" },
-        { "label": "Boot App0",  "address": "0xe000",  "path": "./binaries/trip-wire/boot_app0.bin" },
-        { "label": "Firmware",   "address": "0x10000", "path": "./binaries/trip-wire/firmware.bin" }
+        {
+          "label": "Bootloader",
+          "address": "0x1000",
+          "path": "./binaries/trip-wire/bootloader.bin"
+        },
+        {
+          "label": "Partitions",
+          "address": "0x8000",
+          "path": "./binaries/trip-wire/partitions.bin"
+        },
+        {
+          "label": "Boot App0",
+          "address": "0xe000",
+          "path": "./binaries/trip-wire/boot_app0.bin"
+        },
+        {
+          "label": "Firmware",
+          "address": "0x10000",
+          "path": "./binaries/trip-wire/firmware.bin"
+        }
       ],
       "wiring": {
         "diagramImage": "/tripwire.jpg",
@@ -778,13 +1787,36 @@
             "title": "LDR Photoresistor & Laser Module Connections",
             "subtitle": "Align the laser spot directly onto the LDR window",
             "wide": true,
-            "monoCols": [1, 2],
-            "columns": ["Module & Pin", "ESP32 Pin", "Notes"],
+            "monoCols": [
+              1,
+              2
+            ],
+            "columns": [
+              "Module & Pin",
+              "ESP32 Pin",
+              "Notes"
+            ],
             "rows": [
-              ["LDR OUT", "D34 (GPIO 34)", "Analog light reading (0–4095); triggers when reading exceeds threshold"],
-              ["LDR VCC / GND", "5V (VIN) or 3V3 / GND", "Blue potentiometer tunes module sensitivity"],
-              ["Laser S (Signal)", "D26 (GPIO 26)", "Driven HIGH continuously to power the laser beam"],
-              ["Laser + / -", "5V (VIN) / GND", "Common ground with ESP32"]
+              [
+                "LDR OUT",
+                "D34 (GPIO 34)",
+                "Analog light reading (0–4095); triggers when reading exceeds threshold"
+              ],
+              [
+                "LDR VCC / GND",
+                "5V (VIN) or 3V3 / GND",
+                "Blue potentiometer tunes module sensitivity"
+              ],
+              [
+                "Laser S (Signal)",
+                "D26 (GPIO 26)",
+                "Driven HIGH continuously to power the laser beam"
+              ],
+              [
+                "Laser + / -",
+                "5V (VIN) / GND",
+                "Common ground with ESP32"
+              ]
             ]
           }
         ],
@@ -792,7 +1824,21 @@
           "Click 'Enable Alarm Sound' on the tripwire web page once after opening so your browser allows the 1200 Hz audio siren.",
           "Configure Wi-Fi over USB in Step 3 or connect directly to `AhteshamTech-TripWire` at `http://tripwire.local`."
         ]
-      }
+      },
+      "buyComponents": [
+        {
+          "name": "ESP32 Development Board (30-Pin)",
+          "qty": "1×",
+          "url": "https://quartzcomponents.com/products/esp32-30-pin-development-board-with-wi-fi-and-bluetooth?sca_ref=12737915.dT0CQbNi0v",
+          "note": "Main ESP32 DevKit V1 controller"
+        },
+        {
+          "name": "ESP32S 38-Pin Development Board",
+          "qty": "1× (Alt)",
+          "url": "https://quartzcomponents.com/products/esp32-development-board-wifi-bluetooth?sca_ref=12737915.dT0CQbNi0v",
+          "note": "Compatible 38-pin ESP32S alternative"
+        }
+      ]
     },
     {
       "id": "ambilight-sync",
@@ -849,10 +1895,26 @@
       },
       "youtubeUrl": "https://www.youtube.com/@Ahtesham_Tech",
       "parts": [
-        { "label": "Bootloader", "address": "0x1000",  "path": "./binaries/ambilight-sync/bootloader.bin" },
-        { "label": "Partitions", "address": "0x8000",  "path": "./binaries/ambilight-sync/partitions.bin" },
-        { "label": "Boot App0",  "address": "0xe000",  "path": "./binaries/ambilight-sync/boot_app0.bin" },
-        { "label": "Firmware",   "address": "0x10000", "path": "./binaries/ambilight-sync/firmware.bin" }
+        {
+          "label": "Bootloader",
+          "address": "0x1000",
+          "path": "./binaries/ambilight-sync/bootloader.bin"
+        },
+        {
+          "label": "Partitions",
+          "address": "0x8000",
+          "path": "./binaries/ambilight-sync/partitions.bin"
+        },
+        {
+          "label": "Boot App0",
+          "address": "0xe000",
+          "path": "./binaries/ambilight-sync/boot_app0.bin"
+        },
+        {
+          "label": "Firmware",
+          "address": "0x10000",
+          "path": "./binaries/ambilight-sync/firmware.bin"
+        }
       ],
       "wiring": {
         "diagramImage": "/ambilight-wiring.svg",
@@ -867,26 +1929,72 @@
             "title": "WS2812B Addressable LED Strip Perimeter",
             "subtitle": "Default hardware mapping (GPIO, LED count & corner editable live on ESP32 Web UI)",
             "wide": false,
-            "monoCols": [1, 2],
-            "columns": ["LED Strip Pin", "Connection Target", "Notes"],
+            "monoCols": [
+              1,
+              2
+            ],
+            "columns": [
+              "LED Strip Pin",
+              "Connection Target",
+              "Notes"
+            ],
             "rows": [
-              ["DIN (Data In)", "D16 (GPIO 16)", "Connect via ~330 ohm resistor; configurable in Web UI"],
-              ["+5V (VCC)", "External 5V PSU (+)", "Budget ~60mA max per LED (or use built-in mA limiter)"],
-              ["GND", "PSU GND + ESP32 GND", "Mandatory shared ground between PSU and ESP32"],
-              ["1000µF Cap (Opt)", "PSU +5V to GND", "Smooths sudden brightness surges across long strips"]
+              [
+                "DIN (Data In)",
+                "D16 (GPIO 16)",
+                "Connect via ~330 ohm resistor; configurable in Web UI"
+              ],
+              [
+                "+5V (VCC)",
+                "External 5V PSU (+)",
+                "Budget ~60mA max per LED (or use built-in mA limiter)"
+              ],
+              [
+                "GND",
+                "PSU GND + ESP32 GND",
+                "Mandatory shared ground between PSU and ESP32"
+              ],
+              [
+                "1000µF Cap (Opt)",
+                "PSU +5V to GND",
+                "Smooths sudden brightness surges across long strips"
+              ]
             ]
           },
           {
             "title": "PC & Mobile Screen-Sync Companions",
             "subtitle": "Auto-detects ESP32 via UDP 21325 & matches strip layout from /api/config",
             "wide": false,
-            "monoCols": [1, 2],
-            "columns": ["Platform / Mode", "Protocol & Port", "Notes"],
+            "monoCols": [
+              1,
+              2
+            ],
+            "columns": [
+              "Platform / Mode",
+              "Protocol & Port",
+              "Notes"
+            ],
             "rows": [
-              ["Windows PC (Wi-Fi)", "UDP 19446 / 21324", "Run Ahtesham_Ambilight_PC.py — zero pip installs needed"],
-              ["Windows PC (USB)", "Adalight Serial", "Install pyserial; negotiates 460800 / 921600 baud cleanly"],
-              ["Android Phone Screen", "MediaProjection + UDP", "Install Ahtesham_Ambilight_Mobile.apk for background capture"],
-              ["Android TV Camera", "Camera2 + Auto-Crop", "Point phone at HDMI/DRM TV; ignores letterbox/pillarbox bars"]
+              [
+                "Windows PC (Wi-Fi)",
+                "UDP 19446 / 21324",
+                "Run Ahtesham_Ambilight_PC.py — zero pip installs needed"
+              ],
+              [
+                "Windows PC (USB)",
+                "Adalight Serial",
+                "Install pyserial; negotiates 460800 / 921600 baud cleanly"
+              ],
+              [
+                "Android Phone Screen",
+                "MediaProjection + UDP",
+                "Install Ahtesham_Ambilight_Mobile.apk for background capture"
+              ],
+              [
+                "Android TV Camera",
+                "Camera2 + Auto-Crop",
+                "Point phone at HDMI/DRM TV; ignores letterbox/pillarbox bars"
+              ]
             ]
           }
         ],
@@ -895,7 +2003,27 @@
           "Both the Windows PC app and Android APK automatically detect 21:9 cinema black bars and 4:3 pillarboxes without dimming top/bottom LEDs during dark movie fades.",
           "When you stop PC or Mobile streaming, the ESP32 smoothly falls back to Warm Bias Glow or your selected ambient effect after the configurable idle timeout."
         ]
-      }
+      },
+      "buyComponents": [
+        {
+          "name": "ESP32 Development Board (30-Pin)",
+          "qty": "1×",
+          "url": "https://quartzcomponents.com/products/esp32-30-pin-development-board-with-wi-fi-and-bluetooth?sca_ref=12737915.dT0CQbNi0v",
+          "note": "60 FPS UDP + USB Adalight controller"
+        },
+        {
+          "name": "ESP32S 38-Pin Development Board",
+          "qty": "1× (Alt)",
+          "url": "https://quartzcomponents.com/products/esp32-development-board-wifi-bluetooth?sca_ref=12737915.dT0CQbNi0v",
+          "note": "Compatible 38-pin ESP32S alternative"
+        },
+        {
+          "name": "WS2812B Neopixel LED Strip (60LED/m, 5m IP20)",
+          "qty": "1× (Cut to TV)",
+          "url": "https://quartzcomponents.com/products/led-strip-ws2812b-non-waterproof-60led-mtr?sca_ref=12737915.dT0CQbNi0v",
+          "note": "Cut TV perimeter length from 5m 60LED/m 5V IP20 reel (GPIO 16)"
+        }
+      ]
     }
   ]
 }
