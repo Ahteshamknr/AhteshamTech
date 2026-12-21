@@ -5,9 +5,9 @@
       "id": "home-automation-v3",
       "name": "Ahtesham Tech Home Automation v3.0",
       "shortName": "Home Automation v3.0 (16-Ch)",
-      "version": "v3.0.4",
-      "badge": "Latest Release",
-      "badgeType": "live",
+      "version": "v3.0.2",
+      "badge": "Standalone 16-Ch",
+      "badgeType": "built",
       "chip": "ESP32 DevKit V1 (30-Pin)",
       "flashMode": "dio",
       "flashFreq": "40m",
@@ -15,14 +15,12 @@
       "defaultBaud": 921600,
       "monitorBaud": 115200,
       "serialWifi": true,
-      "summary": "16-channel smart home automation controller supporting two 8-channel 5V relay modules, dual HC-SR501 PIR motion sensors, DHT11 temperature & humidity gauges, HX1838 IR remote learning, two-way ESP-NOW wireless linking with WLED + 8-Ch Relays (unified 24-relay arrangement + Motion/IR to WLED triggers), Light & Dark theme, simple 3D switch mode, always-on hotspot, and local mDNS.",
+      "summary": "16-channel smart home automation controller supporting two 8-channel 5V relay modules, dual HC-SR501 PIR motion sensors, DHT11 temperature & humidity gauges, HX1838 IR remote learning, Light & Dark theme, NVS drag-and-drop relay reordering, simple 3D switch mode, always-on hotspot, and local mDNS.",
       "highlights": [
-        "16 Relays + ESP-NOW WLED Link",
-        "2 × HC-SR501 PIR -> Relays & WLED",
-        "DHT11 Temp & Humidity Gauges",
-        "HX1838 IR -> Relays & WLED",
+        "16 Relays (Standalone 2 × 8-Ch)",
         "Light / Dark Theme & 3D Switches",
-        "Unified 24-Relay Rearrange (NVS)",
+        "16-Relay NVS Rearrange Mode",
+        "2 × HC-SR501 PIR + DHT11 + IR",
         "Per-Relay Reverse Logic & Timers",
         "Always-On Hotspot + mDNS"
       ],
@@ -52,50 +50,18 @@
         {
           "label": "Firmware",
           "address": "0x10000",
-          "path": "./binaries/home-automation-v3/firmware.bin"
+          "path": "./binaries/home-automation-v3/variants/v3.0.2/firmware.bin"
         }
       ],
       "variants": [
-        {
-          "id": "v3.0.4",
-          "version": "v3.0.4",
-          "label": "v3.0.4 — Latest + Fixed ESP-NOW Link",
-          "shortLabel": "ESP-NOW + 24-Ch Sync",
-          "badge": "Latest Release",
-          "badgeType": "live",
-          "recommended": true,
-          "releaseNotes": "Fixed two-way ESP-NOW pairing & sync with WLED + 8-Ch Relays, immediate NVS link save, paced sync frames, unified 24-relay rearrange, PIR/IR-to-WLED triggers, Light/Dark theme, 3D switches & DHT11.",
-          "parts": [
-            {
-              "label": "Bootloader",
-              "address": "0x1000",
-              "path": "./binaries/home-automation-v3/bootloader.bin"
-            },
-            {
-              "label": "Partitions",
-              "address": "0x8000",
-              "path": "./binaries/home-automation-v3/partitions.bin"
-            },
-            {
-              "label": "Boot App0",
-              "address": "0xe000",
-              "path": "./binaries/home-automation-v3/boot_app0.bin"
-            },
-            {
-              "label": "Firmware",
-              "address": "0x10000",
-              "path": "./binaries/home-automation-v3/firmware.bin"
-            }
-          ]
-        },
         {
           "id": "v3.0.2",
           "version": "v3.0.2",
           "label": "v3.0.2 — Standalone 16-Ch (Dark Mode & Rearrange)",
           "shortLabel": "Standalone + Dark Mode",
-          "badge": "Standalone 16-Ch",
+          "badge": "Default • Standalone 16-Ch",
           "badgeType": "built",
-          "recommended": false,
+          "recommended": true,
           "summary": "Standalone 16-channel smart home automation controller supporting two 8-channel 5V relay modules, dual HC-SR501 PIR sensors, DHT11 gauges, HX1838 IR remote learning, Light & Dark theme, NVS drag-and-drop relay button reordering, simple 3D switches, always-on hotspot, and local mDNS.",
           "highlights": [
             "16 Relays (Standalone 2 × 8-Ch)",
@@ -105,7 +71,7 @@
             "Per-Relay Reverse Logic & Timers",
             "Always-On Hotspot + mDNS"
           ],
-          "releaseNotes": "Ideal for single-board 16-channel setups without ESP-NOW WLED pairing. Includes Dark Mode toggle, saved 16-relay drag-and-drop arrangement, 3D physical switches, timers, PIR, DHT11, and IR learning.",
+          "releaseNotes": "Default standalone 16-channel build without ESP-NOW WLED pairing. Includes Dark Mode toggle, saved 16-relay drag-and-drop arrangement, 3D physical switches, timers, PIR, DHT11, and IR learning.",
           "parts": [
             {
               "label": "Bootloader",
@@ -126,6 +92,47 @@
               "label": "Firmware",
               "address": "0x10000",
               "path": "./binaries/home-automation-v3/variants/v3.0.2/firmware.bin"
+            }
+          ]
+        },
+        {
+          "id": "v3.0.5",
+          "version": "v3.0.5",
+          "label": "v3.0.5 — AhteshamTech Home App + Voice API + ESP-NOW",
+          "shortLabel": "Voice App + 24-Ch Sync",
+          "badge": "App + ESP-NOW",
+          "badgeType": "live",
+          "recommended": false,
+          "summary": "16-channel smart home controller with native AhteshamTech Home app Voice & Sensor REST APIs (/api/voice, /api/sensors), _ahteshamhome._tcp mDNS auto-discovery, two-way ESP-NOW wireless linking with WLED + 8-Ch Relays, PIR/IR-to-WLED triggers, Light & Dark theme, and 3D switches.",
+          "highlights": [
+            "AhteshamTech Home App + Voice API",
+            "16 Relays + ESP-NOW WLED Link",
+            "2 × HC-SR501 PIR -> Relays & WLED",
+            "DHT11 Temp & Humidity Gauges",
+            "HX1838 IR -> Relays & WLED",
+            "Light / Dark Theme & 3D Switches"
+          ],
+          "releaseNotes": "Includes custom AhteshamTech Home app Voice & Sensor APIs (/api/voice, /api/sensors), mDNS app auto-discovery, and two-way ESP-NOW WLED + 8-Ch Relays sync (optional App + ESP-NOW build; Sinric-free rebuild pending).",
+          "parts": [
+            {
+              "label": "Bootloader",
+              "address": "0x1000",
+              "path": "./binaries/home-automation-v3/bootloader.bin"
+            },
+            {
+              "label": "Partitions",
+              "address": "0x8000",
+              "path": "./binaries/home-automation-v3/partitions.bin"
+            },
+            {
+              "label": "Boot App0",
+              "address": "0xe000",
+              "path": "./binaries/home-automation-v3/boot_app0.bin"
+            },
+            {
+              "label": "Firmware",
+              "address": "0x10000",
+              "path": "./binaries/home-automation-v3/firmware.bin"
             }
           ]
         },
